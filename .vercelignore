@@ -1,7 +1,9 @@
+node_modules
+dist
 .local
 .env*
+.git
+test-results
 tests
 docs
-test-results
-.git
 public/catalogue.json

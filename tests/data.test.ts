@@ -1,60 +1,42 @@
-import test from 'node:test'
-import assert from 'node:assert/strict'
-import { loadCatalogue, validateCatalogue, openDatabase, seed, readCatalogue } from '../scripts/catalogue.mjs'
-import { createApi } from '../scripts/server.mjs'
-import { ageToPosition, positionToAge, MAX_AGE } from '../shared/time'
-
-test('time mapping is monotonic, bounded and reversible including zero',()=>{
-  let previous=2
-  for(const age of [0,1,100,1000,10000,70000,1000000,MAX_AGE]){
-    const position=ageToPosition(age)
-    assert.ok(position>=0&&position<=1&&position<previous)
-    assert.ok(Math.abs(positionToAge(position)-age)<.00001)
-    previous=position
-  }
-  assert.equal(ageToPosition(-1),1)
-  assert.equal(positionToAge(2),0)
+import test from'node:test'
+import assert from'node:assert/strict'
+import{createServer}from'node:http'
+import{validateEntity,asCatalogue}from'../server/entities.mjs'
+import{createHandler}from'../server/handler.mjs'
+import{terrainParameters}from'../server/geography.mjs'
+import{demTileName}from'../shared/geography'
+const category={id:'evolution',kind:'category',name:'人类演化',data:{color:'#b4cb9b',kinds:['taxon'],sort_order:0}}
+const entity={id:'example',kind:'taxon',category_id:'evolution',name:'示例',body:'正文第一段。\n\n正文第二段。',older_bp:100000,younger_bp:0,data:{references:[{citation:'Example publication.',url:'https://example.org/paper'}],geometries:[{name:'地点',role:'location',geometry:{type:'Point',coordinates:[120,30]}}]}}
+test('two-table entities accept citation lists and reject invalid dates or coordinates',()=>{
+ assert.equal(validateEntity(entity),entity)
+ assert.throws(()=>validateEntity({...entity,older_bp:0,younger_bp:1}),/Reversed/)
+ assert.throws(()=>validateEntity({...entity,data:{geometries:[{geometry:{type:'Point',coordinates:[181,30]}}]}}),/coordinates/)
+ assert.throws(()=>validateEntity({...entity,data:{references:[{url:'https://example.org'}]}}),/citation/)
 })
-test('catalogue round-trips through normalized SQLite; repeated seed is idempotent',()=>{
-  const db=openDatabase(':memory:')
-  try {
-    const input=loadCatalogue();seed(db,input);seed(db,input)
-    const output=validateCatalogue(readCatalogue(db))
-    assert.equal(output.entities.length,input.entities.length)
-    assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[])
-    for(const entity of input.entities) assert.deepEqual(output.entities.find(e=>e.id===entity.id),entity)
-    for(const source of input.sources) assert.deepEqual({...output.sources.find(s=>s.id===source.id)},source)
-    assert.throws(()=>db.prepare('INSERT INTO entity_sources VALUES (?,?)').run('missing','missing'),/FOREIGN KEY/)
-  } finally {db.close()}
+test('two-table rows preserve content, references and real places in the reader contract',()=>{
+ const result=asCatalogue([category,entity],[])
+ assert.equal(result.entities.length,1);assert.equal(result.entities[0].body,entity.body);assert.equal(result.sources[0].citation,'Example publication.')
+ assert.equal(result.entities[0].places[0].lon,120)
+ assert.equal(result.entities[0].places[0].dated,false)
+ assert.equal(result.entities[0].places[0].older,null)
+ assert.notEqual(result.revision,asCatalogue([category,{...entity,body:'改变的正文'}],[]).revision)
 })
-test('invalid scientific data fails closed before replacing existing rows',()=>{
-  const db=openDatabase(':memory:');const original=loadCatalogue();seed(db,original)
-  try {
-    const missingSource=structuredClone(original);missingSource.entities[0].claims[0].sourceIds=['missing']
-    assert.throws(()=>seed(db,missingSource),/source binding/)
-    const reversed=structuredClone(original);reversed.entities[0].younger=9000000
-    assert.throws(()=>validateCatalogue(reversed),/date interval/)
-    const fakePoint=structuredClone(original);fakePoint.entities[0].places=[{label:'test',lat:100,lon:0,coordinateType:'modern',older:1,younger:0,sourceIds:['si-erectus']}]
-    assert.throws(()=>validateCatalogue(fakePoint),/coordinates/)
-    assert.equal(readCatalogue(db).entities.length,original.entities.length)
-  } finally {db.close()}
+test('geographic requests enforce WGS84 axis order, bounded images and deterministic DEM names',()=>{
+ const result=terrainParameters(new URL('http://localhost/api/terrain?bbox=100,-10,120,10&width=1024&height=768'))
+ assert.equal(result.searchParams.get('bbox'),'-10,100,10,120')
+ assert.throws(()=>terrainParameters(new URL('http://localhost/api/terrain?bbox=120,0,100,10')),/Invalid/)
+ assert.equal(demTileName(-.2,103.5,30),'Copernicus_DSM_COG_10_S01_00_E103_00_DEM')
+ assert.equal(demTileName(38.2,45.1,90),'Copernicus_DSM_COG_30_N38_00_E045_00_DEM')
 })
-test('API filters BP intervals, rejects invalid input and refuses writes',async()=>{
-  const db=openDatabase(':memory:');seed(db,loadCatalogue());const api=createApi({read:async()=>readCatalogue(db),health:async()=>true})
-  await new Promise<void>(resolve=>api.listen(0,'127.0.0.1',resolve))
-  const address=api.address();assert.ok(address&&typeof address!=='string')
-  const base=`http://127.0.0.1:${address.port}`
-  try {
-    const result=await fetch(`${base}/api/entities?age=70000&kind=taxon`)
-    const items=await result.json();assert.equal(items.length,3)
-    assert.equal((await fetch(`${base}/api/entities?age=bad`)).status,400)
-    assert.equal((await fetch(`${base}/api/entities?age=-1`)).status,400)
-    assert.equal((await fetch(`${base}/api/entities?age=`)).status,400)
-    for(const method of ['POST','PUT','PATCH','DELETE']){
-      const response=await fetch(`${base}/api/catalogue`,{method})
-      assert.equal(response.status,405)
-      assert.equal(response.headers.get('allow'),'GET')
-    }
-    assert.equal((await fetch(`${base}/api/nope`)).status,404)
-  } finally {await new Promise<void>((resolve,reject)=>api.close(error=>error?reject(error):resolve()));db.close()}
+test('site API is read-only, dynamically filters categories and validates geographic access',async()=>{
+ const data=asCatalogue([category,entity],[]),server=createServer(createHandler({store:{read:async()=>data,layers:async()=>[],health:async()=>true}}))
+ await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const address=server.address();assert.ok(address&&typeof address!=='string');const base=`http://127.0.0.1:${address.port}`
+ try{
+  for(const method of['POST','PUT','PATCH','DELETE'])assert.equal((await fetch(base+'/api/catalogue',{method})).status,405)
+  assert.equal((await(await fetch(base+'/api/entities?category=evolution&age=70000')).json()).length,1)
+  assert.equal((await fetch(base+'/api/entities?age=bad')).status,400)
+  assert.equal((await fetch(base+'/api/terrain?bbox=invalid')).status,400)
+  assert.equal((await fetch(base+'/api/dem?lat=0&lon=0&resolution=30')).status,416)
+  assert.deepEqual(await(await fetch(base+'/api/map-layers')).json(),[])
+ }finally{await new Promise<void>(resolve=>server.close(()=>resolve()))}
 })
