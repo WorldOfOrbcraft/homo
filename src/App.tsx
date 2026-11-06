@@ -5,14 +5,6 @@ import { ageToPosition, positionToAge, formatAge, MAX_AGE } from '../shared/time
 import { AtlasMap } from './AtlasMap'
 import './App.css'
 
-const groups: {label:string; kinds:Kind[]; color:string}[] = [
-  {label:'人类演化',kinds:['taxon'],color:'#b4cb9b'},
-  {label:'地球环境',kinds:['environment'],color:'#8bbdc9'},
-  {label:'人群迁徙',kinds:['migration','population'],color:'#e1bb83'},
-  {label:'文化与社会',kinds:['culture','language','ethnicity'],color:'#c5a5ce'},
-  {label:'遗址与材料',kinds:['site'],color:'#e0987a'},
-]
-function colorOf(kind:Kind){return groups.find(g=>g.kinds.includes(kind))?.color ?? '#ddd'}
 function initialAge(){const value=Number(new URLSearchParams(location.search).get('age') ?? 70000);return Number.isFinite(value)?Math.max(0,Math.min(MAX_AGE,value)):70000}
 export default function App() {
   const [data,setData]=useState<Catalogue|null>(null)
@@ -20,7 +12,7 @@ export default function App() {
   const [retry,setRetry]=useState(0)
   const [age,setAge]=useState(initialAge)
   const [query,setQuery]=useState('')
-  const [active,setActive]=useState<string[]>(groups.map(g=>g.label))
+  const [hidden,setHidden]=useState<string[]>([])
   const [selected,setSelected]=useState<string|null>(()=>new URLSearchParams(location.search).get('entity'))
   const [scale,setScale]=useState<'log'|'linear'>('log')
   const [focus,setFocus]=useState(false)
@@ -29,15 +21,18 @@ export default function App() {
     const controller=new AbortController()
     async function load(){
       try {
-        let response=await fetch('/api/catalogue',{signal:controller.signal})
-        if(!response.ok || !response.headers.get('content-type')?.includes('application/json')) response=await fetch('/catalogue.json',{signal:controller.signal})
-        if(!response.ok)throw new Error('资料尚未加载，请启动本地 API 或生成数据快照。')
+        const response=await fetch('/api/catalogue',{signal:controller.signal,cache:'no-store'})
+        if(!response.ok)throw new Error('数据库暂不可用，请稍后重试。')
         const result=await response.json() as Catalogue
         if(result.version!==1 || !Array.isArray(result.entities) || !Array.isArray(result.sources))throw new Error('数据版本不匹配')
-        setData(result)
+        setData(result);setError('')
       }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'加载失败')}
     }
-    void load();return()=>controller.abort()
+    void load()
+    const refresh=()=>{if(document.visibilityState==='visible')void load()}
+    const interval=window.setInterval(refresh,15000)
+    window.addEventListener('focus',refresh)
+    return()=>{controller.abort();clearInterval(interval);window.removeEventListener('focus',refresh)}
   },[retry])
   useEffect(()=>{
     const url=new URL(location.href);url.searchParams.set('age',String(Math.round(age)))
@@ -45,7 +40,9 @@ export default function App() {
     history.replaceState(null,'',url)
   },[age,selected])
   useEffect(()=>{const close=(e:KeyboardEvent)=>{if(e.key==='Escape'){setSelected(null);setAbout(false)}};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[])
-  const enabledKinds=groups.filter(g=>active.includes(g.label)).flatMap(g=>g.kinds)
+  const groups=data?.categories??[]
+  const colorOf=(kind:Kind)=>groups.find(g=>g.kinds.includes(kind))?.color??'#ddd'
+  const enabledKinds=groups.filter(g=>!hidden.includes(g.id)).flatMap(g=>g.kinds)
   const visible=data?.entities.filter(e=>enabledKinds.includes(e.kind)&&`${e.name} ${e.scientificName??''} ${e.regions.join(' ')}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())) ?? []
   const current=visible.filter(e=>e.older>=age&&e.younger<=age)
   const listed=focus?current:visible
@@ -65,13 +62,13 @@ export default function App() {
         <p className="intro">沿着时间，阅读人类、环境与文化留下的材料。</p>
         <label className="search"><Search size={17}/><input aria-label="搜索名称或地区" placeholder="寻找物种、地区、材料…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
         <div className="section-heading"><span>探索图层</span><Layers3 size={15}/></div>
-        <div className="layers">{groups.map(g=><label className="layer" key={g.label}><input type="checkbox" checked={active.includes(g.label)} onChange={()=>setActive(a=>a.includes(g.label)?a.filter(v=>v!==g.label):[...a,g.label])}/><span className="swatch" style={{background:g.color}}/><span>{g.label}</span><small>{data?.entities.filter(e=>g.kinds.includes(e.kind)).length ?? '—'}</small></label>)}</div>
+        <div className="layers">{groups.map(g=><label className="layer" key={g.id}><input type="checkbox" checked={!hidden.includes(g.id)} onChange={()=>setHidden(a=>a.includes(g.id)?a.filter(v=>v!==g.id):[...a,g.id])}/><span className="swatch" style={{background:g.color}}/><span>{g.label}</span><small>{data?.entities.filter(e=>g.kinds.includes(e.kind)).length ?? '—'}</small></label>)}</div>
         <div className="section-heading"><span>{focus?'当前年代的条目':'资料目录'}</span><span>{listed.length.toString().padStart(2,'0')}</span></div>
         <label className="focus-toggle"><input type="checkbox" checked={focus} onChange={e=>setFocus(e.target.checked)}/>仅看年代区间覆盖当前时间的条目</label>
         <div className="entity-list" aria-live="polite">
           {error?<div role="alert" className="empty">{error}<button onClick={()=>{setError('');setRetry(v=>v+1)}}>重新加载</button></div>:!data?<p className="empty">正在读取资料…</p>:listed.length===0?<p className="empty">此筛选暂无资料。可调整年代、关键词或图层。</p>:listed.map(e=><button key={e.id} className={`entity-card ${selected===e.id?'selected':''}`} onClick={()=>choose(e)}><span className="card-line"><i style={{background:colorOf(e.kind)}}/>{e.name}<ArrowUpRight size={16}/></span>{e.scientificName&&<span className="latin">{e.scientificName}</span>}<span className="card-age">{formatAge(e.older)} — {formatAge(e.younger)}</span></button>)}
         </div>
-        <footer className="sidebar-footer">起始资料集 · 持续扩展<br/>名称、年代与解释均保留来源</footer>
+        <footer className="sidebar-footer">动态资料库 · 每 15 秒检查更新<br/>名称、年代与解释均保留来源<br/><a href="/admin">管理分类与内容 ↗</a></footer>
       </aside>
       <section className="atlas" aria-label="世界地图与时间轴">
         <div className="map-area"><AtlasMap entities={current} age={age} selected={selected} onSelect={setSelected}/>

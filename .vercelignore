@@ -1,0 +1,7 @@
+.local
+.env*
+tests
+docs
+test-results
+.git
+public/catalogue.json

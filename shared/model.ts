@@ -9,4 +9,5 @@ export interface Entity {
   sourceIds: string[]; claims: Claim[]; places: Place[];
 }
 export interface Relation { id: string; from: string; to: string; type: string; explanation: string; sourceIds: string[] }
-export interface Catalogue { version: number; timeBasis: string; sources: Source[]; entities: Entity[]; relations: Relation[] }
+export interface Category { id: string; label: string; kinds: Kind[]; color: string }
+export interface Catalogue { version: number; timeBasis: string; sources: Source[]; entities: Entity[]; relations: Relation[]; categories: Category[]; revision: number; updatedAt: string }

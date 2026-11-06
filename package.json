@@ -5,9 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "predev": "npm run db:seed",
-    "build": "npm run db:seed && tsc -b && vite build",
-    "db:seed": "node scripts/catalogue.mjs",
+    "build": "tsc -b && vite build",
+    "db:init": "node scripts/init-postgres.mjs",
     "api": "node scripts/server.mjs",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
@@ -15,8 +14,11 @@
     "lint": "oxlint",
     "preview": "vite preview"
   },
-  "engines": { "node": ">=24.14.0" },
+  "engines": {
+    "node": "24.x"
+  },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.70.0",
     "react": "^19.3.1",

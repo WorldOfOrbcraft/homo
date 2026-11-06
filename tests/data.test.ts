@@ -40,7 +40,7 @@ test('invalid scientific data fails closed before replacing existing rows',()=>{
   } finally {db.close()}
 })
 test('API filters BP intervals, rejects invalid input and refuses writes',async()=>{
-  const db=openDatabase(':memory:');seed(db,loadCatalogue());const api=createApi(db)
+  const db=openDatabase(':memory:');seed(db,loadCatalogue());const api=createApi({read:async()=>readCatalogue(db),health:async()=>true})
   await new Promise<void>(resolve=>api.listen(0,'127.0.0.1',resolve))
   const address=api.address();assert.ok(address&&typeof address!=='string')
   const base=`http://127.0.0.1:${address.port}`
