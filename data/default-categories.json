@@ -1,0 +1,7 @@
+[
+  {"id":"evolution","label":"人类演化","kinds":["taxon"],"color":"#b4cb9b"},
+  {"id":"environment","label":"地球环境","kinds":["environment"],"color":"#8bbdc9"},
+  {"id":"migration","label":"人群迁徙","kinds":["migration","population"],"color":"#e1bb83"},
+  {"id":"culture","label":"文化与社会","kinds":["culture","language","ethnicity"],"color":"#c5a5ce"},
+  {"id":"materials","label":"遗址与材料","kinds":["site"],"color":"#e0987a"}
+]

@@ -7,3 +7,6 @@ dist/
 *.local
 public/catalogue.json
 test-results/
+
+.vercel
+.env*
