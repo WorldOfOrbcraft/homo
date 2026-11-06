@@ -50,7 +50,11 @@ test('API filters BP intervals, rejects invalid input and refuses writes',async(
     assert.equal((await fetch(`${base}/api/entities?age=bad`)).status,400)
     assert.equal((await fetch(`${base}/api/entities?age=-1`)).status,400)
     assert.equal((await fetch(`${base}/api/entities?age=`)).status,400)
-    assert.equal((await fetch(`${base}/api/catalogue`,{method:'POST'})).status,405)
+    for(const method of ['POST','PUT','PATCH','DELETE']){
+      const response=await fetch(`${base}/api/catalogue`,{method})
+      assert.equal(response.status,405)
+      assert.equal(response.headers.get('allow'),'GET')
+    }
     assert.equal((await fetch(`${base}/api/nope`)).status,404)
   } finally {await new Promise<void>((resolve,reject)=>api.close(error=>error?reject(error):resolve()));db.close()}
 })
