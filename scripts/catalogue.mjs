@@ -1,53 +1,10 @@
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { createHash } from 'node:crypto'
 export const root = fileURLToPath(new URL('../', import.meta.url))
-export function validateCatalogue(data) {
-  const fail = message => { throw new Error(message) }
-  if (data.version !== 1 || !data.timeBasis) fail('Unsupported catalogue version or missing time basis')
-  for (const key of ['sources', 'entities', 'relations']) if (!Array.isArray(data[key])) fail(`Missing ${key}`)
-  const ids = (items, type) => {
-    const set = new Set()
-    for (const item of items) {
-      if (typeof item.id !== 'string' || !/^[a-z0-9-]+$/.test(item.id) || set.has(item.id)) fail(`Invalid/duplicate ${type} ID`)
-      set.add(item.id)
-    }
-    return set
-  }
-  const sourceIds = ids(data.sources, 'source'), entityIds = ids(data.entities, 'entity')
-  ids(data.relations, 'relation')
-  const refs = list => {
-    if (!Array.isArray(list) || !list.length || new Set(list).size !== list.length || list.some(id => !sourceIds.has(id))) fail('Missing, duplicate or dangling source binding')
-  }
-  const text = value => { if (typeof value !== 'string' || !value.trim()) fail('Missing text') }
-  const dates = item => { if (!Number.isFinite(item.older) || !Number.isFinite(item.younger) || item.younger < 0 || item.older < item.younger) fail('Invalid date interval') }
-  for (const source of data.sources) {
-    for (const key of ['title','publisher','locator','accessed']) text(source[key])
-    if (!['http:', 'https:'].includes(new URL(source.url).protocol)) fail('Unsafe source URL')
-  }
-  const claimIds = new Set()
-  for (const entity of data.entities) {
-    if (!['taxon','environment','migration','culture','population','site','language','ethnicity'].includes(entity.kind)) fail('Invalid kind')
-    for (const key of ['name','summary','dateNote']) text(entity[key])
-    dates(entity); refs(entity.sourceIds)
-    if (!Array.isArray(entity.regions) || !Array.isArray(entity.places) || !Array.isArray(entity.claims)) fail('Missing entity arrays')
-    for (const region of entity.regions) text(region)
-    for (const claim of entity.claims) {
-      text(claim.id); text(claim.text); refs(claim.sourceIds)
-      if (claimIds.has(claim.id)) fail('Duplicate claim ID'); claimIds.add(claim.id)
-    }
-    for (const place of entity.places) {
-      text(place.label); dates(place); refs(place.sourceIds)
-      if (place.coordinateType !== 'modern' || !Number.isFinite(place.lat) || Math.abs(place.lat) > 90 || !Number.isFinite(place.lon) || Math.abs(place.lon) > 180) fail('Invalid coordinates')
-    }
-  }
-  for (const relation of data.relations) {
-    if (!entityIds.has(relation.from) || !entityIds.has(relation.to)) fail('Dangling relation')
-    text(relation.type); text(relation.explanation); refs(relation.sourceIds)
-  }
-  return data
-}
+import { validateCatalogue } from '../server/validate.mjs'
+export { validateCatalogue }
 export function loadCatalogue() { return validateCatalogue(JSON.parse(readFileSync(new URL('../data/catalogue.json', import.meta.url), 'utf8'))) }
 export function openDatabase(path = `${root}.local/homo.sqlite`) {
   if (path !== ':memory:') mkdirSync(`${root}.local`, { recursive: true })
@@ -106,14 +63,4 @@ export function readCatalogue(db) {
     })),
     relations:db.prepare('SELECT * FROM relations ORDER BY id').all().map(r => ({id:r.id,from:r.from_id,to:r.to_id,type:r.type,explanation:r.explanation,sourceIds:sourceIds('relation_sources','relation_id',r.id)})),
   }
-}
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const db = openDatabase()
-  try {
-    seed(db, loadCatalogue())
-    const data = validateCatalogue(readCatalogue(db))
-    mkdirSync(`${root}public`, {recursive:true})
-    writeFileSync(`${root}public/catalogue.json`, `${JSON.stringify(data,null,2)}\n`)
-    console.log(`Seeded and exported ${data.entities.length} entities, ${data.sources.length} sources. Foreign keys: ${db.prepare('PRAGMA foreign_key_check').all().length} violations.`)
-  } finally { db.close() }
 }

@@ -1,60 +1,53 @@
 # homo · 人类与变化的世界
 
-独立于 Evo 的人类历史交互图谱。当前交付为可运行的前端、本地 SQLite 数据设施及起始资料集。
+React + TypeScript + Vite 前端，Vercel Node Functions 后端，Neon Postgres 持久数据库。分类与科学内容动态更新，不生成静态数据快照，不需要数据发布或冻结版本。
 
-## 启动
+## 本地开发
 
-需要 Node.js >=24.14。Windows PowerShell：
+需要 Node.js 24。项目已连接 Vercel 的 `dajiaohuangdjh/homo` 与 Neon `homo-db`（新加坡）。
 
 ```powershell
 cd D:/repo/homo
 rtk npm ci
+rtk proxy vercel env pull .env.local --yes --scope dajiaohuangdjh
 rtk npm run dev
 ```
 
-打开 http://127.0.0.1:5173 。一条命令启动前端和只读 API（4318）。默认仅监听本机。
+数据库第一次使用才运行 `rtk npm run db:init`。初始化仅在空库写入起始内容，不覆盖已有记录。本地网络使用系统代理时，开发服务器已启用 Node 的环境代理支持；单独初始化可用 `rtk proxy node --use-env-proxy scripts/init-postgres.mjs`。
 
-## 当前可用
+前台 http://127.0.0.1:5173 ，后台 `/admin`。管理写入需要服务端 `ADMIN_TOKEN`；本机生成的凭据保存在 Git 忽略的 `.local/admin-key.txt`，不在聊天、源码或浏览器构建中公开。`vercel env pull` 会覆盖 `.env.local`，本地需要时单独配置管理密钥。
 
-- 本地打包的现代世界参考底图，可拖动缩放，无需在线地图瓦片。
-- 对数／线性时间尺、按时间范围筛选、关键词与内容图层筛选。
-- 同一场景中的资料阅读窗、逐条来源、可恢复年代和所选对象的 URL。
-- 规范化 SQLite：实体、断言、来源、带年代的地点、关系及各自来源绑定。
-- 版本化 SQL 迁移、事务化导入、输入校验、SQLite 外键和静态数据快照。
-- 五个起始条目，不是完整古人类目录；没有坐标依据，不放置点。
+## 动态更新
 
-## 数据工作流
+1. 打开 `/admin`，输入管理密钥。
+2. 调整分类的名称、颜色、顺序与对象类型归属，或编辑科学内容 JSON。
+3. 保存。后端验证来源、身份、年代和分类，原子更新 Postgres。
+4. 前台刷新即可读取最新内容；已打开的前台每 15 秒检查更新，切回窗口也会检查。
 
-1. 编辑 `data/catalogue.json`。物种／人群／文化／语言／族群是独立类型。
-2. 为实体、年代、断言和地点保留来源；坐标只能来自实际材料。
-3. 运行 `rtk npm run db:seed`，校验后在单个事务中替换本地目录并生成快照。
-4. 运行 `rtk npm run check`。数据库 `.local/homo.sqlite` 和快照 `public/catalogue.json` 不提交。
+管理密钥只放在页内内存；所有 API 禁止缓存。修订计数仅用于拒绝并发覆盖，不是冻结内容版本。冲突返回 409，保留自己的编辑后重新载入并合并。
 
-JSON 是当前版本的编辑输入，SQLite 是查询存储；不是多人编辑后台。`db:seed` 会替换目录内容，不能直接在 SQLite 中保留独立草稿。未来增加创作 API 前需要修订／并发与权限设计。
+## API
 
-数据日期单位为约数 BP（1950 为基准），`older >= younger >= 0`。现存类群在 0 BP 截断，不能解释为灭绝。地区概述不等于整段时期的分布；化石区间不自动等于起源／灭绝时间。地点年代单独筛选。
+- `GET /api/health`：检查真实数据库连通性。
+- `GET /api/catalogue`：读取当前内容与分类。
+- `GET /api/categories`：读取当前分类。
+- `GET /api/entities?category=evolution&age=70000&q=Homo`：按分类、对象类型、年代及名称筛选。
+- `PUT /api/catalogue`：需要 `Authorization: Bearer …`、JSON 正文及 `If-Match: <当前 revision>`。
 
-`GET /api/health`、`GET /api/catalogue`、`GET /api/entities?age=70000&kind=taxon&q=Homo`。
-API 拒绝写入，使用预编译参数查询和严格数据校验。当前没有鉴权、远程发布和在线写入。
+当前 Postgres 单行 JSONB 存储完整目录，适合初始小规模内容；写入上限 2 MB。后续按实际规模拆分实体、来源和空间表并加入分页，不把此实现声称为全球大数据查询设施。数据库不可用时前台显示错误，不回退到陈旧本地资料。
 
-## 验证与构建
+当前有 5 个带来源的起始条目，现代参考底图可拖动缩放，包含搜索、图层、对数／线性时间尺和阅读窗。古海岸、迁徙和完整人类演化名录尚待采集；没有可靠坐标不生成地图点。
+
+## 验证与部署
 
 ```powershell
 rtk npm run check
-rtk npx playwright install chromium
 rtk npm run test:e2e
-rtk npm run build
-rtk npm run preview
+rtk proxy vercel deploy --prod --yes --scope dajiaohuangdjh
 ```
 
-构建生成 `dist/`；前端在没有 API 时读取由数据库导出的静态快照。地图几何随构建打包，字体当前可选地由 Google Fonts 加载，失败时使用本地字体。
+`build` 仅构建前端代码，不访问或覆盖数据库。Vercel 使用同项目的 `api/[...route].js` 处理后端。`data/catalogue.json` 与 `data/default-categories.json` 只作一次性初始化输入。旧 SQLite 辅助模块只用于既有格式回归测试，不是线上存储或创作接口。
 
-## 后续数据设施
+无凭据的 CI 可运行数据/API 单元测试与构建；浏览器测试如需真实数据库，必须在受信任的环境配置开发库，不能给外部 PR 注入生产密钥。
 
-实施与采集规划见 [数据设施规划](docs/data-infrastructure-plan.md) 和 [数据采集计划](docs/data-collection-plan.md)。两者为规划，不代表新模型、批量采集或定时更新已经实现。
-
-数据库已预留迁徙、文化、遗址、语言与族群实体及有来源的关系。尚未接入区域古海岸、冰盖、迁徙走廊、文化分布与完整古人类分类。接入前需支持对应几何、重建模型、不同年代体系与竞争假说，不可用现代海岸或无来源路线替代。
-
-## 来源与许可
-
-科学断言的出处与查阅时间见 `data/catalogue.json`，当前摘要为自行编写，不包含来源图片。现代参考底图来自 `world-atlas` / Natural Earth；Natural Earth 数据为 public domain。依赖许可见各包；本项目代码尚未指定开源许可。
+设施与采集方向：[数据设施](docs/data-infrastructure-plan.md)、[数据采集](docs/data-collection-plan.md)。现代底图为 Natural Earth；科学来源保存在数据库，素材许可逐项核实。项目代码尚未指定开源许可。
