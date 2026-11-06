@@ -1,56 +1,55 @@
 # homo · 人类与变化的世界
 
-只做站点与数据库。React/Vite 前端、Vercel 只读 API、Neon Postgres。Agent 直接写数据库，站点动态读取。不提供管理后台、写入 API 或专用推送工具。
+站点：https://homo-teal.vercel.app 。Vite/React 前端，Vercel 只读数据服务，Neon Postgres 两表数据库。Agent 直接写库；没有管理后台、写入 API、专用推送工具、静态内容导出或冻结发布步骤。
 
-站点：https://homo-teal.vercel.app
+## 两张表
 
-## 地图与阅读
+完整 SQL：[entities 与 relations](database/migrations/002_entities.sql)。
 
-对齐 Evo 的全屏地图与浮动面板：默认 Equal Earth 等积投影，可切换 Mercator。鼠标／单指拖动、双指捏合、滚轮／触摸板缩放时连续重绘；键盘方向键平移、加减号缩放、Home 复位。视角、投影、年代、选择与筛选写入网址以便恢复。
+- `entities`：分类、物种、文化、人群、遗址、事件与地理数据集。公共列保存 ID、类型、分类、名称、摘要、Markdown 正文、主要年代和更新时间。
+- `relations`：有方向的对象连接，以及可选年代、说明和附加字段。
 
-底部时间轴支持连续拖动、键盘、播放速度、局部范围放大与对数／线性切换；手机保持地图和时间轴在同一屏。资料目录、图层与可收起／展开的阅读窗浮在地图上，正文与来源分别保留阅读位置。这里只使用当前数据库的真实内容与关系，未接入的数据不生成古地图或系统发育树。
+实体 `data` 可保存 `aliases`、`date_text`、`regions`、`phases`、`geometries`、`media`、`series`、`references` 和 `properties`。引用只是一份书目列表，不建立证据、断言或字段级来源系统。
 
-## 开发
+`data.references` 示例：`[{"citation":"作者、年份、题名与出版信息","url":"https://...","doi":"..."}]`。几何为 WGS84 GeoJSON Geometry，坐标顺序经度、纬度；不做板块旋转或古坐标重建。年代单位为相对 1950 年的 BP，允许负数；NULL 是开放端点，不用 0 代替未知。
 
-Node.js 24，项目目录 `D:/repo/homo`。
+## 直接写数据库
+
+凭据只在服务端与 Git 忽略的 `.env.local` 中，不能输出或提交。写前使用 `server/entities.mjs` 的 `validateEntity` 校验，并以事务和参数化 SQL 更新。读取并发条件时用 `updated_at::text` 保留 PostgreSQL 微秒精度，不要经过 JavaScript Date 截断：
+
+```sql
+UPDATE entities
+SET body = $1, data = $2::jsonb, updated_at = now()
+WHERE id = $3 AND updated_at = $4
+RETURNING id, updated_at;
+```
+
+零行返回表示记录已变化，应重读合并。写后回读。数据库的列约束与外键不覆盖所有 JSON 字段，调用方仍须校验。前台直接读取当前数据，正文与分类每 15 秒检查变化，数据更新不需重新部署。
+
+## 全球现代地理数据
+
+1. **GEBCO 2026**：全球陆海地形，15 角秒源网格。全球概览图随站点托管，区域图像按视窗从官方 WMS 读取；不是全球数值原始网格的本地镜像，图像不能当数值测深数据。
+2. **GSHHG 2.3.7**：独立海岸线，L1 加南极 L5 冰前缘。原始包 SHA-256 已核对；全球概览与 904 个完整分块随站点托管，放大后按视窗读取。原始顶点约 970 万；移除多边形在日期变更线及南极点的人工封口边，不画成真实海岸。
+3. **Copernicus DEM**：公开 GLO-30 COG 目录 26,450 瓦片，GLO-90 目录 26,475 瓦片。高倍放大后按视窗、按字节读取原始 COG，在 worker 中解码；公开 GLO-30 缺片处使用 GLO-90。DSM 含植被与建筑影响，垂向基准 EGM2008；海洋零值不当作水深。
+
+GEBCO 的垂向含义与 Copernicus 的基准不强行统一为一个分析栅格；当前是分别标明来源的地图显示。网格间距不是统一测量精度；GSHHG 也不是实时测绘海岸。古海岸、古地形与迁徙路线仍需另行采集，不能由现代数据自动生成。
+
+地图资产 URL、目录、引用与许可链接保存在 `kind='dataset'` 的实体内；地理大文件不塞入数据库或前端代码。GSHHG LGPL 文件、原始下载地址和处理说明一并保留。
+
+## 地图与时间
+
+默认 Equal Earth，支持 Mercator；拖动、滚轮与双指缩放时持续绘制，地形用 WebGL 重新投影已取得的图像，网络只负责补细节。最大缩放提高到 14。年代、选择、视角与筛选可通过网址恢复。底部时间轴可连续拖动、播放、局部放大及切换对数／线性尺度。阅读窗与目录浮在地图上。
+
+## 开发与验证
 
 ```powershell
 rtk npm ci
 rtk proxy vercel env pull .env.local --yes --scope dajiaohuangdjh
 rtk npm run dev
-```
-
-首次空库初始化才运行 `rtk npm run db:init`，不会覆盖已有数据。构建不访问或重置数据库。数据库凭据只保存在服务端与被 Git 忽略的环境文件中，不打印、不提交。
-
-## Agent 直接写库
-
-当前 Neon 数据表为 `homo_catalogue`，`id='main'`。`document` 是 JSONB，包含 `version`（结构格式号）、`timeBasis`、`categories`、`sources`、`entities`、`relations`。`revision` 是并发控制计数，`updated_at` 是更新时间。
-
-读取当前行，以现有 `server/store.mjs` 的 `validateDocument` 校验修改后的完整文档，再在事务中用参数化 SQL 更新：
-
-```sql
-UPDATE homo_catalogue
-SET document = $1::jsonb, revision = revision + 1, updated_at = now()
-WHERE id = 'main' AND revision = $2
-RETURNING revision, updated_at;
-```
-
-`$1` 是修改后的文档，`$2` 是本次读取的修订号。零行返回表示冲突，应重读合并；不能盲目覆盖。写后回读核实内容与来源。直接写库必须自行执行校验，数据库当前不强制整个科学内容 schema。
-
-保留来源、具体材料、年代和位置依据，不补造生物、关系或迁徙路线。前台打开时、切回窗口时及每 15 秒读取当前数据库；数据更新无需部署、冻结版本或导出前端资料。
-
-## 只读 API
-
-`GET /api/health`、`GET /api/catalogue`、`GET /api/categories`、`GET /api/entities?category=evolution&age=70000&q=Homo`。所有写入方法返回 405，所有数据响应禁止缓存；数据库不可用时显示错误，无静态回退。
-
-当前聚合 JSONB 适合起始资料集，未来按规模拆分实体、来源、材料和空间表。目前只有 5 个带来源条目；古海岸、迁徙与完整名录尚未采集。
-
-## 验证与部署
-
-```powershell
 rtk npm run check
 rtk npm run test:e2e
-rtk proxy vercel deploy --prod --yes --scope dajiaohuangdjh
 ```
 
-浏览器测试需要可用的开发数据库。旧 SQLite 模块仅作格式回归测试，不是线上存储。数据方向见[设施说明](docs/data-infrastructure-plan.md)与[采集计划](docs/data-collection-plan.md)。
+Node.js 24；空库初始化用现有 `db:init`，不会覆盖已有内容。构建不访问或重置数据库。浏览器测试需要可用的开发库，地理测试还会读取真实公开数据，外部可用性影响加载时间。
+
+只读接口：`/api/catalogue`、`/api/entities`、`/api/categories`、`/api/map-layers`、`/api/health`。地图图像 `/api/terrain` 限制范围与尺寸；`/api/dem` 只接受确定瓦片和有上限的字节范围，不能代理任意 URL。所有写入方法返回 405。
