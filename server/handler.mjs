@@ -11,7 +11,8 @@ export function createHandler({store}={}){
     if(req.method!=='GET'){res.setHeader('Allow','GET');return send(405,{error:'Read-only API'})}
     if(path==='/api/terrain')return serveTerrain(url,res)
     if(path==='/api/dem')return serveDem(url,req,res)
-    const entityId=/^\/api\/entities\/([a-z0-9-]+)$/.exec(path)?.[1]
+    const queryId=path==='/api/entity'?url.searchParams.get('id'):null
+    const entityId=/^\/api\/entities\/([a-z0-9-]+)$/.exec(path)?.[1]??(queryId&&/^[a-z0-9-]+$/.test(queryId)?queryId:undefined)
     if(!entityId&&!['/api/health','/api/catalogue','/api/categories','/api/entities','/api/map-layers'].includes(path))return send(404,{error:'Not found'})
     try {
       const database=store??createStore()
