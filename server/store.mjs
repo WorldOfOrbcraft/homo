@@ -24,12 +24,6 @@ export function createStore(databaseUrl=process.env.DATABASE_URL) {
       if(!row)throw new Error('Database is not initialized')
       return {...row.document,revision:row.revision,updatedAt:row.updated_at}
     },
-    async save(document,revision){
-      validateDocument(document)
-      const clean={version:document.version,timeBasis:document.timeBasis,categories:document.categories,sources:document.sources,entities:document.entities,relations:document.relations}
-      const [row]=await sql`UPDATE homo_catalogue SET document=${JSON.stringify(clean)}::jsonb,revision=revision+1,updated_at=now() WHERE id='main' AND revision=${revision} RETURNING revision,updated_at`
-      return row?{revision:row.revision,updatedAt:row.updated_at}:null
-    },
     async health(){await sql`SELECT 1`;return true},
   }
 }

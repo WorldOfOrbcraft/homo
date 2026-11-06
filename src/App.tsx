@@ -68,7 +68,7 @@ export default function App() {
         <div className="entity-list" aria-live="polite">
           {error?<div role="alert" className="empty">{error}<button onClick={()=>{setError('');setRetry(v=>v+1)}}>重新加载</button></div>:!data?<p className="empty">正在读取资料…</p>:listed.length===0?<p className="empty">此筛选暂无资料。可调整年代、关键词或图层。</p>:listed.map(e=><button key={e.id} className={`entity-card ${selected===e.id?'selected':''}`} onClick={()=>choose(e)}><span className="card-line"><i style={{background:colorOf(e.kind)}}/>{e.name}<ArrowUpRight size={16}/></span>{e.scientificName&&<span className="latin">{e.scientificName}</span>}<span className="card-age">{formatAge(e.older)} — {formatAge(e.younger)}</span></button>)}
         </div>
-        <footer className="sidebar-footer">动态资料库 · 每 15 秒检查更新<br/>名称、年代与解释均保留来源<br/><a href="/admin">管理分类与内容 ↗</a></footer>
+        <footer className="sidebar-footer">动态资料库 · 每 15 秒检查更新<br/>名称、年代与解释均保留来源</footer>
       </aside>
       <section className="atlas" aria-label="世界地图与时间轴">
         <div className="map-area"><AtlasMap entities={current} age={age} selected={selected} onSelect={setSelected}/>
