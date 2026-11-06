@@ -4,7 +4,7 @@ function authorized(req,token){
   if(!token)return false
   const supplied=req.headers.authorization
   if(typeof supplied!=='string')return false
-  const actual=Buffer.from(supplied),expected=Buffer.from(`Bearer ${token}`)
+  const actual=Buffer.from(supplied),expected=Buffer.from(`Bearer ${token.trim()}`)
   return actual.length===expected.length&&timingSafeEqual(actual,expected)
 }
 async function readBody(req){
