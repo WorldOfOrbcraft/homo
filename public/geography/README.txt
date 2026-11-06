@@ -14,6 +14,9 @@ to [-180,180), coordinates rounded to seven decimal places; lines split at
 loading-cell boundaries and 256-point segments. Artificial polygon closing
 edges along the dateline and South Pole are omitted. Low-resolution overview
 uses the source's low-resolution coastline rather than full-resolution files.
+overview.bin.gz is a lossless delta-encoded companion to overview.json.gz:
+all seven-decimal source coordinates roundtrip identically. Runtime pixel LOD
+is computed in a worker for display only; source geometry is unchanged.
 License: LGPL-3.0-or-later; original notices and license texts are in coasts/.
 Wessel & Smith (1996), DOI: 10.1029/96JB00104.
 

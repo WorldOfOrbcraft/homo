@@ -1,4 +1,4 @@
-import {useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {memo,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {Pause,Play,Plus,Minus,RotateCcw} from 'lucide-react'
 import type {Category,Entity} from '../shared/model'
 import {formatAge,MAX_AGE,timeAt,timePosition,zoomTimeWindow,type TimeScale,type TimeWindow} from '../shared/time'
@@ -43,7 +43,9 @@ export function Timeline(props:Props){
       {Array.from({length:width<500?4:7},(_,i)=>{const length=width<500?4:7,p=i/(length-1),tx=12+p*inner;return <g key={i}><line x1={tx} x2={tx} y1={34} y2={48} stroke="#3b6265"/><text x={tx} y={20} textAnchor={i===0?'start':i===length-1?'end':'middle'}>{formatAge(timeAt(p,props.scale,props.window))}</text></g>})}
       <line x1={x} x2={x} y1={28} y2={61} stroke="#6ddab1" strokeWidth={2}/><circle cx={x} cy={40} r={6} fill="#6ddab1" stroke="#d5f7e8" strokeWidth={1.5}/>
     </svg>
-    <div className="time-ranges">{props.entities.map(entity=>{if(entity.older===null&&entity.younger===null)return null;const start=timePosition(entity.older??props.window.older,props.scale,props.window),end=timePosition(entity.younger??props.window.younger,props.scale,props.window);if(end<0||start>1)return null;const color=props.categories.find(c=>c.kinds.includes(entity.kind))?.color??'#6ddab1';return <button key={entity.id} className="time-range" title={`${entity.name}：${formatAge(entity.older)}—${formatAge(entity.younger)}`} aria-label={`阅读${entity.name}年代范围`} style={{left:`${Math.max(0,start)*100}%`,width:`${Math.max(.4,(Math.min(1,end)-Math.max(0,start))*100)}%`,background:color}} onClick={()=>props.onSelect(entity)}><span>{entity.name}</span></button>})}</div>
+    <TimeRanges entities={props.entities} categories={props.categories} scale={props.scale} window={props.window} onSelect={props.onSelect}/>
     <div className="timeline-caption"><span>{props.scale==='log'?'近对数 · 非等距刻度':'线性 · 等时距刻度'} · 拖动选择年代</span><span>区间表示已有材料的年代范围</span></div>
   </section>
 }
+
+const TimeRanges=memo(function TimeRanges(props:Pick<Props,'entities'|'categories'|'scale'|'window'|'onSelect'>){return (<div className="time-ranges">{props.entities.map(entity=>{if(entity.older===null&&entity.younger===null)return null;const start=timePosition(entity.older??props.window.older,props.scale,props.window),end=timePosition(entity.younger??props.window.younger,props.scale,props.window);if(end<0||start>1)return null;const color=props.categories.find(c=>c.kinds.includes(entity.kind))?.color??'#6ddab1';return <button key={entity.id} className="time-range" title={`${entity.name}：${formatAge(entity.older)}—${formatAge(entity.younger)}`} aria-label={`阅读${entity.name}年代范围`} style={{left:`${Math.max(0,start)*100}%`,width:`${Math.max(.4,(Math.min(1,end)-Math.max(0,start))*100)}%`,background:color}} onClick={()=>props.onSelect(entity)}><span>{entity.name}</span></button>})}</div>)})

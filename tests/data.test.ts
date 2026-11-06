@@ -21,6 +21,11 @@ test('two-table rows preserve content, references and real places in the reader 
  assert.equal(result.entities[0].places[0].older,null)
  assert.notEqual(result.revision,asCatalogue([category,{...entity,body:'改变的正文'}],[]).revision)
 })
+test('index conditional reads avoid retransmitting unchanged data and keep articles on demand',async()=>{
+ const data=asCatalogue([category,{...entity,body:'',data:{...entity.data,references:[]}}],[]),detail={entity:asCatalogue([entity],[]).entities[0],sources:asCatalogue([entity],[]).sources,revision:'article-v1'}
+ const server=createServer(createHandler({store:{index:async()=>data,entity:async(id:string)=>id===entity.id?detail:null}}));await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const address=server.address();assert.ok(address&&typeof address!=='string');const base=`http://127.0.0.1:${address.port}`
+ try{const first=await fetch(base+'/api/catalogue?view=index'),tag=first.headers.get('etag')!;assert.equal((await first.json()).entities[0].body,'');const unchanged=await fetch(base+'/api/catalogue?view=index',{headers:{'If-None-Match':tag}});assert.equal(unchanged.status,304);assert.equal(await unchanged.text(),'');const article=await(await fetch(base+'/api/entities/example')).json();assert.equal(article.entity.body,entity.body);assert.equal(article.sources.length,1);assert.equal((await fetch(base+'/api/entities/missing')).status,404)}finally{await new Promise<void>(resolve=>server.close(()=>resolve()))}
+})
 test('geographic requests enforce WGS84 axis order, bounded images and deterministic DEM names',()=>{
  const result=terrainParameters(new URL('http://localhost/api/terrain?bbox=100,-10,120,10&width=1024&height=768'))
  assert.equal(result.searchParams.get('bbox'),'-10,100,10,120')

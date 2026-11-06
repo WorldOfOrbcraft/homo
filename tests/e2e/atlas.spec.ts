@@ -5,6 +5,7 @@ test('floating reading and sources preserve map and time context',async({page})=
   await page.getByRole('button',{name:'打开资料目录'}).click()
   // Desktop starts with the directory open; make its final state explicit.
   if(!await page.getByRole('textbox',{name:'搜索名称或地区'}).isVisible())await page.getByRole('button',{name:'打开资料目录'}).click()
+  await page.getByRole('textbox',{name:'搜索名称或地区'}).fill('弗洛勒斯人')
   await page.locator('.entity-card').filter({hasText:'弗洛勒斯人'}).click()
   const reader=page.getByRole('complementary',{name:'弗洛勒斯人'})
   await expect(reader.getByRole('heading',{name:'弗洛勒斯人',exact:true})).toBeVisible()
@@ -35,9 +36,11 @@ test('map redraws while pointer remains down, supports wheel and persists camera
   const box=(await canvas.boundingBox())!,x=box.width*.6,y=box.height*.4
   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+85,y+40,{steps:12})
   await expect(canvas).toHaveAttribute('data-interacting','true')
+  await expect(canvas).toHaveAttribute('data-pixel-ratio','1')
   await expect.poll(async()=>Number(await canvas.getAttribute('data-render-count'))).toBeGreaterThan(count)
   expect(await canvas.getAttribute('data-center')).not.toBe(before)
   await page.mouse.up()
+  await expect(canvas).toHaveAttribute('data-pixel-ratio',String(Math.min(await page.evaluate(()=>devicePixelRatio),2)))
   const zoom=Number(await canvas.getAttribute('data-zoom'))
   await page.mouse.wheel(0,-180)
   await expect.poll(async()=>Number(await canvas.getAttribute('data-zoom'))).toBeGreaterThan(zoom)

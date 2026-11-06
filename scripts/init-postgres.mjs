@@ -3,7 +3,7 @@ import{readFileSync}from'node:fs'
 import{validateEntity}from'../server/entities.mjs'
 process.loadEnvFile('.env.local')
 const sql=neon(process.env.DATABASE_URL)
-const statements=readFileSync(new URL('../database/migrations/002_entities.sql',import.meta.url),'utf8').split(';').map(s=>s.trim()).filter(Boolean)
+const statements=[...readFileSync(new URL('../database/migrations/002_entities.sql',import.meta.url),'utf8').split(';'),...readFileSync(new URL('../database/migrations/003_entity_updates.sql',import.meta.url),'utf8').split('-- statement-break')].map(s=>s.trim()).filter(Boolean)
 await sql.transaction(statements.map(s=>sql.query(s)))
 const[count]=await sql`SELECT count(*)::int AS count FROM entities`
 if(count.count){console.log('Two-table database already initialized; existing data preserved');process.exit(0)}
