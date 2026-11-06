@@ -13,6 +13,8 @@
 
 `data.references` 示例：`[{"citation":"作者、年份、题名与出版信息","url":"https://...","doi":"..."}]`。几何为 WGS84 GeoJSON Geometry，坐标顺序经度、纬度；不做板块旋转或古坐标重建。年代单位为相对 1950 年的 BP，允许负数；NULL 是开放端点，不用 0 代替未知。
 
+目录使用 `/api/catalogue?view=index`，SQL 直接投影摘要与地点，排除正文、曲线和多边形；正文通过 `/api/entities/:id` 按需读取。未变目录通过 ETag 返回 304，数据库更新仍在下一次读取生效。`003_entity_updates.sql` 自动更新实体时间戳，避免直接 SQL 忘记更新时间导致客户端不刷新。旧的完整目录只读接口仍可用。
+
 ## 直接写数据库
 
 凭据只在服务端与 Git 忽略的 `.env.local` 中，不能输出或提交。写前使用 `server/entities.mjs` 的 `validateEntity` 校验，并以事务和参数化 SQL 更新。读取并发条件时用 `updated_at::text` 保留 PostgreSQL 微秒精度，不要经过 JavaScript Date 截断：

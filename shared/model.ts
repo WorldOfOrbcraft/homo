@@ -5,8 +5,9 @@ export interface Place { label: string; lat: number; lon: number; coordinateType
 export interface Entity {
   id: string; kind: Kind; name: string; scientificName?: string; summary: string;
   older: number|null; younger: number|null; dateNote: string; regions: string[];
-  sourceIds: string[]; body:string; places: Place[]; series?:EnvironmentalSeries[];
+  sourceIds: string[]; body:string; places: Place[]; series?:EnvironmentalSeries[];updatedAt?:string;
 }
+export interface Article {entity:Entity;sources:Source[];revision:string}
 export interface EnvironmentalSeries {name:string;unit:string;time_unit?:string;reference_level?:string;method?:string;points:[number,number][]}
 export interface Relation { id: string; from: string; to: string; type: string; explanation: string; sourceIds: string[] }
 export interface Category { id: string; label: string; kinds: Kind[]; color: string }

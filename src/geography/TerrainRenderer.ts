@@ -41,25 +41,26 @@ void main(){
 }`
 export class TerrainRenderer{
  private gl:WebGL2RenderingContext;private program:WebGLProgram;private textures:WebGLTexture[]=[];private ready=[0,0,0];private bounds:Bounds[]=[[-180,-90,180,90],[-180,-90,180,90],[-180,-90,180,90]]
- private canvas:HTMLCanvasElement
+ private canvas:HTMLCanvasElement;private buffer:WebGLBuffer|null=null;private uniforms:Record<string,WebGLUniformLocation|null>={}
  constructor(canvas:HTMLCanvasElement){
   this.canvas=canvas
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:false});if(!gl)throw new Error('WebGL2 unavailable');this.gl=gl
   const compile=(type:number,code:string)=>{const shader=gl.createShader(type)!;gl.shaderSource(shader,code);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(shader)??'Shader error');return shader}
   this.program=gl.createProgram()!;const shaders=[compile(gl.VERTEX_SHADER,vertex),compile(gl.FRAGMENT_SHADER,fragment)];for(const shader of shaders)gl.attachShader(this.program,shader);gl.linkProgram(this.program);if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw new Error('Terrain program link failed');for(const shader of shaders)gl.deleteShader(shader)
-  gl.useProgram(this.program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW)
+  gl.useProgram(this.program);this.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW)
+  for(const name of ['viewport','ratio','scale','center','projection','ready','regionalBounds','detailBounds'])this.uniforms[name]=gl.getUniformLocation(this.program,name)
   const position=gl.getAttribLocation(this.program,'position');gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0)
   for(let i=0;i<3;i++){const texture=gl.createTexture()!;this.textures.push(texture);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));gl.uniform1i(gl.getUniformLocation(this.program,['overview','regional','detail'][i]),i)}
  }
  setImage(index:number,image:TexImageSource,bounds:Bounds){const gl=this.gl;gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,this.textures[index]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);this.bounds[index]=bounds;this.ready[index]=1}
  setPixels(pixels:Uint8Array,width:number,height:number,bounds:Bounds){const gl=this.gl;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.textures[2]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);this.bounds[2]=bounds;this.ready[2]=1}
  clearDetail(){this.ready[2]=0}
- draw(camera:Camera,kind:ProjectionId,size:Viewport){
-  const gl=this.gl,ratio=Math.min(devicePixelRatio||1,2),width=Math.round(size.width*ratio),height=Math.round(size.height*ratio)
+ draw(camera:Camera,kind:ProjectionId,size:Viewport,pixelRatio=Math.min(devicePixelRatio||1,2)){
+  const gl=this.gl,ratio=pixelRatio,width=Math.round(size.width*ratio),height=Math.round(size.height*ratio)
   if(this.canvas.width!==width||this.canvas.height!==height){this.canvas.width=width;this.canvas.height=height}
   gl.viewport(0,0,width,height);gl.useProgram(this.program)
-  gl.uniform2f(gl.getUniformLocation(this.program,'viewport'),size.width,size.height);gl.uniform1f(gl.getUniformLocation(this.program,'ratio'),ratio);gl.uniform1f(gl.getUniformLocation(this.program,'scale'),256*2**camera.zoom/(kind==='equal-earth'?5.413259967393:2*Math.PI));gl.uniform2f(gl.getUniformLocation(this.program,'center'),camera.center[1]*Math.PI/180,camera.center[0]*Math.PI/180);gl.uniform1i(gl.getUniformLocation(this.program,'projection'),kind==='equal-earth'?0:1)
-  gl.uniform3fv(gl.getUniformLocation(this.program,'ready'),this.ready);gl.uniform4fv(gl.getUniformLocation(this.program,'regionalBounds'),this.bounds[1]);gl.uniform4fv(gl.getUniformLocation(this.program,'detailBounds'),this.bounds[2]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,6)
+  gl.uniform2f(this.uniforms.viewport,size.width,size.height);gl.uniform1f(this.uniforms.ratio,ratio);gl.uniform1f(this.uniforms.scale,256*2**camera.zoom/(kind==='equal-earth'?5.413259967393:2*Math.PI));gl.uniform2f(this.uniforms.center,camera.center[1]*Math.PI/180,camera.center[0]*Math.PI/180);gl.uniform1i(this.uniforms.projection,kind==='equal-earth'?0:1)
+  gl.uniform3fv(this.uniforms.ready,this.ready);gl.uniform4fv(this.uniforms.regionalBounds,this.bounds[1]);gl.uniform4fv(this.uniforms.detailBounds,this.bounds[2]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,6)
  }
- dispose(){for(const texture of this.textures)this.gl.deleteTexture(texture);this.gl.deleteProgram(this.program)}
+ dispose(){for(const texture of this.textures)this.gl.deleteTexture(texture);this.gl.deleteBuffer(this.buffer);this.gl.deleteProgram(this.program)}
 }
