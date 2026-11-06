@@ -29,7 +29,9 @@ export function ageToPosition(age: number, maxAge = MAX_AGE): number {
 export function positionToAge(position: number, maxAge = MAX_AGE): number {
   return KNEE * Math.expm1((1 - Math.max(0, Math.min(1, position))) * Math.log1p(maxAge / KNEE))
 }
-export function formatAge(age: number): string {
+export function containsAge(interval:{older:number|null;younger:number|null},age:number):boolean{return(interval.older===null||interval.older>=age)&&(interval.younger===null||interval.younger<=age)}
+export function formatAge(age: number|null): string {
+  if(age===null)return '未限定'
   if (age === 0) return '0 BP · 1950'
   if (age >= 1_000_000) return `${Number((age / 1_000_000).toFixed(2))} Ma`
   if (age >= 1_000) return `${Number((age / 1_000).toFixed(1))} ka`

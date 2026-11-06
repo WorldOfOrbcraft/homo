@@ -12,7 +12,7 @@ test('map pan stays finite across the seam and zoom preserves the pointer anchor
     const moved=panCamera(camera,kind,size,900,400)
     assert.ok(moved.center.every(Number.isFinite));assert.ok(Math.abs(moved.center[1])<=180)
     assert.notDeepEqual(moved.center,camera.center)
-    assert.equal(normalizeCamera({...camera,zoom:100},kind).zoom,6)
+    assert.equal(normalizeCamera({...camera,zoom:100},kind).zoom,14)
   }
 })
 test('local time windows round-trip and zoom around the selected age',()=>{

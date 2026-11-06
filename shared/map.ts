@@ -4,7 +4,7 @@ export interface Camera {center:[number,number];zoom:number}
 export interface Viewport {width:number;height:number}
 export function normalizeCamera(camera:Camera,kind:ProjectionId):Camera{
   const cap=kind==='mercator'?85.05112878:90
-  return {center:[Math.max(-cap,Math.min(cap,camera.center[0])),((camera.center[1]+180)%360+360)%360-180],zoom:Math.max(1,Math.min(6,camera.zoom))}
+  return {center:[Math.max(-cap,Math.min(cap,camera.center[0])),((camera.center[1]+180)%360+360)%360-180],zoom:Math.max(1,Math.min(14,camera.zoom))}
 }
 export function createProjection(kind:ProjectionId,camera:Camera,size:Viewport):GeoProjection{
   const {center:[lat,lon],zoom}=normalizeCamera(camera,kind),worldWidth=256*2**zoom

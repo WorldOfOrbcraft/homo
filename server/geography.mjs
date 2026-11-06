@@ -1,0 +1,37 @@
+const WMS='https://wms.gebco.net/mapserv'
+export function terrainParameters(url){
+ const bbox=(url.searchParams.get('bbox')??'').split(',').map(Number),width=Number(url.searchParams.get('width')??1024),height=Number(url.searchParams.get('height')??1024)
+ if(bbox.length!==4||bbox.some(v=>!Number.isFinite(v))||bbox[0]>=bbox[2]||bbox[1]>=bbox[3]||bbox[0]<-180||bbox[2]>360||bbox[1]<-90||bbox[3]>90||!Number.isInteger(width)||!Number.isInteger(height)||width<16||height<16||width>2048||height>2048)throw new Error('Invalid terrain bounds or image size')
+ const upstream=new URL(WMS)
+ upstream.search=new URLSearchParams({service:'WMS',version:'1.3.0',request:'GetMap',layers:'GEBCO_LATEST',crs:'EPSG:4326',bbox:[bbox[1],bbox[0],bbox[3],bbox[2]].join(','),width:String(width),height:String(height),format:'image/jpeg'}).toString()
+ return upstream
+}
+export async function serveTerrain(url,res){
+ let upstream;try{upstream=terrainParameters(url)}catch{res.statusCode=400;res.end(JSON.stringify({error:'Invalid terrain bounds or image size'}));return}
+ try{
+  let response
+  for(let attempt=0;attempt<2;attempt++){try{response=await fetch(upstream,{signal:AbortSignal.timeout(20000)});if(response.status>=500&&attempt===0)continue;break}catch(error){if(attempt)throw error}}
+  if(!response?.ok||!response.headers.get('content-type')?.startsWith('image/'))throw new Error('Terrain upstream unavailable')
+  const bytes=Buffer.from(await response.arrayBuffer())
+  if(bytes.length>8_000_000)throw new Error('Terrain response too large')
+  res.setHeader('Content-Type',response.headers.get('content-type'))
+  res.setHeader('Cache-Control','public, max-age=3600, stale-while-revalidate=86400')
+  res.setHeader('Vercel-CDN-Cache-Control','public, max-age=86400')
+  res.statusCode=200;res.end(bytes)
+ }catch{res.statusCode=502;res.end(JSON.stringify({error:'GEBCO terrain service temporarily unavailable'}))}
+}
+export async function serveDem(url,req,res){
+ const lat=Number(url.searchParams.get('lat')),lon=Number(url.searchParams.get('lon')),resolution=Number(url.searchParams.get('resolution'))
+ const range=req.headers.range,match=typeof range==='string'?/^bytes=(\d+)-(\d+)$/.exec(range):null
+ if(!Number.isInteger(lat)||lat< -90||lat>89||!Number.isInteger(lon)||lon< -180||lon>179||![30,90].includes(resolution)||!match||Number(match[2])<Number(match[1])||Number(match[2])-Number(match[1])>2_000_000){res.statusCode=416;res.end(JSON.stringify({error:'Valid DEM tile and bounded byte range required'}));return}
+ const name=`Copernicus_DSM_COG_${resolution===30?'10':'30'}_${lat>=0?'N':'S'}${String(Math.abs(lat)).padStart(2,'0')}_00_${lon>=0?'E':'W'}${String(Math.abs(lon)).padStart(3,'0')}_00_DEM`
+ const upstream=`https://copernicus-dem-${resolution}m.s3.amazonaws.com/${name}/${name}.tif`
+ try{
+  let response
+  for(let attempt=0;attempt<2;attempt++){try{response=await fetch(upstream,{headers:{Range:range},signal:AbortSignal.timeout(20000)});break}catch(error){if(attempt)throw error}}
+  if(response?.status===404){res.statusCode=404;res.end();return}
+  if(response?.status!==206)throw new Error('DEM byte ranges unavailable')
+  const bytes=Buffer.from(await response.arrayBuffer());if(bytes.length>2_000_001)throw new Error('DEM range too large')
+  res.setHeader('Content-Type','image/tiff');res.setHeader('Content-Range',response.headers.get('content-range'));res.setHeader('Accept-Ranges','bytes');res.setHeader('Cache-Control','private, max-age=86400');res.setHeader('Vercel-CDN-Cache-Control','no-store');res.statusCode=206;res.end(bytes)
+ }catch{res.statusCode=502;res.end(JSON.stringify({error:'DEM range temporarily unavailable'}))}
+}
