@@ -40,3 +40,16 @@ test('geometry endpoint validates queries, distinguishes overlapping fixtures, a
  await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const address=server.address();assert.ok(address&&typeof address!=='string');const base=`http://127.0.0.1:${address.port}/api/political-geometry`
  try{const result=await(await fetch(base+'?bp=-74&bbox=-1,-1,2,2')).json();assert.deepEqual(result.features.map((f:{properties:{boundaryType:string}})=>f.properties.boundaryType),['control','claim','vassal']);assert.equal(result.coverage,'incomplete');assert.equal((await(await fetch(base+'?bp=-75&bbox=-1,-1,2,2')).json()).features.length,0);assert.equal((await fetch(base+'?bp=1&bbox=2,0,1,1')).status,400);assert.equal((await fetch(base+'?bp=1.2&bbox=0,0,1,1')).status,400)}finally{await new Promise<void>(resolve=>server.close(()=>resolve()))}
 })
+test('political pagination advances by the actual byte-limited page size',async()=>{
+ const feature={type:'Feature',geometry:boundary('reconstruction').geometry}
+ const server=createServer(createHandler({store:{politicalGeometry:async({offset}:{offset:number})=>offset===0?[feature,feature,null]:[feature]}}))
+ await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve))
+ const address=server.address();assert.ok(address&&typeof address!=='string')
+ const url=`http://127.0.0.1:${address.port}/api/political-geometry?bp=1950&bbox=-180,-90,180,90`
+ try{
+  const first=await(await fetch(url)).json()
+  assert.equal(first.features.length,2);assert.equal(first.nextOffset,2)
+  const last=await(await fetch(url+'&offset='+first.nextOffset)).json()
+  assert.equal(last.features.length,1);assert.equal(last.nextOffset,null)
+ }finally{await new Promise<void>(resolve=>server.close(()=>resolve()))}
+})
