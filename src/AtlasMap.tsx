@@ -81,7 +81,8 @@ export function AtlasMap(props:Props){
     }
     function draw(){
       if(size.width<2)return
-      activeRatio=pointers.size||wheelTimer!==undefined?1:Math.min(devicePixelRatio||1,2)
+      const interacting=pointers.size>0||wheelTimer!==undefined
+      activeRatio=interacting?1:Math.min(devicePixelRatio||1,2)
       const started=performance.now(),ctx=setup(canvas),projection=createProjection(latest.current.projectionId,camera.current,size),path=geoPath(projection,ctx)
       geography.current?.draw(camera.current,latest.current.projectionId,size,activeRatio)
       sensitivity.current?.draw(camera.current,latest.current.projectionId,size,activeRatio)
@@ -91,17 +92,21 @@ export function AtlasMap(props:Props){
       ctx.beginPath();path(grid);ctx.strokeStyle='#28414b';ctx.lineWidth=.5;ctx.stroke()
       if(!raster&&basemap.current){ctx.beginPath();path(basemap.current.land);ctx.fillStyle='#1a3c3d';ctx.fill();ctx.strokeStyle='#3a6260';ctx.lineWidth=.65;ctx.stroke()}
       if(basemap.current){ctx.beginPath();path(basemap.current.borders);ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke()}
+      const precision=projection.precision()
+      if(interacting)projection.precision(2)
       for(const feature of latest.current.political){
         const style=politicalStyles[feature.properties.boundaryType]
         ctx.beginPath()
         path(feature.geometry)
         ctx.fillStyle=style.fill
         ctx.fill()
+        if(interacting)continue
         ctx.strokeStyle=style.stroke
         ctx.setLineDash(style.dash)
         ctx.stroke()
         ctx.setLineDash([])
       }
+      if(interacting)projection.precision(precision)
       spatialHits=[]
       for(const feature of latest.current.spatial){const line=feature.geometry.type==='LineString'||feature.geometry.type==='MultiLineString';ctx.beginPath();path(feature.geometry);ctx.strokeStyle=line?'#f2cf83':'#93a9e0';ctx.lineWidth=latest.current.selected===feature.properties.entityId?3:1.5;if(!line){ctx.fillStyle='#93a9e025';ctx.fill()}ctx.setLineDash(line?[6,4]:[]);ctx.stroke();ctx.setLineDash([]);const svg=geoPath(projection)(feature.geometry);if(svg)spatialHits.push({path:new Path2D(svg),line,id:feature.properties.entityId,label:feature.properties.name+' · '+feature.properties.description})}
       canvas.dataset.spatialFeatures=String(latest.current.spatial.length)
