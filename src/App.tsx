@@ -29,6 +29,7 @@ export default function App(){
   const [age,setAge]=useState(()=>Math.max(MIN_AGE,Math.min(MAX_AGE,initialNumber('age',70000))))
   const [politicalOverride,setPoliticalOverride]=useState<boolean|null>(null)
   const [political,setPolitical]=useState<PoliticalFeature[]>([]),[politicalStatus,setPoliticalStatus]=useState('政权疆界覆盖尚不可用')
+  const politicalCache=useRef(new Map<number,{features:PoliticalFeature[];status:string;loadedAt:number}>())
   const [projection,setProjection]=useState<ProjectionId>(()=>params.get('projection')==='orthographic'?'orthographic':params.get('projection')==='mercator'?'mercator':'equal-earth')
   const [view,setView]=useState<Camera>(()=>normalizeCamera({center:[initialNumber('lat',0),initialNumber('lon',20)],zoom:initialNumber('zoom',window.innerWidth<700?1.2:2.1)},projection))
   const [query,setQuery]=useState(()=>params.get('q')??'')
@@ -44,7 +45,13 @@ export default function App(){
   const setPoliticalEnabled=setPoliticalOverride
   const [focus,setFocus]=useState(false)
   const searchInput=useRef<HTMLInputElement>(null),readerTrigger=useRef<HTMLElement|null>(null)
-  useEffect(()=>{if(!politicalEnabled){setPolitical([]);return}const controller=new AbortController();setPolitical([]);setPoliticalStatus('正在读取政权疆界…')
+  useEffect(()=>{if(!politicalEnabled){setPolitical([]);return}
+    const cache=politicalCache.current,cached=cache.get(politicalAge)
+    if(cached&&Date.now()-cached.loadedAt<60_000){
+      cache.delete(politicalAge);cache.set(politicalAge,cached)
+      setPolitical(cached.features);setPoliticalStatus(cached.status);return
+    }
+    const controller=new AbortController();setPolitical([]);setPoliticalStatus('正在读取政权疆界…')
     const timer=setTimeout(async()=>{try{
       const features:PoliticalFeature[]=[];let skipped=0,offset:number|null=0
       while(offset!==null){
@@ -53,8 +60,12 @@ export default function App(){
         for(const feature of page.features){try{features.push({...feature,geometry:forD3(feature.geometry)})}catch{skipped++}}
         offset=page.nextOffset??null
       }
-      setPolitical(features);setPoliticalStatus(skipped?`政权疆界覆盖不完整；${skipped} 条几何无法安全显示`:features.length?'政权疆界：覆盖不完整':'该年及视野的政权疆界尚不可用')
-    }catch{if(!controller.signal.aborted)setPoliticalStatus('政权疆界暂不可用或视野过大，请放大后重试')}},200)
+      if(controller.signal.aborted)return
+      const status=skipped?`政权疆界覆盖不完整；${skipped} 条几何无法安全显示`:features.length?'政权疆界：覆盖不完整':'该年的政权疆界尚不可用'
+      cache.delete(politicalAge);cache.set(politicalAge,{features,status,loadedAt:Date.now()})
+      if(cache.size>4)cache.delete(cache.keys().next().value!)
+      setPolitical(features);setPoliticalStatus(status)
+    }catch{if(!controller.signal.aborted)setPoliticalStatus('政权疆界暂不可用')}},200)
     return()=>{clearTimeout(timer);controller.abort()}
   },[politicalEnabled,politicalAge])
   useEffect(()=>{const controller=new AbortController();let loading=false

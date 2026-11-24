@@ -27,7 +27,7 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
   async layers(){return retryRead(()=>sql`SELECT id,name,summary,updated_at::text AS "updatedAt",data - 'geometries' - 'series' AS data FROM entities WHERE kind='dataset' ORDER BY data->>'sort_order',id`)},
   async politicalGeometry({bp,bbox,offset=0}){
    const [west,south,east,north]=bbox
-   return retryRead(()=>sql`SELECT jsonb_build_object('type','Feature','id',e.id || ':' || g.ordinality,
+   return retryRead(()=>sql`WITH page AS (SELECT e.id, g.ordinality, jsonb_build_object('type','Feature','id',e.id || ':' || g.ordinality,
      'geometry',g.item->'geometry','properties',jsonb_build_object('entityId',e.id,'name',e.name,
      'boundaryType',g.item->>'boundary_type','description',g.item->>'description')) AS feature
     FROM entities e CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(e.data->'geometries')='array' THEN e.data->'geometries' ELSE '[]'::jsonb END) WITH ORDINALITY AS g(item,ordinality)
@@ -38,7 +38,13 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
      AND CASE WHEN jsonb_typeof(g.item->'bbox')='array' THEN jsonb_array_length(g.item->'bbox')=4 ELSE false END
      AND g.item->'bbox'->0 <= to_jsonb(${east}::numeric) AND g.item->'bbox'->2 >= to_jsonb(${west}::numeric)
      AND g.item->'bbox'->1 <= to_jsonb(${north}::numeric) AND g.item->'bbox'->3 >= to_jsonb(${south}::numeric)
-     AND pg_column_size(g.item)<=100000 ORDER BY e.id,g.ordinality LIMIT 26 OFFSET ${offset}`).then(rows=>rows.map(row=>row.feature))
+     AND pg_column_size(g.item)<=100000 ORDER BY e.id,g.ordinality LIMIT 101 OFFSET ${offset}
+    ), sized AS (
+      SELECT *, row_number() OVER w AS position, sum(octet_length(feature::text)) OVER w AS bytes
+      FROM page WINDOW w AS (ORDER BY id,ordinality ROWS UNBOUNDED PRECEDING)
+    )
+    SELECT CASE WHEN position<=100 AND bytes<=2500000 THEN feature END AS feature
+    FROM sized ORDER BY position`).then(rows=>rows.map(row=>row.feature))
   },
   async spatialGeometry({bp,bbox}){
    const[west,south,east,north]=bbox
