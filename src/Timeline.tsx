@@ -1,4 +1,4 @@
-import {memo,useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {memo,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {Pause,Play,Plus,Minus,RotateCcw} from 'lucide-react'
 import type {Category,Entity} from '../shared/model'
 import {formatAge,MAX_AGE,MIN_AGE,timeAt,timePosition,zoomTimeWindow,type TimeScale,type TimeWindow} from '../shared/time'
@@ -8,7 +8,7 @@ const focusWindows = [
   {id:'sapiens',label:'智人聚焦',older:350_000,younger:-100},
   {id:'civilization',label:'文明史聚焦',older:12_000,younger:-100},
 ] as const
-interface Props {age:number;scale:TimeScale;window:TimeWindow;entities:Entity[];categories:Category[];onAgeChange:(age:number)=>void;onScaleChange:(scale:TimeScale)=>void;onWindowChange:(window:TimeWindow)=>void;onSelect:(entity:Entity)=>void}
+interface Props {age:number;scale:TimeScale;window:TimeWindow;entities:Entity[];categories:Category[];onAgeChange:(age:number)=>void;onWindowChange:(window:TimeWindow)=>void;onSelect:(entity:Entity)=>void}
 export function Timeline(props:Props){
   const [playing,setPlaying]=useState(false),[speed,setSpeed]=useState(10000),[width,setWidth]=useState(1000)
   const svg=useRef<SVGSVGElement>(null),latest=useRef(props),frame=useRef(0),pending=useRef<number|null>(null)
@@ -33,6 +33,10 @@ export function Timeline(props:Props){
   const position=Math.max(0,Math.min(1,timePosition(props.age,props.scale,props.window))),inner=Math.max(1,width-24),x=12+position*inner
   const focus = focusWindows.find(({older,younger})=>older===props.window.older&&younger===props.window.younger)
   const fullWindow = props.window.older===MAX_AGE&&props.window.younger===MIN_AGE
+  const datedPlaces = useMemo(()=>focus
+    ? props.entities.reduce((count,entity)=>count+(entity.places??[]).filter(place=>
+        place.dated&&(place.older??Infinity)>=focus.younger&&(place.younger??-Infinity)<=focus.older).length,0)
+    : 0,[focus,props.entities])
   const selectFocus = (id:string) => {
     const {older,younger} = focusWindows.find(window=>window.id===id) ?? {older:MAX_AGE,younger:MIN_AGE}
     setPlaying(false)
@@ -46,7 +50,6 @@ export function Timeline(props:Props){
     <div className="timeline-toolbar"><div className="time-heading"><span>时间</span><output aria-live={playing?'off':'polite'}>{formatAge(props.age)}</output></div>
       <div className="playback"><button aria-label={playing?'暂停时间':'播放时间'} aria-pressed={playing} onClick={()=>{if(props.age<=props.window.younger)props.onAgeChange(props.window.older);setPlaying(v=>!v)}}>{playing?<Pause size={15}/>:<Play size={15}/>}</button><select aria-label="播放速度" value={speed} onChange={e=>setSpeed(Number(e.target.value))}>{[100,1000,10000,100000].map(value=><option key={value} value={value}>{formatAge(value)}/秒</option>)}</select></div>
       <div className="timeline-zoom"><button aria-label="缩小时间范围" onClick={()=>props.onWindowChange(zoomTimeWindow(props.window,props.scale,props.age,.5))}><Plus size={14}/></button><button aria-label="扩大时间范围" onClick={()=>props.onWindowChange(zoomTimeWindow(props.window,props.scale,props.age,2))}><Minus size={14}/></button><button aria-label="显示全部时间" onClick={()=>props.onWindowChange({older:MAX_AGE,younger:MIN_AGE})}><RotateCcw size={14}/></button></div>
-      <div className="scale-toggle"><button aria-pressed={props.scale==='log'} onClick={()=>props.onScaleChange('log')}>对数</button><button aria-pressed={props.scale==='linear'} onClick={()=>props.onScaleChange('linear')}>线性</button></div>
       <select className="timeline-focus" aria-label="时间轴聚焦" value={focus?.id??(fullWindow?'all':'custom')} onChange={e=>selectFocus(e.target.value)}>
         {!focus&&!fullWindow&&<option value="custom" disabled>自定义范围</option>}
         <option value="all">全部年代</option>
@@ -66,7 +69,7 @@ export function Timeline(props:Props){
       <line x1={x} x2={x} y1={28} y2={61} stroke="#6ddab1" strokeWidth={2}/><circle cx={x} cy={40} r={6} fill="#6ddab1" stroke="#d5f7e8" strokeWidth={1.5}/>
     </svg>
     <TimeRanges entities={props.entities} categories={props.categories} scale={props.scale} window={props.window} onSelect={props.onSelect}/>
-    <div className="timeline-caption"><span>{props.scale==='log'?'近对数 · 非等距刻度':'线性 · 等时距刻度'} · 拖动选择年代</span><span>区间表示已有材料的年代范围</span></div>
+    <div className="timeline-caption"><span>{focus?`当前筛选 · ${datedPlaces} 条带年代位置`:'拖动选择年代'}</span><span>区间表示已有材料的年代范围</span></div>
   </section>
 }
 

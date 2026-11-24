@@ -10,6 +10,8 @@ export function timePosition(age:number,scale:TimeScale,window:TimeWindow):numbe
 }
 export function timeAt(position:number,scale:TimeScale,window:TimeWindow):number{
   const p=Math.max(0,Math.min(1,position))
+  if(p===0)return window.older
+  if(p===1)return window.younger
   if(scale==='linear')return window.older+(window.younger-window.older)*p
   const transform=(v:number)=>Math.sign(v)*Math.log1p(Math.abs(v)/KNEE)
   const value=transform(window.older)*(1-p)+transform(window.younger)*p
