@@ -5,10 +5,12 @@ in vec2 position;void main(){gl_Position=vec4(position,0.,1.);}`
 const fragment=`#version 300 es
 precision highp float;
 uniform vec2 viewport;uniform float ratio;uniform float scale;uniform vec2 center;uniform int projection;
-uniform sampler2D overview;uniform sampler2D regional;uniform sampler2D detail;
-uniform vec4 regionalBounds;uniform vec4 detailBounds;uniform vec3 ready;
+uniform highp sampler2D overview;uniform highp sampler2D regional;uniform highp sampler2D detail;uniform highp sampler2D paleo;uniform int paleoReady;uniform highp sampler2D paleoDetail;uniform int paleoDetailReady;uniform vec4 paleoDetailBounds;
+uniform vec4 regionalBounds;uniform vec4 detailBounds;uniform vec3 ready;uniform int maskOnly;
 out vec4 outputColor;
 const float PI=3.141592653589793;const float M=.8660254037844386;
+float sinAcc(float x){x=mod(x+PI,2.*PI)-PI;if(x>PI*.5)x=PI-x;else if(x< -PI*.5)x=-PI-x;float q=x*x;return x*(1.+q*(-.1666666666666667+q*(.0083333333333333+q*(-.0001984126984127+q*(.0000027557319224+q*(-.0000000250521084+q*.0000000001605904))))));}
+float cosAcc(float x){return sinAcc(x+PI*.5);}
 float wrap(float x){return mod(x+180.,360.)-180.;}
 vec2 sampleUV(vec2 geo,vec4 bounds){float lon=geo.x;float mid=(bounds.x+bounds.z)*.5;lon+=360.*floor((mid-lon+180.)/360.);return vec2((lon-bounds.x)/(bounds.z-bounds.x),(bounds.w-geo.y)/(bounds.w-bounds.y));}
 bool inside(vec2 uv){return all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.)));}
@@ -21,17 +23,30 @@ void main(){
   float l=y;
   for(int i=0;i<8;i++){float l2=l*l,l6=l2*l2*l2;float f=l*(1.340264-.081106*l2+l6*(.000893+.003796*l2))-y;float d=1.340264-3.*.081106*l2+l6*(7.*.000893+9.*.003796*l2);l-=f/d;}
   float l2=l*l,l6=l2*l2*l2;
-  float lambda=M*x*(1.340264-3.*.081106*l2+l6*(7.*.000893+9.*.003796*l2))/cos(l);
-  if(abs(lambda)>PI||abs(sin(l)/M)>1.)discard;
-  float phi=asin(sin(l)/M),a=cos(lambda)*cos(phi),b=sin(lambda)*cos(phi),c=sin(phi);
-  lon=atan(b,a*cos(center.y)-c*sin(center.y))+center.x;
-  lat=asin(clamp(c*cos(center.y)+a*sin(center.y),-1.,1.));
+  float lambda=M*x*(1.340264-3.*.081106*l2+l6*(7.*.000893+9.*.003796*l2))/cosAcc(l);
+  if(abs(lambda)>PI||abs(sinAcc(l)/M)>1.)discard;
+  float phi=asin(sinAcc(l)/M),a=cosAcc(lambda)*cosAcc(phi),b=sinAcc(lambda)*cosAcc(phi),c=sinAcc(phi);
+  lon=atan(b,a*cosAcc(center.y)-c*sinAcc(center.y))+center.x;
+  lat=asin(clamp(c*cosAcc(center.y)+a*sinAcc(center.y),-1.,1.));
+ }else if(projection==2){
+  float r2=x*x+y*y;if(r2>1.)discard;
+  float z=sqrt(max(0.,1.-r2));
+  lat=asin(clamp(y*cosAcc(center.y)+z*sinAcc(center.y),-1.,1.));
+  lon=center.x+atan(x,z*cosAcc(center.y)-y*sinAcc(center.y));
  }else{
   if(abs(x)>PI)discard;
-  lon=x+center.x;lat=2.*atan(exp(y+log(tan(PI*.25+center.y*.5))))-PI*.5;
+  lon=x+center.x;lat=2.*atan(exp(y+log(tan(PI*.25+center.y*.5))),1.)-PI*.5;
   if(abs(lat)>1.48442223)discard;
  }
  vec2 geo=vec2(wrap(lon*180./PI),lat*180./PI);
+ if(maskOnly>0){vec2 maskUV=sampleUV(geo,detailBounds);if(ready.z<.5||!inside(maskUV))discard;ivec2 maskSize=textureSize(detail,0);ivec2 cell=clamp(ivec2(floor(maskUV*vec2(maskSize))),ivec2(0),maskSize-1);float sampleValue=texelFetch(detail,cell,0).r;
+  if(maskOnly==1){if(sampleValue<.5)discard;outputColor=vec4(1.,.706,.329,.21);return;}
+  int code=int(floor(sampleValue*255.+.5)),category=code%4;bool sensitivity=code>=4;
+  if(category==2){outputColor=sensitivity?vec4(.92,.36,.55,.65):vec4(.7,.35,.9,.65);return;}
+  if(category==3){outputColor=sensitivity?vec4(.48,.68,.45,.65):vec4(.2,.6,1.,.65);return;}
+  if(sensitivity){outputColor=vec4(1.,.706,.329,.4);return;}discard;
+ }
+ if(paleoReady>0){vec4 p=texture(paleo,vec2((geo.x+180.)/360.,(90.-geo.y)/180.));vec2 uv=sampleUV(geo,paleoDetailBounds);if(paleoDetailReady>0&&inside(uv)){vec4 fine=texture(paleoDetail,uv);p=mix(p,fine,fine.a);}outputColor=vec4(p.rgb*.78,p.a);return;}
  vec4 color=vec4(0.);
  if(ready.x>.5)color=texture(overview,vec2((geo.x+180.)/360.,(90.-geo.y)/180.));
  vec2 uv=sampleUV(geo,regionalBounds);if(ready.y>.5&&inside(uv))color=texture(regional,uv);
@@ -40,6 +55,10 @@ void main(){
  outputColor=vec4(color.rgb*.78,color.a);
 }`
 export class TerrainRenderer{
+ private paleoDetailReady=0
+ private paleoDetailBounds:Bounds=[-180,-90,180,90]
+ private paleoReady=0
+ private maskOnly=0
  private gl:WebGL2RenderingContext;private program:WebGLProgram;private textures:WebGLTexture[]=[];private ready=[0,0,0];private bounds:Bounds[]=[[-180,-90,180,90],[-180,-90,180,90],[-180,-90,180,90]]
  private canvas:HTMLCanvasElement;private buffer:WebGLBuffer|null=null;private uniforms:Record<string,WebGLUniformLocation|null>={}
  constructor(canvas:HTMLCanvasElement){
@@ -48,18 +67,29 @@ export class TerrainRenderer{
   const compile=(type:number,code:string)=>{const shader=gl.createShader(type)!;gl.shaderSource(shader,code);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(shader)??'Shader error');return shader}
   this.program=gl.createProgram()!;const shaders=[compile(gl.VERTEX_SHADER,vertex),compile(gl.FRAGMENT_SHADER,fragment)];for(const shader of shaders)gl.attachShader(this.program,shader);gl.linkProgram(this.program);if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw new Error('Terrain program link failed');for(const shader of shaders)gl.deleteShader(shader)
   gl.useProgram(this.program);this.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW)
-  for(const name of ['viewport','ratio','scale','center','projection','ready','regionalBounds','detailBounds'])this.uniforms[name]=gl.getUniformLocation(this.program,name)
+  for(const name of ['viewport','ratio','scale','center','projection','ready','regionalBounds','detailBounds','maskOnly','paleoReady','paleoDetailReady','paleoDetailBounds'])this.uniforms[name]=gl.getUniformLocation(this.program,name)
   const position=gl.getAttribLocation(this.program,'position');gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0)
-  for(let i=0;i<3;i++){const texture=gl.createTexture()!;this.textures.push(texture);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));gl.uniform1i(gl.getUniformLocation(this.program,['overview','regional','detail'][i]),i)}
+  for(let i=0;i<5;i++){const texture=gl.createTexture()!;this.textures.push(texture);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));gl.uniform1i(gl.getUniformLocation(this.program,['overview','regional','detail','paleo','paleoDetail'][i]),i)}
  }
  setImage(index:number,image:TexImageSource,bounds:Bounds){const gl=this.gl;gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,this.textures[index]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);this.bounds[index]=bounds;this.ready[index]=1}
  setPixels(pixels:Uint8Array,width:number,height:number,bounds:Bounds){const gl=this.gl;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.textures[2]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);this.bounds[2]=bounds;this.ready[2]=1}
+ setPaleoPixels(pixels:Uint8Array,width:number,height:number){const gl=this.gl;gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.textures[3]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);this.paleoReady=1}
+ setPaleoDetail(pixels:Uint8Array,width:number,height:number,bounds:Bounds){const gl=this.gl;gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,this.textures[4]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);this.paleoDetailBounds=bounds;this.paleoDetailReady=1}
+ clearPaleoDetail(){this.paleoDetailReady=0}
+ clearPaleo(){this.paleoReady=0;this.paleoDetailReady=0}
  clearDetail(){this.ready[2]=0}
+ setMask(pixels:Uint8Array,width:number,height:number,bounds:Bounds,mode:'sensitivity'|'red-topology'='sensitivity'){
+  const gl=this.gl;this.ready[2]=0;if(pixels.length!==width*height||width>gl.getParameter(gl.MAX_TEXTURE_SIZE)||height>gl.getParameter(gl.MAX_TEXTURE_SIZE)||gl.isContextLost())throw Error('Sensitivity mask texture unsupported')
+  this.maskOnly=mode==='red-topology'?2:1;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.textures[2]);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,width,height,0,gl.RED,gl.UNSIGNED_BYTE,pixels)}finally{gl.pixelStorei(gl.UNPACK_ALIGNMENT,4)}
+  if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('Sensitivity texture upload failed')
+  this.bounds[2]=bounds;this.ready[2]=1
+ }
  draw(camera:Camera,kind:ProjectionId,size:Viewport,pixelRatio=Math.min(devicePixelRatio||1,2)){
   const gl=this.gl,ratio=pixelRatio,width=Math.round(size.width*ratio),height=Math.round(size.height*ratio)
   if(this.canvas.width!==width||this.canvas.height!==height){this.canvas.width=width;this.canvas.height=height}
   gl.viewport(0,0,width,height);gl.useProgram(this.program)
-  gl.uniform2f(this.uniforms.viewport,size.width,size.height);gl.uniform1f(this.uniforms.ratio,ratio);gl.uniform1f(this.uniforms.scale,256*2**camera.zoom/(kind==='equal-earth'?5.413259967393:2*Math.PI));gl.uniform2f(this.uniforms.center,camera.center[1]*Math.PI/180,camera.center[0]*Math.PI/180);gl.uniform1i(this.uniforms.projection,kind==='equal-earth'?0:1)
+  gl.uniform1i(this.uniforms.maskOnly,this.maskOnly);gl.uniform1i(this.uniforms.paleoReady,this.paleoReady);gl.uniform1i(this.uniforms.paleoDetailReady,this.paleoDetailReady);gl.uniform4fv(this.uniforms.paleoDetailBounds,this.paleoDetailBounds)
+  gl.uniform2f(this.uniforms.viewport,size.width,size.height);gl.uniform1f(this.uniforms.ratio,ratio);gl.uniform1f(this.uniforms.scale,256*2**camera.zoom/(kind==='equal-earth'?5.413259967393:kind==='orthographic'?Math.PI:2*Math.PI));gl.uniform2f(this.uniforms.center,camera.center[1]*Math.PI/180,camera.center[0]*Math.PI/180);gl.uniform1i(this.uniforms.projection,kind==='equal-earth'?0:kind==='orthographic'?2:1)
   gl.uniform3fv(this.uniforms.ready,this.ready);gl.uniform4fv(this.uniforms.regionalBounds,this.bounds[1]);gl.uniform4fv(this.uniforms.detailBounds,this.bounds[2]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,6)
  }
  dispose(){for(const texture of this.textures)this.gl.deleteTexture(texture);this.gl.deleteBuffer(this.buffer);this.gl.deleteProgram(this.program)}

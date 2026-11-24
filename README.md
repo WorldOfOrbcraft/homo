@@ -44,6 +44,8 @@ GEBCO 的垂向含义与 Copernicus 的基准不强行统一为一个分析栅�
 
 ## 开发与验证
 
+海平面导航支持原始曲线读数与主时间轴联动，新增 Spratt 与 Lisiecki 2016 的 799 点全球堆栈及 95% 区间。晚冰期模型岸线采用 De Groeve 等 SLW140 2021，覆盖 26,000–0 BP、500 年时片，金色显示并与灰色现代 GSHHG 区分。源格网为 120 角秒（赤道约 3.7 km），不代表遗址级精确古岸线；现代地形不变。数据处理与限制见 [海平面与海岸线](docs/sea-level-coastlines.md)。
+
 ```powershell
 rtk npm ci
 rtk proxy vercel env pull .env.local --yes --scope dajiaohuangdjh
@@ -55,3 +57,7 @@ rtk npm run test:e2e
 Node.js 24；空库初始化用现有 `db:init`，不会覆盖已有内容。构建不访问或重置数据库。浏览器测试需要可用的开发库，地理测试还会读取真实公开数据，外部可用性影响加载时间。
 
 只读接口：`/api/catalogue`、`/api/entities`、`/api/categories`、`/api/map-layers`、`/api/health`。地图图像 `/api/terrain` 限制范围与尺寸；`/api/dem` 只接受确定瓦片和有上限的字节范围，不能代理任意 URL。所有写入方法返回 405。
+
+年度政权图层通过 `/api/political-geometry?bp=-74&bbox=-180,-90,180,90` 按整年和 WGS84 视窗读取，最多返回 100 个面；过多时返回 413，需缩小视窗。空结果及非空结果均不代表覆盖完整。图层区分实控、声索和附属关系，现代底图不代表历史边界。公元前 1 年对应 1950 BP，公元 1 年对应 1949 BP，没有公历零年；2024 年对应 −74 BP。
+
+可导入的边界保存在实体 `data.geometries`，包含 `role: "political-boundary"`、`crs: "EPSG:4326"`、`coordinate_type: "modern"`、`boundary_type`（`control`、`claim` 或 `vassal`）、整数 `older_bp` / `younger_bp`（两端包含）、非空 `description`、精确的 `[west,south,east,north]` bbox 和 GeoJSON Polygon/MultiPolygon。单项不超过 100,000 字节；书目保存在实体 `data.references`。不能用现代国界补造历史边界。测试中的方形纯属虚构。

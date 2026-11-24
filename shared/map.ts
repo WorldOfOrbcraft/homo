@@ -1,5 +1,5 @@
-import {geoEqualEarth,geoMercator,type GeoProjection} from 'd3-geo'
-export type ProjectionId='equal-earth'|'mercator'
+import {geoEqualEarth,geoMercator,geoOrthographic,type GeoProjection} from 'd3-geo'
+export type ProjectionId='equal-earth'|'mercator'|'orthographic'
 export interface Camera {center:[number,number];zoom:number}
 export interface Viewport {width:number;height:number}
 export function normalizeCamera(camera:Camera,kind:ProjectionId):Camera{
@@ -8,6 +8,7 @@ export function normalizeCamera(camera:Camera,kind:ProjectionId):Camera{
 }
 export function createProjection(kind:ProjectionId,camera:Camera,size:Viewport):GeoProjection{
   const {center:[lat,lon],zoom}=normalizeCamera(camera,kind),worldWidth=256*2**zoom
+  if(kind==='orthographic')return geoOrthographic().rotate([-lon,-lat,0]).scale(worldWidth/Math.PI).translate([size.width/2,size.height/2]).clipAngle(90).precision(.3).clipExtent([[0,0],[size.width,size.height]])
   const projection=kind==='equal-earth'?geoEqualEarth():geoMercator()
   return projection.rotate(kind==='equal-earth'?[-lon,-lat,0]:[-lon,0,0]).center(kind==='equal-earth'?[0,0]:[0,lat])
     .scale(worldWidth/(kind==='equal-earth'?5.413259967393:2*Math.PI)).translate([size.width/2,size.height/2]).precision(.7).clipExtent([[0,0],[size.width,size.height]])

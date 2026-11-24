@@ -1,7 +1,13 @@
 import {memo,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {Pause,Play,Plus,Minus,RotateCcw} from 'lucide-react'
 import type {Category,Entity} from '../shared/model'
-import {formatAge,MAX_AGE,timeAt,timePosition,zoomTimeWindow,type TimeScale,type TimeWindow} from '../shared/time'
+import {formatAge,MAX_AGE,MIN_AGE,timeAt,timePosition,zoomTimeWindow,type TimeScale,type TimeWindow} from '../shared/time'
+import './TimelineFocus.css'
+const focusWindows = [
+  {id:'erectus',label:'直立人聚焦',older:2_000_000,younger:100_000},
+  {id:'sapiens',label:'智人聚焦',older:350_000,younger:-100},
+  {id:'civilization',label:'文明史聚焦',older:12_000,younger:-100},
+] as const
 interface Props {age:number;scale:TimeScale;window:TimeWindow;entities:Entity[];categories:Category[];onAgeChange:(age:number)=>void;onScaleChange:(scale:TimeScale)=>void;onWindowChange:(window:TimeWindow)=>void;onSelect:(entity:Entity)=>void}
 export function Timeline(props:Props){
   const [playing,setPlaying]=useState(false),[speed,setSpeed]=useState(10000),[width,setWidth]=useState(1000)
@@ -25,12 +31,28 @@ export function Timeline(props:Props){
     if(!frame.current)frame.current=requestAnimationFrame(()=>{frame.current=0;if(pending.current!==null)latest.current.onAgeChange(pending.current)})
   }
   const position=Math.max(0,Math.min(1,timePosition(props.age,props.scale,props.window))),inner=Math.max(1,width-24),x=12+position*inner
+  const focus = focusWindows.find(({older,younger})=>older===props.window.older&&younger===props.window.younger)
+  const fullWindow = props.window.older===MAX_AGE&&props.window.younger===MIN_AGE
+  const selectFocus = (id:string) => {
+    const {older,younger} = focusWindows.find(window=>window.id===id) ?? {older:MAX_AGE,younger:MIN_AGE}
+    setPlaying(false)
+    cancelAnimationFrame(frame.current)
+    frame.current=0
+    pending.current=null
+    props.onAgeChange(Math.max(younger,Math.min(older,props.age)))
+    props.onWindowChange({older,younger})
+  }
   return <section className="timeline" aria-label="时间控制">
     <div className="timeline-toolbar"><div className="time-heading"><span>时间</span><output aria-live={playing?'off':'polite'}>{formatAge(props.age)}</output></div>
       <div className="playback"><button aria-label={playing?'暂停时间':'播放时间'} aria-pressed={playing} onClick={()=>{if(props.age<=props.window.younger)props.onAgeChange(props.window.older);setPlaying(v=>!v)}}>{playing?<Pause size={15}/>:<Play size={15}/>}</button><select aria-label="播放速度" value={speed} onChange={e=>setSpeed(Number(e.target.value))}>{[100,1000,10000,100000].map(value=><option key={value} value={value}>{formatAge(value)}/秒</option>)}</select></div>
-      <div className="timeline-zoom"><button aria-label="缩小时间范围" onClick={()=>props.onWindowChange(zoomTimeWindow(props.window,props.scale,props.age,.5))}><Plus size={14}/></button><button aria-label="扩大时间范围" onClick={()=>props.onWindowChange(zoomTimeWindow(props.window,props.scale,props.age,2))}><Minus size={14}/></button><button aria-label="显示全部时间" onClick={()=>props.onWindowChange({older:MAX_AGE,younger:0})}><RotateCcw size={14}/></button></div>
+      <div className="timeline-zoom"><button aria-label="缩小时间范围" onClick={()=>props.onWindowChange(zoomTimeWindow(props.window,props.scale,props.age,.5))}><Plus size={14}/></button><button aria-label="扩大时间范围" onClick={()=>props.onWindowChange(zoomTimeWindow(props.window,props.scale,props.age,2))}><Minus size={14}/></button><button aria-label="显示全部时间" onClick={()=>props.onWindowChange({older:MAX_AGE,younger:MIN_AGE})}><RotateCcw size={14}/></button></div>
       <div className="scale-toggle"><button aria-pressed={props.scale==='log'} onClick={()=>props.onScaleChange('log')}>对数</button><button aria-pressed={props.scale==='linear'} onClick={()=>props.onScaleChange('linear')}>线性</button></div>
-      <label className="exact-age">BP<input aria-label="输入年代 BP" type="number" min={0} max={MAX_AGE} value={Math.round(props.age)} onChange={e=>{setPlaying(false);const value=Number(e.target.value);if(Number.isFinite(value)){const age=Math.max(0,Math.min(MAX_AGE,value));if(age<props.window.younger||age>props.window.older)props.onWindowChange({older:MAX_AGE,younger:0});props.onAgeChange(age)}}}/></label>
+      <select className="timeline-focus" aria-label="时间轴聚焦" value={focus?.id??(fullWindow?'all':'custom')} onChange={e=>selectFocus(e.target.value)}>
+        {!focus&&!fullWindow&&<option value="custom" disabled>自定义范围</option>}
+        <option value="all">全部年代</option>
+        {focusWindows.map(({id,label})=><option key={id} value={id}>{label}</option>)}
+      </select>
+      <label className="exact-age">BP<input aria-label="输入年代 BP" type="number" min={MIN_AGE} max={MAX_AGE} value={Math.round(props.age)} onChange={e=>{setPlaying(false);const value=Number(e.target.value);if(Number.isFinite(value)){const age=Math.max(MIN_AGE,Math.min(MAX_AGE,value));if(age<props.window.younger||age>props.window.older)props.onWindowChange({older:MAX_AGE,younger:MIN_AGE});props.onAgeChange(age)}}}/></label>
     </div>
     <svg ref={svg} className="time-axis" viewBox={`0 0 ${width} 66`} role="slider" tabIndex={0} aria-label="浏览年代" aria-valuemin={Math.round(props.window.younger)} aria-valuemax={Math.round(props.window.older)} aria-valuenow={Math.round(props.age)} aria-valuetext={formatAge(props.age)}
       onPointerDown={e=>{if(e.button!==0)return;e.preventDefault();setPlaying(false);e.currentTarget.focus();e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.dataset.dragging='true';pick(e.clientX)}}

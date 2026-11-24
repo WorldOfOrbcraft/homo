@@ -1,0 +1,45 @@
+/// <reference lib="webworker" />
+import{revisionUrl}from'../../shared/geographyAsset'
+import{terrainPixels}from'../../shared/paleoTerrain'
+import{sampleTerrain,fusedHeight,detailPixels}from'../../shared/terrainDetail'
+const cache=new Map<string,Promise<Float32Array>>()
+let latest=0
+let detailController:AbortController|undefined
+async function grid(url:string,width:number,height:number){
+ let pending=cache.get(url)
+ if(!pending){pending=(async()=>{const response=await fetch(url);if(!response.ok)throw Error('Paleo-terrain unavailable');let bytes=await response.arrayBuffer();if(new Uint8Array(bytes)[0]===31){bytes=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}if(bytes.byteLength!==width*height*8)throw Error('Invalid terrain dimensions');const values=new Float32Array(bytes);if(values.some(v=>!Number.isFinite(v)))throw Error('Invalid terrain values');return values})().catch(error=>{cache.delete(url);throw error});cache.set(url,pending);while(cache.size>4)cache.delete(cache.keys().next().value!)}
+ return pending
+}
+self.onmessage=async(event:MessageEvent)=>{
+ const m=event.data;latest=m.id;detailController?.abort()
+ if(m.cancel)return
+ try{
+  const url=(bp:number)=>revisionUrl(`${m.baseUrl}/${bp}.bin.gz`,m.revision)
+  const[a,b]=await Promise.all([grid(url(m.a),m.width,m.height),grid(url(m.b),m.width,m.height)])
+  if(latest!==m.id)return
+  const result=terrainPixels(a,b,m.mix,m.width,m.height,m.waterOffset)
+  if(latest!==m.id)return
+  const ocean=result.ocean
+  self.postMessage({id:m.id,pixels:result.pixels,width:result.width,height:result.height,oceanCells:result.oceanCells},[result.pixels.buffer])
+  if(!m.detail)return
+  const controller=new AbortController();detailController=controller
+  try{
+   const{readRelief,refineLand}=await import('../geography/relief')
+   const d=m.detail,base=await grid(url(0),m.width,m.height);let modern=await readRelief(d.bounds,d.width,d.height,d.resolution,d.apiUrl,d.bedTiles,controller.signal),used30=0,used90=0
+   if(d.land){const bed=modern,refined=await refineLand(modern,d.bounds,d.width,d.height,d.land,controller.signal);modern=refined.values;used30=refined.used30;used90=refined.used90
+    for(let y=0;y<d.height;y++)for(let x=0;x<d.width;x++){const lon=d.bounds[0]+(x+.5)/d.width*(d.bounds[2]-d.bounds[0]),lat=d.bounds[3]-(y+.5)/d.height*(d.bounds[3]-d.bounds[1]);if(sampleTerrain(base,m.width,m.height,lon,lat,m.width*m.height)>=1)modern[y*d.width+x]=bed[y*d.width+x]}
+   }
+   if(latest!==m.id)return
+   const heights=new Float32Array(d.width*d.height),ice=new Float32Array(heights.length),boundary=new Uint8Array(heights.length),nodes=m.width*m.height
+   for(let y=0;y<d.height;y++)for(let x=0;x<d.width;x++){
+    const i=y*d.width+x,lon=d.bounds[0]+(x+.5)/d.width*(d.bounds[2]-d.bounds[0]),lat=d.bounds[3]-(y+.5)/d.height*(d.bounds[3]-d.bounds[1]),value=(field:Float32Array,offset=0)=>sampleTerrain(field,m.width,m.height,lon,lat,offset)
+    const surface=value(a)+(value(b)-value(a))*m.mix,thickness=Math.max(0,value(a,nodes)+(value(b,nodes)-value(a,nodes))*m.mix)
+    heights[i]=fusedHeight(modern[i],surface,thickness,value(base),Math.max(0,value(base,nodes)),m.waterOffset);ice[i]=thickness
+    const cx=Math.min(result.width-1,Math.floor((((lon+180)%360+360)%360)/360*result.width)),cy=Math.max(0,Math.min(result.height-1,Math.floor((90-lat)/180*result.height)))
+    boundary[i]=ocean[cy*result.width+cx]
+   }
+   const fine=detailPixels(heights,ice,d.width,d.height,d.bounds,boundary)
+   if(latest===m.id)self.postMessage({id:m.id,detail:true,bounds:d.bounds,resolution:d.resolution,used30,used90,...fine},[fine.pixels.buffer])
+  }catch{if(latest===m.id&&!controller.signal.aborted)self.postMessage({id:m.id,detail:true,error:true})}
+ }catch{if(latest===m.id)self.postMessage({id:m.id,error:true})}
+}
