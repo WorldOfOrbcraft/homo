@@ -44,9 +44,13 @@ export default function App(){
   const searchInput=useRef<HTMLInputElement>(null),readerTrigger=useRef<HTMLElement|null>(null)
   useEffect(()=>{if(!politicalEnabled){setPolitical([]);return}const controller=new AbortController();setPolitical([]);setPoliticalStatus('正在读取政权疆界…')
     const timer=setTimeout(async()=>{try{let bbox=visibleBounds(view,projection,{width:window.innerWidth,height:window.innerHeight});if(bbox[0]<-180||bbox[2]>180)bbox=[-180,-90,180,90]
-      const response=await fetch(`/api/political-geometry?bp=${Math.round(age)}&bbox=${bbox.join(',')}`,{signal:controller.signal});if(!response.ok)throw new Error('unavailable')
-      const result=await response.json() as {features:PoliticalFeature[]};let skipped=0
-      const features=result.features.flatMap(feature=>{try{return [{...feature,geometry:forD3(feature.geometry)}]}catch{skipped++;return []}})
+      const features:PoliticalFeature[]=[];let skipped=0,offset:number|null=0
+      while(offset!==null){
+        const response=await fetch(`/api/political-geometry?bp=${Math.round(age)}&bbox=${bbox.join(',')}&offset=${offset}`,{signal:controller.signal});if(!response.ok)throw new Error('unavailable')
+        const page=await response.json() as {features:PoliticalFeature[];nextOffset?:number|null}
+        for(const feature of page.features){try{features.push({...feature,geometry:forD3(feature.geometry)})}catch{skipped++}}
+        offset=page.nextOffset??null
+      }
       setPolitical(features);setPoliticalStatus(skipped?`政权疆界覆盖不完整；${skipped} 条几何无法安全显示`:features.length?'政权疆界：覆盖不完整':'该年及视野的政权疆界尚不可用')
     }catch{if(!controller.signal.aborted)setPoliticalStatus('政权疆界暂不可用或视野过大，请放大后重试')}},200)
     return()=>{clearTimeout(timer);controller.abort()}
