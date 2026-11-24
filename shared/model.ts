@@ -9,6 +9,6 @@ export interface Entity {
 }
 export interface Article {entity:Entity;sources:Source[];revision:string}
 export interface EnvironmentalSeries {name:string;unit:string;time_unit?:string;reference_level?:string;method?:string;points:[number,number][];uncertainty?:[number,number,number][]}
-export interface Relation { id: string; from: string; to: string; type: string; explanation: string; sourceIds: string[] }
+export interface Relation { id: string; from: string; to: string; type: string; explanation: string; older: number|null; younger: number|null; sourceIds: string[] }
 export interface Category { id: string; label: string; kinds: Kind[]; color: string }
 export interface Catalogue { version: number; timeBasis: string; sources: Source[]; entities: Entity[]; relations: Relation[]; categories: Category[]; revision: number|string; updatedAt: string }

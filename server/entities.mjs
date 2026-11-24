@@ -49,7 +49,7 @@ export function asCatalogue(rows,edges){
    places:(e.data.geometries??[]).filter(p=>p.geometry?.type==='Point'&&p.role==='location').map(p=>{const hasDates=Object.hasOwn(p,'older_bp')||Object.hasOwn(p,'younger_bp'),placeOlder=hasDates?p.older_bp??null:e.kind==='site'?older:null,placeYounger=hasDates?p.younger_bp??null:e.kind==='site'?younger:null;return{label:p.name??e.name,lat:p.geometry.coordinates[1],lon:p.geometry.coordinates[0],coordinateType:'modern',older:placeOlder,younger:placeYounger,dated:placeOlder!==null||placeYounger!==null,dateNote:p.date_note??p.description??'',sourceIds:[]}}),
   }
  })
- const relations=edges.map(r=>({id:String(r.id),from:r.from_id,to:r.to_id,type:r.kind,explanation:r.description??'',sourceIds:[]}))
+ const relations=edges.map(r=>({id:String(r.id),from:r.from_id,to:r.to_id,type:r.kind,explanation:r.description??'',older:r.older_bp??null,younger:r.younger_bp??null,sourceIds:[]}))
  const revision=createHash('sha256').update(JSON.stringify([rows,edges])).digest('hex').slice(0,16)
  return{version:1,timeBasis:'Approximate years before 1950 (BP); all geographic coordinates WGS84 modern.',categories,entities,sources:[...sources.values()],relations,revision,updatedAt:rows.reduce((max,e)=>dateString(e.updated_at)>max?dateString(e.updated_at):max,'')}
 }
