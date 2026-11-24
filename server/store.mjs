@@ -32,7 +32,7 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
      'boundaryType',g.item->>'boundary_type','description',g.item->>'description')) AS feature
     FROM entities e CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(e.data->'geometries')='array' THEN e.data->'geometries' ELSE '[]'::jsonb END) WITH ORDINALITY AS g(item,ordinality)
     WHERE g.item->>'role'='political-boundary' AND g.item->>'coordinate_type'='modern' AND g.item->>'crs'='EPSG:4326'
-     AND g.item->>'boundary_type' IN ('control','claim','vassal') AND g.item->'geometry'->>'type' IN ('Polygon','MultiPolygon')
+     AND g.item->>'boundary_type' IN ('control','claim','vassal','reconstruction') AND g.item->'geometry'->>'type' IN ('Polygon','MultiPolygon')
      AND CASE WHEN jsonb_typeof(g.item->'older_bp')='number' AND jsonb_typeof(g.item->'younger_bp')='number'
        THEN (g.item->>'older_bp')::numeric >= ${bp} AND (g.item->>'younger_bp')::numeric <= ${bp} ELSE false END
      AND CASE WHEN jsonb_typeof(g.item->'bbox')='array' THEN jsonb_array_length(g.item->'bbox')=4 ELSE false END
