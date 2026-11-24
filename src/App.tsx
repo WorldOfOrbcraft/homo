@@ -4,7 +4,7 @@ import{coastView}from'../shared/coastView'
 import {lazy,Suspense,useCallback,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react'
 import {BookOpen,Compass,Globe2,Layers3,List,Map as MapIcon,Minus,Plus,RotateCcw,Search,SlidersHorizontal,X} from 'lucide-react'
 import type {Entity} from '../shared/model'
-import {formatAge,containsAge,MAX_AGE,MIN_AGE,type TimeScale,type TimeWindow} from '../shared/time'
+import {CIVILIZATION_WINDOW,formatAge,containsAge,MAX_AGE,MIN_AGE,type TimeScale,type TimeWindow} from '../shared/time'
 import {normalizeCamera,type Camera,type ProjectionId} from '../shared/map'
 import {visibleBounds,type GeographySource}from'../shared/geography'
 import {AtlasMap,type PoliticalFeature} from './AtlasMap'
@@ -26,7 +26,8 @@ export default function App(){
   const [retry,setRetry]=useState(0),{data,error}=useCatalogue(retry)
   const [geographySources,setGeographySources]=useState<GeographySource[]>([]),[terrainEnabled,setTerrainEnabled]=useState(true),[coastEnabled,setCoastEnabled]=useState(true),[detailEnabled,setDetailEnabled]=useState(true),[geographyStatus,setGeographyStatus]=useState('正在加载全球地理数据…')
   const [age,setAge]=useState(()=>Math.max(MIN_AGE,Math.min(MAX_AGE,initialNumber('age',70000))))
-  const [politicalEnabled,setPoliticalEnabled]=useState(false),[political,setPolitical]=useState<PoliticalFeature[]>([]),[politicalStatus,setPoliticalStatus]=useState('政权疆界覆盖尚不可用')
+  const [politicalDefault,setPoliticalDefault]=useState(false),[politicalCivilization,setPoliticalCivilization]=useState(true)
+  const [political,setPolitical]=useState<PoliticalFeature[]>([]),[politicalStatus,setPoliticalStatus]=useState('政权疆界覆盖尚不可用')
   const [projection,setProjection]=useState<ProjectionId>(()=>params.get('projection')==='orthographic'?'orthographic':params.get('projection')==='mercator'?'mercator':'equal-earth')
   const [view,setView]=useState<Camera>(()=>normalizeCamera({center:[initialNumber('lat',0),initialNumber('lon',20)],zoom:initialNumber('zoom',window.innerWidth<700?1.2:2.1)},projection))
   const [query,setQuery]=useState(()=>params.get('q')??'')
@@ -36,6 +37,9 @@ export default function App(){
   const [catalogueOpen,setCatalogueOpen]=useState(()=>window.innerWidth>1000),[layersOpen,setLayersOpen]=useState(false),[controlsOpen,setControlsOpen]=useState(false)
   const [scale,setScale]=useState<TimeScale>(()=>params.get('scale')==='log'?'log':'linear')
   const [timeWindow,setTimeWindow]=useState<TimeWindow>(()=>{const older=initialNumber('older',MAX_AGE),younger=initialNumber('younger',MIN_AGE);return older>younger&&older<=MAX_AGE&&younger>=MIN_AGE?{older,younger}:{older:MAX_AGE,younger:MIN_AGE}})
+  const civilizationWindow=timeWindow.older===CIVILIZATION_WINDOW.older&&timeWindow.younger===CIVILIZATION_WINDOW.younger
+  const politicalEnabled=civilizationWindow?politicalCivilization:politicalDefault
+  const setPoliticalEnabled=civilizationWindow?setPoliticalCivilization:setPoliticalDefault
   const [focus,setFocus]=useState(false)
   const searchInput=useRef<HTMLInputElement>(null),readerTrigger=useRef<HTMLElement|null>(null)
   useEffect(()=>{if(!politicalEnabled){setPolitical([]);return}const controller=new AbortController();setPolitical([]);setPoliticalStatus('正在读取政权疆界…')
@@ -95,7 +99,7 @@ export default function App(){
     <CataloguePanel open={catalogueOpen} entities={listed} groups={groups} selected={selected} focus={focus} query={query} error={error} loading={!data} searchRef={searchInput} onQuery={setQuery} onFocus={setFocus} onSelect={choose} onClose={closeCatalogue} onRetry={retryCatalogue}/>
     <div hidden={!readerOpen}>{selected&&!entity?<aside className="reader" aria-label="资料加载"><header className="reader-toolbar"><strong>阅读资料</strong><button aria-label="关闭阅读窗" onClick={closeReader}><X size={17}/></button></header><p className="empty" role="status">{error||(!data?'正在读取资料…':'未找到该资料。')}</p></aside>:<ReadingWindow entity={entity} data={readerData} loading={articleLoading} error={articleError} onClose={closeReader} onSelect={choose} onLocate={locate}/>}</div>
     <div className="scene-status"><Compass size={14}/><span>{formatAge(age)}</span><span>{count?`${count} 个可定位记录`:'尚无可定位记录'}</span><small>{spatial.status}</small><small>{projection==='equal-earth'?'Equal Earth':projection==='orthographic'?'球形 · Orthographic':'Mercator'}</small></div>
-    <div className="political-panel"><label><input type="checkbox" checked={politicalEnabled} onChange={e=>setPoliticalEnabled(e.target.checked)}/>年度政权地图</label>{politicalEnabled&&<><PoliticalControls age={age} onAgeChange={changeAge}/><p role="status">{politicalStatus} · 实控（金） / 声索（红虚线） / 附属（紫点线） / 重建（青虚线）</p></>}</div>
+    <div className="political-panel"><label><input type="checkbox" checked={politicalEnabled} onChange={e=>setPoliticalEnabled(e.target.checked)}/>年度政权地图</label>{politicalEnabled&&<><PoliticalControls age={age} onAgeChange={changeAge}/><p role="status">{politicalStatus} · 实控（金） / 声索（红虚线） / 附属（紫点线） / 约略重建范围（青虚线）</p></>}</div>
     {paleoEnabled&&<div className="paleo-legend" aria-label="古海岸图例">金色：模型海陆边界 · {paleo.status}{paleo.red&&<> · 紫／粉：连通规则敏感；蓝／绿：未连通湿阈值。均非确认海陆。</>}</div>}
     {seaOpen&&<Suspense fallback={<p className="sea-panel" role="status">正在加载海平面…</p>}><SeaLevelPanel red={paleo.red} redCase={paleo.redCase} onRedCase={paleo.setRedCase} compare26={paleo.compare26} onCompare26={paleo.setCompare26} redSelection={paleo.selection} coastSource={paleo.source} coastSources={paleo.choices} onCoastSourceChange={setCoastSourceId} onCoastLocate={locateCoast} coastEnabled={paleoEnabled} onCoastChange={setPaleoEnabled} coastStatus={paleo.status} coastAvailable={paleo.available} data={data} age={age} onAgeChange={changeAge} onRead={e=>{setSeaOpen(false);choose(e)}} onClose={()=>setSeaOpen(false)}/></Suspense>}
     <Timeline age={age} scale={scale} window={timeWindow} entities={visible} categories={groups} onAgeChange={changeAge} onWindowChange={setTimeWindow} onSelect={choose}/>

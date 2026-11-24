@@ -1,12 +1,12 @@
 import {memo,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {Pause,Play,Plus,Minus,RotateCcw} from 'lucide-react'
 import type {Category,Entity} from '../shared/model'
-import {formatAge,MAX_AGE,MIN_AGE,timeAt,timePosition,zoomTimeWindow,type TimeScale,type TimeWindow} from '../shared/time'
+import {CIVILIZATION_WINDOW,formatAge,MAX_AGE,MIN_AGE,timeAt,timePosition,zoomTimeWindow,type TimeScale,type TimeWindow} from '../shared/time'
 import './TimelineFocus.css'
 const focusWindows = [
   {id:'erectus',label:'直立人聚焦',older:2_000_000,younger:100_000},
   {id:'sapiens',label:'智人聚焦',older:350_000,younger:-100},
-  {id:'civilization',label:'文明史聚焦',older:12_000,younger:-100},
+  {id:'civilization',label:'文明史聚焦',...CIVILIZATION_WINDOW},
 ] as const
 interface Props {age:number;scale:TimeScale;window:TimeWindow;entities:Entity[];categories:Category[];onAgeChange:(age:number)=>void;onWindowChange:(window:TimeWindow)=>void;onSelect:(entity:Entity)=>void}
 export function Timeline(props:Props){

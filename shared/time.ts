@@ -4,6 +4,7 @@ export const MIN_AGE = -10_000
 export const KNEE = 1_000
 export type TimeScale='log'|'linear'
 export interface TimeWindow {older:number;younger:number}
+export const CIVILIZATION_WINDOW: Readonly<TimeWindow> = {older:12_000,younger:-100}
 export function timePosition(age:number,scale:TimeScale,window:TimeWindow):number{
   const transform=(value:number)=>scale==='log'?Math.sign(value)*Math.log1p(Math.abs(value)/KNEE):value
   return (transform(window.older)-transform(age))/(transform(window.older)-transform(window.younger))
