@@ -20,6 +20,7 @@ export function createHandler({store}={}){
     try {
       const database=store??createStore()
       if(political){const features=await (path==='/api/spatial-geometry'?database.spatialGeometry(political):database.politicalGeometry(political));if(features.length>100)return send(413,{error:'Too many boundaries; narrow the viewport'})
+        if(path==='/api/political-geometry')return send(200,{type:'FeatureCollection',features:features.slice(0,25),nextOffset:features.length>25?political.offset+25:null,coverage:'incomplete'})
         return send(200,{type:'FeatureCollection',features,coverage:'incomplete'})}
       const conditional=(body,revision)=>{const tag=`"${revision}"`;res.setHeader('ETag',tag);if(req.headers['if-none-match']?.split(',').some(value=>value.trim().replace(/^W\//,'')===tag)){res.statusCode=304;return res.end()}return send(200,body)}
       if(entityId){const detail=await database.entity(entityId);return detail?conditional(detail,detail.revision):send(404,{error:'Not found'})}
