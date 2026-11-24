@@ -12,6 +12,11 @@ test('two-table entities accept citation lists and reject invalid dates or coord
  assert.throws(()=>validateEntity({...entity,older_bp:0,younger_bp:1}),/Reversed/)
  assert.throws(()=>validateEntity({...entity,data:{geometries:[{geometry:{type:'Point',coordinates:[181,30]}}]}}),/coordinates/)
  assert.throws(()=>validateEntity({...entity,data:{references:[{url:'https://example.org'}]}}),/citation/)
+ const place=entity.data.geometries[0]
+ const at=(older_bp:unknown,younger_bp:unknown)=>({...entity,data:{...entity.data,geometries:[{...place,older_bp,younger_bp}]}})
+ assert.throws(()=>validateEntity(at('1000',null)),/Invalid location date/)
+ assert.throws(()=>validateEntity(at(1000,2000)),/Reversed location date range/)
+ assert.equal(asCatalogue([validateEntity(at(1000,null))],[]).entities[0].places[0].older,1000)
 })
 test('two-table rows preserve content, references and real places in the reader contract',()=>{
  const result=asCatalogue([category,entity],[])
