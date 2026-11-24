@@ -12,7 +12,7 @@ test('global terrain and database sea-level series remain readable',async({page}
 test('public GLO-90 fills a missing GLO-30 tile through bounded COG ranges',async({page})=>{
  test.setTimeout(90000)
  await page.goto('/?lat=38.5&lon=45.5&zoom=12')
- const canvas=page.locator('.terrain-canvas')
+ const canvas=page.locator('.terrain-canvas:not(.sensitivity-canvas)')
  await expect(canvas).toHaveAttribute('data-dem90',/[1-9]/,{timeout:80000})
  await expect(canvas).toHaveAttribute('data-dem-failed','0')
 })

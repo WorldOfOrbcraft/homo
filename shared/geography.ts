@@ -1,5 +1,5 @@
 import {createProjection,type Camera,type ProjectionId,type Viewport}from'./map'
-export interface GeographySource{id:string;name:string;summary:string;data:{[key:string]:unknown;type:string;overviewUrl?:string;overviewPackedUrl?:string;tileBaseUrl?:string;tileIndexUrl?:string;public30IndexUrl?:string;public90IndexUrl?:string}}
+export interface GeographySource{updatedAt?:string;id:string;name:string;summary:string;data:{[key:string]:unknown;type:string;overviewUrl?:string;overviewPackedUrl?:string;tileBaseUrl?:string;tileIndexUrl?:string;public30IndexUrl?:string;public90IndexUrl?:string}}
 export type Bounds=[number,number,number,number]
 export function visibleBounds(camera:Camera,projectionId:ProjectionId,size:Viewport):Bounds{
  const projection=createProjection(projectionId,camera,size),longitudes:number[]=[],latitudes:number[]=[]

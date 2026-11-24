@@ -6,7 +6,7 @@ test('floating reading and sources preserve map and time context',async({page})=
   // Desktop starts with the directory open; make its final state explicit.
   if(!await page.getByRole('textbox',{name:'搜索名称或地区'}).isVisible())await page.getByRole('button',{name:'打开资料目录'}).click()
   await page.getByRole('textbox',{name:'搜索名称或地区'}).fill('弗洛勒斯人')
-  await page.locator('.entity-card').filter({hasText:'弗洛勒斯人'}).click()
+  await page.locator('.entity-card').filter({has:page.getByRole('heading',{name:'弗洛勒斯人',exact:true})}).click()
   const reader=page.getByRole('complementary',{name:'弗洛勒斯人'})
   await expect(reader.getByRole('heading',{name:'弗洛勒斯人',exact:true})).toBeVisible()
   await expect(reader.getByText(/化石约 10 万—6 万年前/)).toBeVisible()

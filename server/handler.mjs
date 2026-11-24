@@ -1,5 +1,6 @@
 import { createStore } from './store.mjs'
 import {serveTerrain,serveDem}from'./geography.mjs'
+import {politicalParameters} from './political.mjs'
 export function createHandler({store}={}){
   return async(req,res)=>{
     res.setHeader('Content-Type','application/json; charset=utf-8')
@@ -13,9 +14,13 @@ export function createHandler({store}={}){
     if(path==='/api/dem')return serveDem(url,req,res)
     const queryId=path==='/api/entity'?url.searchParams.get('id'):null
     const entityId=/^\/api\/entities\/([a-z0-9-]+)$/.exec(path)?.[1]??(queryId&&/^[a-z0-9-]+$/.test(queryId)?queryId:undefined)
-    if(!entityId&&!['/api/health','/api/catalogue','/api/categories','/api/entities','/api/map-layers'].includes(path))return send(404,{error:'Not found'})
+    if(!entityId&&!['/api/health','/api/catalogue','/api/categories','/api/entities','/api/map-layers','/api/political-geometry','/api/spatial-geometry'].includes(path))return send(404,{error:'Not found'})
+    let political
+    if(path==='/api/political-geometry'||path==='/api/spatial-geometry'){try{political=politicalParameters(url)}catch(error){return send(400,{error:error.message})}}
     try {
       const database=store??createStore()
+      if(political){const features=await (path==='/api/spatial-geometry'?database.spatialGeometry(political):database.politicalGeometry(political));if(features.length>100)return send(413,{error:'Too many boundaries; narrow the viewport'})
+        return send(200,{type:'FeatureCollection',features,coverage:'incomplete'})}
       const conditional=(body,revision)=>{const tag=`"${revision}"`;res.setHeader('ETag',tag);if(req.headers['if-none-match']?.split(',').some(value=>value.trim().replace(/^W\//,'')===tag)){res.statusCode=304;return res.end()}return send(200,body)}
       if(entityId){const detail=await database.entity(entityId);return detail?conditional(detail,detail.revision):send(404,{error:'Not found'})}
       if(path==='/api/map-layers')return send(200,await database.layers())
@@ -24,7 +29,7 @@ export function createHandler({store}={}){
       if(path==='/api/catalogue')return conditional(data,data.revision)
       if(path==='/api/categories')return send(200,data.categories)
       const raw=url.searchParams.get('age'),age=raw===null?null:Number(raw)
-      if(age!==null&&(!raw.trim()||!Number.isFinite(age)||age<0))return send(400,{error:'age must be a non-negative BP number'})
+      if(age!==null&&(!raw.trim()||!Number.isFinite(age)))return send(400,{error:'age must be a BP number'})
       const category=url.searchParams.get('category'),kind=url.searchParams.get('kind'),q=(url.searchParams.get('q')??'').toLowerCase()
       const kinds=category?data.categories.find(c=>c.id===category)?.kinds:undefined
       return send(200,data.entities.filter(e=>(!category||kinds?.includes(e.kind))&&(!kind||kind===e.kind)&&(age===null||(e.older===null||e.older>=age)&&(e.younger===null||e.younger<=age))&&`${e.name} ${e.scientificName??''} ${e.regions.join(' ')}`.toLowerCase().includes(q)))

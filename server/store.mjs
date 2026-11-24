@@ -5,7 +5,9 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
  const sql=neon(databaseUrl)
  const retryRead=async(read)=>{try{return await read()}catch{return await read()}}
  return{
-  async read(){const[rows,edges]=await retryRead(()=>sql.transaction([sql`SELECT * FROM entities ORDER BY id`,sql`SELECT * FROM relations ORDER BY id`]));return asCatalogue(rows,edges)},
+  async read(){const[rows,edges]=await retryRead(()=>sql.transaction([sql`SELECT id,kind,category_id,name,scientific_name,summary,body,older_bp,younger_bp,created_at,updated_at,
+    (data - 'geometries') || jsonb_build_object('geometries',coalesce((SELECT jsonb_agg(g) FROM jsonb_array_elements(CASE WHEN jsonb_typeof(data->'geometries')='array' THEN data->'geometries' ELSE '[]'::jsonb END) g WHERE g->'geometry'->>'type'='Point' AND g->>'role'='location'),'[]'::jsonb)) AS data
+    FROM entities WHERE kind<>'dataset' ORDER BY id`,sql`SELECT * FROM relations ORDER BY id`]));return asCatalogue(rows,edges)},
   async index(){
    // Project in Postgres: large curves, polygons and article bodies never travel
    // through the index query. A repeatable snapshot keeps rows and edges aligned.
@@ -22,7 +24,38 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
     jsonb_build_object('date_text',data->'date_text','regions',coalesce(data->'regions','[]'::jsonb),'references',coalesce(data->'references','[]'::jsonb),'series',coalesce(data->'series','[]'::jsonb),
       'geometries',coalesce((SELECT jsonb_agg(g) FROM jsonb_array_elements(coalesce(data->'geometries','[]'::jsonb)) g WHERE g->'geometry'->>'type'='Point' AND g->>'role'='location'),'[]'::jsonb)) AS data
     FROM entities WHERE id=${id} AND kind NOT IN ('category','dataset')`);if(!rows.length)return null;const data=asCatalogue(rows,[]);return{entity:data.entities[0],sources:data.sources,revision:data.revision}},
-  async layers(){return retryRead(()=>sql`SELECT id,name,summary,data FROM entities WHERE kind='dataset' ORDER BY data->>'sort_order',id`)},
+  async layers(){return retryRead(()=>sql`SELECT id,name,summary,updated_at::text AS "updatedAt",data - 'geometries' - 'series' AS data FROM entities WHERE kind='dataset' ORDER BY data->>'sort_order',id`)},
+  async politicalGeometry({bp,bbox}){
+   const [west,south,east,north]=bbox
+   return retryRead(()=>sql`SELECT jsonb_build_object('type','Feature','id',e.id || ':' || g.ordinality,
+     'geometry',g.item->'geometry','properties',jsonb_build_object('entityId',e.id,'name',e.name,
+     'boundaryType',g.item->>'boundary_type','description',g.item->>'description')) AS feature
+    FROM entities e CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(e.data->'geometries')='array' THEN e.data->'geometries' ELSE '[]'::jsonb END) WITH ORDINALITY AS g(item,ordinality)
+    WHERE g.item->>'role'='political-boundary' AND g.item->>'coordinate_type'='modern' AND g.item->>'crs'='EPSG:4326'
+     AND g.item->>'boundary_type' IN ('control','claim','vassal') AND g.item->'geometry'->>'type' IN ('Polygon','MultiPolygon')
+     AND CASE WHEN jsonb_typeof(g.item->'older_bp')='number' AND jsonb_typeof(g.item->'younger_bp')='number'
+       THEN (g.item->>'older_bp')::numeric >= ${bp} AND (g.item->>'younger_bp')::numeric <= ${bp} ELSE false END
+     AND CASE WHEN jsonb_typeof(g.item->'bbox')='array' THEN jsonb_array_length(g.item->'bbox')=4 ELSE false END
+     AND g.item->'bbox'->0 <= to_jsonb(${east}::numeric) AND g.item->'bbox'->2 >= to_jsonb(${west}::numeric)
+     AND g.item->'bbox'->1 <= to_jsonb(${north}::numeric) AND g.item->'bbox'->3 >= to_jsonb(${south}::numeric)
+     AND pg_column_size(g.item)<=100000 ORDER BY e.id,g.ordinality LIMIT 101`).then(rows=>rows.map(row=>row.feature))
+  },
+  async spatialGeometry({bp,bbox}){
+   const[west,south,east,north]=bbox
+   return retryRead(()=>sql`SELECT jsonb_build_object('type','Feature','id',e.id || ':' || g.ordinality,
+    'geometry',g.item->'geometry','properties',jsonb_build_object('entityId',e.id,'name',e.name,'kind',e.kind,
+    'role',g.item->>'role','description',g.item->>'description','older',g.item->'older_bp','younger',g.item->'younger_bp')) AS feature
+    FROM entities e CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(e.data->'geometries')='array' THEN e.data->'geometries' ELSE '[]'::jsonb END) WITH ORDINALITY AS g(item,ordinality)
+    WHERE g.item->>'role' IN ('migration-route','distribution','cultural-area','language-area','religion-area')
+    AND g.item->>'coordinate_type'='modern' AND g.item->>'crs'='EPSG:4326'
+    AND g.item->'geometry'->>'type' IN ('LineString','MultiLineString','Polygon','MultiPolygon')
+    AND CASE WHEN jsonb_typeof(g.item->'older_bp')='number' AND jsonb_typeof(g.item->'younger_bp')='number'
+      THEN (g.item->>'older_bp')::numeric >= ${bp} AND (g.item->>'younger_bp')::numeric <= ${bp} ELSE false END
+    AND CASE WHEN jsonb_typeof(g.item->'bbox')='array' THEN jsonb_array_length(g.item->'bbox')=4 ELSE false END
+    AND g.item->'bbox'->0 <= to_jsonb(${east}::numeric) AND g.item->'bbox'->2 >= to_jsonb(${west}::numeric)
+    AND g.item->'bbox'->1 <= to_jsonb(${north}::numeric) AND g.item->'bbox'->3 >= to_jsonb(${south}::numeric)
+    AND pg_column_size(g.item)<=100000 ORDER BY e.id,g.ordinality LIMIT 101`).then(rows=>rows.map(row=>row.feature))
+  },
   async health(){await retryRead(()=>sql`SELECT 1`);return true},
  }
 }
