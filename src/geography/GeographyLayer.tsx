@@ -1,22 +1,69 @@
+import{revisionUrl}from'../../shared/geographyAsset'
 import{forwardRef,memo,useEffect,useImperativeHandle,useRef,useState}from'react'
 import type{Camera,ProjectionId,Viewport}from'../../shared/map'
 import{visibleBounds,type Bounds,type GeographySource}from'../../shared/geography'
 import{TerrainRenderer}from'./TerrainRenderer'
+import{terrainBracket,terrainWaterOffset}from'../../shared/paleoTerrain'
 export interface GeographyHandle{draw:(camera:Camera,projection:ProjectionId,size:Viewport,pixelRatio?:number)=>void}
-interface Props{view:Camera;projection:ProjectionId;sources:GeographySource[];enabled:boolean;detail:boolean;onReady:(ready:boolean)=>void;onStatus:(status:string)=>void}
+interface Props{age?:number;view:Camera;projection:ProjectionId;sources:GeographySource[];enabled:boolean;detail:boolean;onReady:(ready:boolean)=>void;onStatus:(status:string)=>void}
 export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function GeographyLayer(props,ref){
+ const{onReady,onStatus,age,view,projection,detail,enabled,sources}=props
  const canvas=useRef<HTMLCanvasElement>(null),renderer=useRef<TerrainRenderer|null>(null),worker=useRef<Worker|null>(null),workerSource=useRef(''),detailReady=useRef(false)
- const current=useRef<{camera:Camera;projection:ProjectionId;size:Viewport;pixelRatio?:number}|null>(null),requestId=useRef(0),readyCallback=useRef(props.onReady),statusCallback=useRef(props.onStatus)
+ const current=useRef<{camera:Camera;projection:ProjectionId;size:Viewport;pixelRatio?:number}|null>(null),requestId=useRef(0),readyCallback=useRef(onReady),statusCallback=useRef(onStatus)
  const[available,setAvailable]=useState(false),[indexesReady,setIndexesReady]=useState(false)
- useEffect(()=>{readyCallback.current=props.onReady;statusCallback.current=props.onStatus},[props.onReady,props.onStatus])
+ const paleoWorker=useRef<Worker|null>(null),paleoRequest=useRef(0),paleoMessage=useRef(''),paleoDisplayed=useRef('')
+ const paleoSource=sources.find(s=>s.data.type==='paleo-terrain'),paleoActive=enabled&&age!==undefined&&age>=0&&age<=Number(paleoSource?.data.older_bp)
+ const finePaleo=view.zoom>=3.5
+ useEffect(()=>{readyCallback.current=onReady;statusCallback.current=status=>{if(!paleoActive)onStatus(status)}},[onReady,onStatus,paleoActive])
  const repaint=()=>{const state=current.current;if(state)renderer.current?.draw(state.camera,state.projection,state.size,state.pixelRatio)}
  useImperativeHandle(ref,()=>({draw:(camera,projection,size,pixelRatio)=>{current.current={camera,projection,size,pixelRatio};renderer.current?.draw(camera,projection,size,pixelRatio)}}),[])
  useEffect(()=>{try{renderer.current=new TerrainRenderer(canvas.current!);setAvailable(true)}catch{statusCallback.current('地形渲染不可用');readyCallback.current(false)}return()=>{worker.current?.terminate();renderer.current?.dispose();renderer.current=null;worker.current=null;workerSource.current=''}},[])
- const gebco=props.sources.find(s=>s.data.type==='gebco'),dem=props.sources.find(s=>s.data.type==='copdem'),eligible=props.enabled&&props.detail&&props.view.zoom>=9
+ const gebco=sources.find(s=>s.data.type==='gebco'),dem=sources.find(s=>s.data.type==='copdem'),eligible=enabled&&!paleoActive&&detail&&view.zoom>=9
+ useEffect(()=>{
+  if(!available)return
+  const instance=new Worker(new URL('../workers/paleoTerrain.worker.ts',import.meta.url),{type:'module'});paleoWorker.current=instance
+  instance.onmessage=event=>{const result=event.data;if(result.id!==paleoRequest.current)return
+   if(result.detail){
+    if(result.error){if(canvas.current)canvas.current.dataset.paleoDetailStatus='unavailable';onStatus(paleoMessage.current+' · 细地形暂不可用');return}
+    renderer.current?.setPaleoDetail(result.pixels,result.width,result.height,result.bounds)
+    if(canvas.current){canvas.current.dataset.paleoDetailStatus='ready';canvas.current.dataset.paleoDetailArcsec=String(result.resolution);canvas.current.dataset.paleoLandResolution=result.used30?'30':result.used90?'90':'none';canvas.current.dataset.paleoDetailSize=`${result.width}×${result.height}`}
+    onStatus(paleoMessage.current+` · ETOPO ${result.resolution} 角秒${result.used30?' + GLO-30 陆地 DSM':result.used90?' + GLO-90 陆地 DSM':''}融合估算（历史变化场仍为 0.25°）`);repaint();return
+   }
+   if(result.error){if(canvas.current)canvas.current.dataset.paleoTerrainStatus='unavailable';onStatus(paleoDisplayed.current?`古地形更新失败 · 暂留 ${paleoDisplayed.current}`:'古地形暂不可用 · 显示现代参照');return}
+   if(paleoDisplayed.current!==paleoMessage.current)renderer.current?.clearPaleoDetail()
+   renderer.current?.setPaleoPixels(result.pixels,result.width,result.height);paleoDisplayed.current=paleoMessage.current
+   if(canvas.current){canvas.current.dataset.paleoTerrain=paleoMessage.current;canvas.current.dataset.paleoTerrainStatus='ready';canvas.current.dataset.paleoTerrainOcean=String(result.oceanCells)}
+   onStatus(paleoMessage.current);readyCallback.current(true);repaint()
+  }
+  return()=>{instance.terminate();paleoWorker.current=null}
+ },[available,onStatus])
+ useEffect(()=>{
+  const id=++paleoRequest.current
+  if(!available||!paleoActive||!paleoSource){paleoWorker.current?.postMessage({id,cancel:true});renderer.current?.clearPaleo();paleoDisplayed.current='';if(canvas.current){delete canvas.current.dataset.paleoTerrain;canvas.current.dataset.paleoTerrainStatus='idle'}if(available)onStatus(age!==undefined?'当前年代无可用古地形 · 现代 GEBCO 参照':'GEBCO · 现代全球陆海地形');repaint();return}
+  if(age===undefined)return
+  const anchor=Number(paleoSource.data.published_older_bp),published=age<=anchor,epochs=paleoSource.data.epochs_bp as number[],bracket=terrainBracket(published?age:anchor,epochs)
+  if(!bracket)return
+  let waterOffset=0
+  if(!published){const offset=terrainWaterOffset(age,anchor,paleoSource.data.water_levels as [number,number][]);if(offset===null)return;waterOffset=offset}
+  const[a,b,mix]=bracket,baseUrl=String(paleoSource.data.baseUrl)+(finePaleo?'':'/overview')
+  paleoMessage.current=published?`PaleoMIST 已发表地形模型 · ${age.toLocaleString()} BP · ${a===b?'原始时片':'相邻 2,500 年时片线性插值'} · ${finePaleo?'0.25':'1'}° 网格`:`水位—地形连续估算 · ${age.toLocaleString()} BP · 相对 ${anchor.toLocaleString()} BP 水位 ${waterOffset.toFixed(1)} m · 保留锚点地形与冰盖，未重建其后变化`
+  onStatus(paleoDisplayed.current?`正在更新古地形 · 暂留 ${paleoDisplayed.current}`:'正在读取古地形数值网格…')
+  if(canvas.current)canvas.current.dataset.paleoTerrainStatus='loading'
+  let detailRequest:{bounds:Bounds;width:number;height:number;resolution:number;apiUrl:string;bedTiles:string[];land?:{url30:string;url90:string}}|undefined
+  const relief=paleoSource.data.relief as {apiUrl:string;bedTiles:string[]}|undefined
+  if(relief&&detail&&view.zoom>=5){
+   const element=canvas.current!,bounds=visibleBounds(view,projection,{width:element.clientWidth,height:element.clientHeight}),spanX=bounds[2]-bounds[0],spanY=bounds[3]-bounds[1]
+   if(spanX<=65&&spanY<=50){const resolution=spanX<=8&&spanY<=8?15:60,land=view.zoom>=10&&spanX<=3&&spanY<=3&&dem?.data.public30IndexUrl&&dem.data.public90IndexUrl?{url30:dem.data.public30IndexUrl,url90:dem.data.public90IndexUrl}:undefined,step=(land?1:resolution)/3600,limit=land?1536:1024;detailRequest={bounds,width:Math.min(limit,Math.max(64,Math.ceil(spanX/step))),height:Math.min(limit,Math.max(64,Math.ceil(spanY/step))),resolution,apiUrl:relief.apiUrl,bedTiles:relief.bedTiles,land}}
+  }
+  if(canvas.current)canvas.current.dataset.paleoDetailStatus=detailRequest?'loading':'idle'
+  if(!detailRequest)renderer.current?.clearPaleoDetail()
+  const timer=setTimeout(()=>paleoWorker.current?.postMessage({id,a,b,mix,waterOffset,baseUrl,revision:paleoSource.updatedAt,width:finePaleo?1441:361,height:finePaleo?721:181,detail:detailRequest}),detailRequest?200:80)
+  return()=>clearTimeout(timer)
+ },[available,paleoActive,paleoSource,age,finePaleo,onStatus,view,projection,detail,dem])
  useEffect(()=>{
   if(!available||!gebco?.data.overviewUrl)return
   const controller=new AbortController();let image:ImageBitmap|null=null
-  void(async()=>{try{const response=await fetch(gebco.data.overviewUrl!,{signal:controller.signal});if(!response.ok)throw new Error('Overview failed');image=await createImageBitmap(await response.blob());if(controller.signal.aborted){image.close();return}renderer.current?.setImage(0,image,[-180,-90,180,90]);readyCallback.current(true);if(!detailReady.current)statusCallback.current('GEBCO 2026 · 全球陆海地形');repaint();image.close();image=null}catch{if(!controller.signal.aborted){readyCallback.current(false);statusCallback.current('全球地形加载失败')}}})()
+  void(async()=>{try{const response=await fetch(revisionUrl(gebco.data.overviewUrl!,gebco.updatedAt),{signal:controller.signal});if(!response.ok)throw new Error('Overview failed');image=await createImageBitmap(await response.blob());if(controller.signal.aborted){image.close();return}renderer.current?.setImage(0,image,[-180,-90,180,90]);readyCallback.current(true);if(!detailReady.current)statusCallback.current('GEBCO 2026 · 全球陆海地形');repaint();image.close();image=null}catch{if(!controller.signal.aborted){readyCallback.current(false);statusCallback.current('全球地形加载失败')}}})()
   return()=>{controller.abort();image?.close()}
  },[available,gebco])
  useEffect(()=>{
@@ -34,21 +81,22 @@ export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function Geog
   instance.postMessage({type:'indexes',url30:dem.data.public30IndexUrl,url90:dem.data.public90IndexUrl})
  },[eligible,available,dem])
  useEffect(()=>{
-  if(!available||!props.enabled||props.view.zoom<3.5)return
+  if(!available||!enabled||paleoActive||view.zoom<3.5){if(canvas.current)canvas.current.dataset.regionalStatus='idle';return}
   const element=canvas.current!,size={width:element.clientWidth,height:element.clientHeight};if(!size.width)return
-  const bounds=visibleBounds(props.view,props.projection,size);if(bounds[2]>360)return
+  const bounds=visibleBounds(view,projection,size);if(bounds[2]>360)return
   const controller=new AbortController();let image:ImageBitmap|null=null
-  const timer=setTimeout(()=>{void(async()=>{try{const response=await fetch('/api/terrain?'+new URLSearchParams({bbox:bounds.map(v=>v.toFixed(6)).join(','),width:'1024',height:'768'}),{signal:controller.signal});if(!response.ok)throw new Error('Regional terrain failed');image=await createImageBitmap(await response.blob());if(controller.signal.aborted){image.close();return}renderer.current?.setImage(1,image,bounds);repaint();image.close();image=null}catch{if(!controller.signal.aborted&&!detailReady.current)statusCallback.current('GEBCO 全球底图 · 区域细节暂不可用')}})()},250)
+  element.dataset.regionalStatus='loading'
+  const timer=setTimeout(()=>{void(async()=>{try{const response=await fetch('/api/terrain?'+new URLSearchParams({bbox:bounds.map(v=>v.toFixed(6)).join(','),width:'1024',height:'768'}),{signal:controller.signal});if(!response.ok)throw new Error('Regional terrain failed');image=await createImageBitmap(await response.blob());if(controller.signal.aborted){image.close();return}renderer.current?.setImage(1,image,bounds);element.dataset.regionalStatus='ready';repaint();image.close();image=null}catch{if(!controller.signal.aborted){element.dataset.regionalStatus='unavailable';if(!detailReady.current)statusCallback.current('GEBCO 全球底图 · 区域细节暂不可用')}}})()},250)
   return()=>{clearTimeout(timer);controller.abort();image?.close()}
- },[available,props.enabled,props.view,props.projection])
+ },[available,enabled,paleoActive,view,projection])
  useEffect(()=>{
   requestId.current++;renderer.current?.clearDetail();detailReady.current=false;worker.current?.postMessage({type:'cancel'});if(canvas.current){delete canvas.current.dataset.dem30;delete canvas.current.dataset.dem90;delete canvas.current.dataset.demFailed}repaint()
   if(!eligible){if(available&&gebco)statusCallback.current('GEBCO 2026 · 全球陆海地形');return}
   if(!indexesReady)return
-  const element=canvas.current!,bounds:Bounds=visibleBounds(props.view,props.projection,{width:element.clientWidth,height:element.clientHeight})
+  const element=canvas.current!,bounds:Bounds=visibleBounds(view,projection,{width:element.clientWidth,height:element.clientHeight})
   if(bounds[2]-bounds[0]>3||bounds[3]-bounds[1]>3)return
   const id=requestId.current,timer=setTimeout(()=>{statusCallback.current('正在按需加载陆地 DSM…');worker.current?.postMessage({id,bounds,width:640,height:480})},350)
   return()=>clearTimeout(timer)
- },[indexesReady,eligible,available,gebco,props.view,props.projection])
- return <canvas ref={canvas} className="terrain-canvas" hidden={!props.enabled} aria-hidden="true"/>
+ },[indexesReady,eligible,available,gebco,view,projection])
+ return <canvas ref={canvas} className="terrain-canvas" hidden={!enabled} aria-hidden="true"/>
 }))

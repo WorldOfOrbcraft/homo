@@ -1,4 +1,5 @@
 import{createHash}from'node:crypto'
+import{spatialRoles,validateSpatialItem}from'../shared/spatialGeometry.mjs'
 const dateString=value=>value instanceof Date?value.toISOString():String(value??'')
 export function validateEntity(entity){
  if(!entity||typeof entity.id!=='string'||!/^[a-z0-9-]+$/.test(entity.id))throw new Error('Invalid entity ID')
@@ -10,9 +11,20 @@ export function validateEntity(entity){
  for(const field of ['aliases','phases','geometries','media','series','references'])if(data[field]!==undefined&&!Array.isArray(data[field]))throw new Error(field+' must be an array')
  for(const reference of data.references??[])if(typeof reference.citation!=='string'||!reference.citation.trim())throw new Error('Reference citation required')
  for(const item of data.geometries??[]){
+  if(spatialRoles.includes(item.role))validateSpatialItem(item)
   if(!item.geometry||typeof item.geometry.type!=='string')throw new Error('Invalid geometry')
   if(item.crs&&item.crs!=='EPSG:4326')throw new Error('Only modern WGS84 coordinates supported')
   if(item.coordinate_type&&item.coordinate_type!=='modern')throw new Error('Reconstructed coordinates are not supported')
+  if(item.role==='political-boundary'){
+   if(item.crs!=='EPSG:4326'||item.coordinate_type!=='modern'||!['control','claim','vassal'].includes(item.boundary_type)||!['Polygon','MultiPolygon'].includes(item.geometry.type))throw new Error('Invalid political boundary metadata')
+   if(!Number.isSafeInteger(item.older_bp)||!Number.isSafeInteger(item.younger_bp)||item.older_bp<item.younger_bp||typeof item.description!=='string'||!item.description.trim())throw new Error('Invalid political boundary interval or description')
+   const polygons=item.geometry.type==='Polygon'?[item.geometry.coordinates]:item.geometry.coordinates
+   const coords=[]
+   if(!Array.isArray(polygons)||!polygons.length)throw new Error('Invalid political geometry')
+   for(const polygon of polygons){if(!Array.isArray(polygon)||!polygon.length)throw new Error('Invalid political geometry');for(const ring of polygon){if(!Array.isArray(ring)||ring.length<4)throw new Error('Invalid political geometry');for(const p of ring){if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||Math.abs(p[0])>180||Math.abs(p[1])>90)throw new Error('Invalid political geometry');coords.push(p)}if(ring[0][0]!==ring.at(-1)[0]||ring[0][1]!==ring.at(-1)[1])throw new Error('Unclosed political geometry')}}
+   const bbox=coords.reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[180,90,-180,-90])
+   if(!Array.isArray(item.bbox)||item.bbox.length!==4||!bbox.every((v,i)=>v===item.bbox[i])||Buffer.byteLength(JSON.stringify(item))>100000)throw new Error('Invalid political boundary bbox or size')
+  }
   if(item.geometry.type==='Point'){const[cx,cy]=item.geometry.coordinates??[];if(!Number.isFinite(cx)||!Number.isFinite(cy)||Math.abs(cx)>180||Math.abs(cy)>90)throw new Error('Invalid point coordinates')}
  }
  return entity

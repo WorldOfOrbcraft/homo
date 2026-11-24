@@ -23,6 +23,7 @@ export async function serveTerrain(url,res){
  }catch{if(!res.destroyed&&!res.writableEnded){res.statusCode=502;res.end(JSON.stringify({error:'GEBCO terrain service temporarily unavailable'}))}}finally{cancellation.dispose()}
 }
 export async function serveDem(url,req,res){
+ if(url.searchParams.get('source')==='etopo')return serveRelief(url,req,res)
  const lat=Number(url.searchParams.get('lat')),lon=Number(url.searchParams.get('lon')),resolution=Number(url.searchParams.get('resolution'))
  const range=req.headers.range,match=typeof range==='string'?/^bytes=(\d+)-(\d+)$/.exec(range):null
  if(!Number.isInteger(lat)||lat< -90||lat>89||!Number.isInteger(lon)||lon< -180||lon>179||![30,90].includes(resolution)||!match||!Number.isSafeInteger(Number(match[1]))||!Number.isSafeInteger(Number(match[2]))||Number(match[2])<Number(match[1])||Number(match[2])-Number(match[1])>2_000_000){res.statusCode=416;res.end(JSON.stringify({error:'Valid DEM tile and bounded byte range required'}));return}
@@ -37,4 +38,23 @@ export async function serveDem(url,req,res){
   const bytes=Buffer.from(await response.arrayBuffer());if(bytes.length>2_000_001)throw new Error('DEM range too large')
   res.setHeader('Content-Type','image/tiff');res.setHeader('Content-Range',response.headers.get('content-range'));res.setHeader('Accept-Ranges','bytes');res.setHeader('Cache-Control','private, max-age=86400');res.setHeader('Vercel-CDN-Cache-Control','no-store');res.statusCode=206;res.end(bytes)
  }catch{if(!res.destroyed&&!res.writableEnded){res.statusCode=502;res.end(JSON.stringify({error:'DEM range temporarily unavailable'}))}}finally{cancellation.dispose()}
+}
+export function reliefUrl(url){
+ const resolution=Number(url.searchParams.get('resolution')),lat=Number(url.searchParams.get('lat')),lon=Number(url.searchParams.get('lon')),variant=url.searchParams.get('variant')??'bed'
+ if(resolution===60)return'https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_bed_elev_gtif/ETOPO_2022_v1_60s_N90W180_bed.tif'
+ if(resolution!==15||!Number.isInteger(lat)||lat< -75||lat>90||lat%15||!Number.isInteger(lon)||lon< -180||lon>165||lon%15||!['bed','surface'].includes(variant))throw Error('Invalid relief tile')
+ const name=`ETOPO_2022_v1_15s_${lat>=0?'N':'S'}${String(Math.abs(lat)).padStart(2,'0')}${lon>=0?'E':'W'}${String(Math.abs(lon)).padStart(3,'0')}_${variant}.tif`
+ return`https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/15s/15s_${variant}_elev_gtif/${name}`
+}
+async function serveRelief(url,req,res){
+ let upstream;const range=req.headers.range,match=typeof range==='string'?/^bytes=(\d+)-(\d+)$/.exec(range):null
+ try{upstream=reliefUrl(url);if(!match||!Number.isSafeInteger(Number(match[1]))||!Number.isSafeInteger(Number(match[2]))||Number(match[2])<Number(match[1])||Number(match[2])-Number(match[1])>2_000_000)throw Error('Invalid range')}catch{res.statusCode=416;res.end(JSON.stringify({error:'Valid relief tile and bounded byte range required'}));return}
+ const cancellation=downstreamCancellation(res)
+ try{
+  const response=await fetch(upstream,{headers:{Range:range},signal:AbortSignal.any([cancellation.signal,AbortSignal.timeout(25000)])})
+  if(response.status===404){res.statusCode=404;res.end();return}
+  if(response.status!==206)throw Error('Relief range unavailable')
+  const bytes=Buffer.from(await response.arrayBuffer());if(bytes.length>2_000_001)throw Error('Range too large')
+  res.setHeader('Content-Type','image/tiff');res.setHeader('Content-Range',response.headers.get('content-range'));res.setHeader('Accept-Ranges','bytes');res.setHeader('Cache-Control','private, max-age=86400');res.setHeader('Vercel-CDN-Cache-Control','no-store');res.statusCode=206;res.end(bytes)
+ }catch{if(!res.destroyed&&!res.writableEnded){res.statusCode=502;res.end(JSON.stringify({error:'ETOPO relief temporarily unavailable'}))}}finally{cancellation.dispose()}
 }

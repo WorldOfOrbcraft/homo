@@ -1,0 +1,22 @@
+export const spatialRoles=['migration-route','distribution','cultural-area','language-area','religion-area']
+export function validateSpatialGeometry(geometry){
+ if(!geometry||!['LineString','MultiLineString','Polygon','MultiPolygon'].includes(geometry.type))throw Error('Unsupported spatial geometry')
+ const points=[]
+ const line=(coords,ring=false)=>{if(!Array.isArray(coords)||coords.length<(ring?4:2))throw Error('Invalid spatial line');for(const p of coords){if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||Math.abs(p[0])>180||Math.abs(p[1])>90)throw Error('Invalid spatial coordinates');points.push(p);if(points.length>50000)throw Error('Spatial geometry too large')}if(ring&&(coords[0][0]!==coords.at(-1)[0]||coords[0][1]!==coords.at(-1)[1]))throw Error('Unclosed spatial ring')}
+ const polygon=coords=>{if(!Array.isArray(coords)||!coords.length)throw Error('Empty spatial polygon');for(const ring of coords)line(ring,true)}
+ const c=geometry.coordinates
+ if(geometry.type==='LineString')line(c)
+ else{if(!Array.isArray(c)||!c.length)throw Error('Empty spatial geometry');if(geometry.type==='MultiLineString')for(const l of c)line(l);else if(geometry.type==='Polygon')polygon(c);else for(const p of c)polygon(p)}
+ return points.reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[180,90,-180,-90])
+}
+export function validateSpatialItem(item){
+ if(!spatialRoles.includes(item.role))throw Error('Unknown spatial role')
+ if(item.crs!=='EPSG:4326'||item.coordinate_type!=='modern')throw Error('Spatial records require modern WGS84')
+ if(!Number.isFinite(item.older_bp)||!Number.isFinite(item.younger_bp)||item.older_bp<item.younger_bp)throw Error('Spatial records require an explicit valid time interval')
+ if(typeof item.description!=='string'||!item.description.trim())throw Error('Spatial description required')
+ if(item.role==='migration-route'&&!['LineString','MultiLineString'].includes(item.geometry?.type))throw Error('Migration routes require lines')
+ if(item.role.endsWith('-area')&&!['Polygon','MultiPolygon'].includes(item.geometry?.type))throw Error('Area records require polygons')
+ const bbox=validateSpatialGeometry(item.geometry)
+ if(!Array.isArray(item.bbox)||item.bbox.length!==4||!bbox.every((v,i)=>v===item.bbox[i]))throw Error('Spatial bbox must match geometry')
+ return item
+}
