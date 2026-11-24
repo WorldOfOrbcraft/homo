@@ -17,7 +17,7 @@ test('calendar crosses BCE/CE without year zero and supports modern negative BP'
  const window={older:2000,younger:-100};assert.ok(Math.abs(timeAt(timePosition(-74,'log',window),'log',window)+74)<1e-8)
 })
 test('political boundary validation requires metadata and correct bounds',()=>{
- const entity={id:'synthetic',name:'Synthetic',kind:'polity',data:{geometries:[boundary('control'),boundary('claim'),boundary('vassal')]}}
+ const entity={id:'synthetic',name:'Synthetic',kind:'polity',data:{geometries:[boundary('control'),boundary('claim'),boundary('vassal'),boundary('reconstruction')]}}
  assert.equal(validateEntity(entity),entity)
  assert.throws(()=>validateEntity({...entity,data:{geometries:[{...boundary('claim'),bbox:[0,0,2,2]}]}}),/bbox/)
 })

@@ -22,7 +22,7 @@ export function validateEntity(entity){
    if(item.geometry.type!=='Point')throw new Error('Location geometry must be a Point')
   }
   if(item.role==='political-boundary'){
-   if(item.crs!=='EPSG:4326'||item.coordinate_type!=='modern'||!['control','claim','vassal'].includes(item.boundary_type)||!['Polygon','MultiPolygon'].includes(item.geometry.type))throw new Error('Invalid political boundary metadata')
+   if(item.crs!=='EPSG:4326'||item.coordinate_type!=='modern'||!['control','claim','vassal','reconstruction'].includes(item.boundary_type)||!['Polygon','MultiPolygon'].includes(item.geometry.type))throw new Error('Invalid political boundary metadata')
    if(!Number.isSafeInteger(item.older_bp)||!Number.isSafeInteger(item.younger_bp)||item.older_bp<item.younger_bp||typeof item.description!=='string'||!item.description.trim())throw new Error('Invalid political boundary interval or description')
    const polygons=item.geometry.type==='Polygon'?[item.geometry.coordinates]:item.geometry.coordinates
    const coords=[]

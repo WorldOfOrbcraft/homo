@@ -11,7 +11,13 @@ import{GeographyLayer,type GeographyHandle}from'./geography/GeographyLayer'
 import {createProjection,normalizeCamera,panCamera,zoomCamera,type Camera,type ProjectionId} from '../shared/map'
 import{SensitivityLayer,type SensitivityRaster,type SensitivityHandle}from'./geography/SensitivityLayer'
 const grid=geoGraticule10()
-export type PoliticalFeature=Feature<Polygon|MultiPolygon,{entityId:string;name:string;boundaryType:'control'|'claim'|'vassal';description:string}>
+export type PoliticalFeature=Feature<Polygon|MultiPolygon,{entityId:string;name:string;boundaryType:'control'|'claim'|'vassal'|'reconstruction';description:string}>
+const politicalStyles = {
+  control: {fill:'#e0a35155',stroke:'#e0a351',dash:[]},
+  claim: {fill:'#d46d7655',stroke:'#d46d76',dash:[5,4]},
+  vassal: {fill:'#8e8cdb55',stroke:'#aaa8ee',dash:[2,3]},
+  reconstruction: {fill:'#52bebd3d',stroke:'#72d5d2',dash:[8,4,2,4]},
+}
 interface Props {paleoTerrainEnabled?:boolean;spatial:SpatialFeature[];paleoRaster?:SensitivityRaster;paleoBand?:MultiPolygon;paleoBandFrame?:SundaFrame;paleoCoast?:MultiLineString;entities:Entity[];political:PoliticalFeature[];age:number;selected:string|null;view:Camera;projectionId:ProjectionId;onViewChange:(view:Camera)=>void;onMapSize:(width:number,height:number)=>void;onSelect:(id:string)=>void;sources:GeographySource[];terrainEnabled:boolean;coastEnabled:boolean;detailEnabled:boolean;onGeographyStatus:(status:string)=>void}
 export function AtlasMap(props:Props){
   const host=useRef<HTMLDivElement>(null),base=useRef<HTMLCanvasElement>(null),points=useRef<HTMLCanvasElement>(null)
@@ -85,7 +91,17 @@ export function AtlasMap(props:Props){
       ctx.beginPath();path(grid);ctx.strokeStyle='#28414b';ctx.lineWidth=.5;ctx.stroke()
       if(!raster&&basemap.current){ctx.beginPath();path(basemap.current.land);ctx.fillStyle='#1a3c3d';ctx.fill();ctx.strokeStyle='#3a6260';ctx.lineWidth=.65;ctx.stroke()}
       if(basemap.current){ctx.beginPath();path(basemap.current.borders);ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke()}
-      for(const feature of latest.current.political){ctx.beginPath();path(feature.geometry);ctx.fillStyle=feature.properties.boundaryType==='control'?'#e0a35155':feature.properties.boundaryType==='claim'?'#d46d7655':'#8e8cdb55';ctx.fill();ctx.strokeStyle=feature.properties.boundaryType==='control'?'#e0a351':feature.properties.boundaryType==='claim'?'#d46d76':'#aaa8ee';ctx.setLineDash(feature.properties.boundaryType==='claim'?[5,4]:feature.properties.boundaryType==='vassal'?[2,3]:[]);ctx.stroke();ctx.setLineDash([])}
+      for(const feature of latest.current.political){
+        const style=politicalStyles[feature.properties.boundaryType]
+        ctx.beginPath()
+        path(feature.geometry)
+        ctx.fillStyle=style.fill
+        ctx.fill()
+        ctx.strokeStyle=style.stroke
+        ctx.setLineDash(style.dash)
+        ctx.stroke()
+        ctx.setLineDash([])
+      }
       spatialHits=[]
       for(const feature of latest.current.spatial){const line=feature.geometry.type==='LineString'||feature.geometry.type==='MultiLineString';ctx.beginPath();path(feature.geometry);ctx.strokeStyle=line?'#f2cf83':'#93a9e0';ctx.lineWidth=latest.current.selected===feature.properties.entityId?3:1.5;if(!line){ctx.fillStyle='#93a9e025';ctx.fill()}ctx.setLineDash(line?[6,4]:[]);ctx.stroke();ctx.setLineDash([]);const svg=geoPath(projection)(feature.geometry);if(svg)spatialHits.push({path:new Path2D(svg),line,id:feature.properties.entityId,label:feature.properties.name+' · '+feature.properties.description})}
       canvas.dataset.spatialFeatures=String(latest.current.spatial.length)

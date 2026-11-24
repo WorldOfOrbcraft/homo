@@ -60,4 +60,4 @@ Node.js 24；空库初始化用现有 `db:init`，不会覆盖已有内容。构
 
 年度政权图层通过 `/api/political-geometry?bp=-74&bbox=-180,-90,180,90` 按整年和 WGS84 视窗读取，最多返回 100 个面；过多时返回 413，需缩小视窗。空结果及非空结果均不代表覆盖完整。图层区分实控、声索和附属关系，现代底图不代表历史边界。公元前 1 年对应 1950 BP，公元 1 年对应 1949 BP，没有公历零年；2024 年对应 −74 BP。
 
-可导入的边界保存在实体 `data.geometries`，包含 `role: "political-boundary"`、`crs: "EPSG:4326"`、`coordinate_type: "modern"`、`boundary_type`（`control`、`claim` 或 `vassal`）、整数 `older_bp` / `younger_bp`（两端包含）、非空 `description`、精确的 `[west,south,east,north]` bbox 和 GeoJSON Polygon/MultiPolygon。单项不超过 100,000 字节；书目保存在实体 `data.references`。不能用现代国界补造历史边界。测试中的方形纯属虚构。
+可导入的边界保存在实体 `data.geometries`，包含 `role: "political-boundary"`、`crs: "EPSG:4326"`、`coordinate_type: "modern"`、`boundary_type`（`control`、`claim`、`vassal` 或 `reconstruction`）、整数 `older_bp` / `younger_bp`（两端包含）、非空 `description`、精确的 `[west,south,east,north]` bbox 和 GeoJSON Polygon/MultiPolygon。单项不超过 100,000 字节；书目保存在实体 `data.references`。历史地图整理出的近似疆域使用 `reconstruction`，注明数据版本、有效年份和覆盖限制。不能用现代国界补造历史边界。测试中的方形纯属虚构。

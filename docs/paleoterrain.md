@@ -1,11 +1,5 @@
 # Global paleo-terrain
 
-Current estimate method: 80–130 ka now retains the last published 80 ka surface
-and ice, subtracting only the global water-level difference from 80 ka. This
-joins the published endpoint continuously. Retained ice and deformation are
-explicit extrapolation assumptions, not reconstructed older conditions. The
-0 BP fallback described below is superseded for this older interval.
-
 The main map reads the `geography-paleomist-terrain` dataset dynamically from the
 existing entities table. Its `updated_at` identifies asset requests. There is no
 frontend catalogue snapshot or new write API.
@@ -21,11 +15,12 @@ deformation. Do not subtract another RSL/GIA field. The default uses the minimal
 North American MIS 3 scenario, not the separate `a1` maximal scenario. The April
 2021 archive includes corrected Antarctic and Alaskan geographical grids.
 
-For 80–130 ka, the display uses the model's 0 BP surface and ice as a reference,
-subtracting the original Spratt longPC1 global water level (interpolated between
-1,000-year samples). This is labelled a baseline estimate. It does not reconstruct
-older ice sheets, local GIA, sedimentation, erosion or tectonics. The 80 ka switch
-is not interpolated across models. Ages beyond 130 ka show labelled modern terrain.
+For 80–130 ka, the baseline estimate retains the last published 80 ka surface
+and ice, subtracting the Spratt longPC1 global water-level difference relative
+to 80 ka. Water levels interpolate between 1,000-year samples. The difference is
+zero at the anchor, so the estimate joins the published endpoint continuously.
+Older ice evolution, local GIA, sedimentation, erosion and tectonics remain
+unresolved. Ages beyond 130 ka show labelled modern terrain.
 
 Seven fixed open-ocean seeds, four-neighbour connectivity and longitude wrapping
 classify negative, ice-free cells. Isolated negative depressions are grey and
