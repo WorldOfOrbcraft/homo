@@ -4,7 +4,7 @@ export function coastEpoch(source:GeographySource|undefined,age:number){
  if(!d||!Number.isFinite(age)||!Number.isFinite(oldest)||!Number.isFinite(youngest)||age>oldest||age<youngest)return null
  if((d.epoch_scheme==='sunda-expanded-v1'||d.epoch_scheme==='regional-coast-v1')){
   // A hard model switch at 26 ka: never blend independent models.
-  return age<=26000?Math.max(0,Math.min(26000,Math.round(age/500)*500)):Math.max(27000,Math.min(130000,Math.round(age/1000)*1000))
+  return age<=26000?Math.max(0,Math.min(26000,Math.round(age/500)*500)):Math.max(27000,Math.min(Math.floor(oldest/1000)*1000,Math.round(age/1000)*1000))
  }
  if(Array.isArray(d.epochs_bp)){
   const epochs=d.epochs_bp.filter((v):v is number=>typeof v==='number'&&Number.isFinite(v)&&v<=oldest&&v>=youngest)
