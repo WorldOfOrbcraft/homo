@@ -15,6 +15,12 @@ export function validateEntity(entity){
   if(!item.geometry||typeof item.geometry.type!=='string')throw new Error('Invalid geometry')
   if(item.crs&&item.crs!=='EPSG:4326')throw new Error('Only modern WGS84 coordinates supported')
   if(item.coordinate_type&&item.coordinate_type!=='modern')throw new Error('Reconstructed coordinates are not supported')
+  if(item.role==='location'){
+   const {older_bp:older,younger_bp:younger}=item
+   if((older!=null&&!Number.isFinite(older))||(younger!=null&&!Number.isFinite(younger)))throw new Error('Invalid location date')
+   if(older!=null&&younger!=null&&older<younger)throw new Error('Reversed location date range')
+   if(item.geometry.type!=='Point')throw new Error('Location geometry must be a Point')
+  }
   if(item.role==='political-boundary'){
    if(item.crs!=='EPSG:4326'||item.coordinate_type!=='modern'||!['control','claim','vassal'].includes(item.boundary_type)||!['Polygon','MultiPolygon'].includes(item.geometry.type))throw new Error('Invalid political boundary metadata')
    if(!Number.isSafeInteger(item.older_bp)||!Number.isSafeInteger(item.younger_bp)||item.older_bp<item.younger_bp||typeof item.description!=='string'||!item.description.trim())throw new Error('Invalid political boundary interval or description')
