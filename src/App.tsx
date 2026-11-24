@@ -4,9 +4,10 @@ import{coastView}from'../shared/coastView'
 import {lazy,Suspense,useCallback,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react'
 import {BookOpen,Compass,Globe2,Layers3,List,Map as MapIcon,Minus,Plus,RotateCcw,Search,SlidersHorizontal,X} from 'lucide-react'
 import type {Entity} from '../shared/model'
-import {CIVILIZATION_WINDOW,formatAge,containsAge,MAX_AGE,MIN_AGE,type TimeScale,type TimeWindow} from '../shared/time'
+import {formatAge,containsAge,MAX_AGE,MIN_AGE,type TimeScale,type TimeWindow} from '../shared/time'
+import {calendarToBP} from '../shared/calendar'
 import {normalizeCamera,type Camera,type ProjectionId} from '../shared/map'
-import {visibleBounds,type GeographySource}from'../shared/geography'
+import type {GeographySource} from '../shared/geography'
 import {AtlasMap,type PoliticalFeature} from './AtlasMap'
 import {PoliticalControls} from './PoliticalControls'
 import {forD3} from '../shared/politicalGeometry'
@@ -26,7 +27,7 @@ export default function App(){
   const [retry,setRetry]=useState(0),{data,error}=useCatalogue(retry)
   const [geographySources,setGeographySources]=useState<GeographySource[]>([]),[terrainEnabled,setTerrainEnabled]=useState(true),[coastEnabled,setCoastEnabled]=useState(true),[detailEnabled,setDetailEnabled]=useState(true),[geographyStatus,setGeographyStatus]=useState('正在加载全球地理数据…')
   const [age,setAge]=useState(()=>Math.max(MIN_AGE,Math.min(MAX_AGE,initialNumber('age',70000))))
-  const [politicalDefault,setPoliticalDefault]=useState(false),[politicalCivilization,setPoliticalCivilization]=useState(true)
+  const [politicalOverride,setPoliticalOverride]=useState<boolean|null>(null)
   const [political,setPolitical]=useState<PoliticalFeature[]>([]),[politicalStatus,setPoliticalStatus]=useState('政权疆界覆盖尚不可用')
   const [projection,setProjection]=useState<ProjectionId>(()=>params.get('projection')==='orthographic'?'orthographic':params.get('projection')==='mercator'?'mercator':'equal-earth')
   const [view,setView]=useState<Camera>(()=>normalizeCamera({center:[initialNumber('lat',0),initialNumber('lon',20)],zoom:initialNumber('zoom',window.innerWidth<700?1.2:2.1)},projection))
@@ -37,16 +38,17 @@ export default function App(){
   const [catalogueOpen,setCatalogueOpen]=useState(()=>window.innerWidth>1000),[layersOpen,setLayersOpen]=useState(false),[controlsOpen,setControlsOpen]=useState(false)
   const [scale,setScale]=useState<TimeScale>(()=>params.get('scale')==='log'?'log':'linear')
   const [timeWindow,setTimeWindow]=useState<TimeWindow>(()=>{const older=initialNumber('older',MAX_AGE),younger=initialNumber('younger',MIN_AGE);return older>younger&&older<=MAX_AGE&&younger>=MIN_AGE?{older,younger}:{older:MAX_AGE,younger:MIN_AGE}})
-  const civilizationWindow=timeWindow.older===CIVILIZATION_WINDOW.older&&timeWindow.younger===CIVILIZATION_WINDOW.younger
-  const politicalEnabled=civilizationWindow?politicalCivilization:politicalDefault
-  const setPoliticalEnabled=civilizationWindow?setPoliticalCivilization:setPoliticalDefault
+  const politicalAge=Math.round(age)
+  const politicalAvailable=politicalAge<=calendarToBP(3400,'BCE')&&politicalAge>=calendarToBP(2024,'CE')
+  const politicalEnabled=politicalAvailable&&(politicalOverride??true)
+  const setPoliticalEnabled=setPoliticalOverride
   const [focus,setFocus]=useState(false)
   const searchInput=useRef<HTMLInputElement>(null),readerTrigger=useRef<HTMLElement|null>(null)
   useEffect(()=>{if(!politicalEnabled){setPolitical([]);return}const controller=new AbortController();setPolitical([]);setPoliticalStatus('正在读取政权疆界…')
-    const timer=setTimeout(async()=>{try{let bbox=visibleBounds(view,projection,{width:window.innerWidth,height:window.innerHeight});if(bbox[0]<-180||bbox[2]>180)bbox=[-180,-90,180,90]
+    const timer=setTimeout(async()=>{try{
       const features:PoliticalFeature[]=[];let skipped=0,offset:number|null=0
       while(offset!==null){
-        const response=await fetch(`/api/political-geometry?bp=${Math.round(age)}&bbox=${bbox.join(',')}&offset=${offset}`,{signal:controller.signal});if(!response.ok)throw new Error('unavailable')
+        const response=await fetch(`/api/political-geometry?bp=${politicalAge}&bbox=-180,-90,180,90&offset=${offset}`,{signal:controller.signal});if(!response.ok)throw new Error('unavailable')
         const page=await response.json() as {features:PoliticalFeature[];nextOffset?:number|null}
         for(const feature of page.features){try{features.push({...feature,geometry:forD3(feature.geometry)})}catch{skipped++}}
         offset=page.nextOffset??null
@@ -54,7 +56,7 @@ export default function App(){
       setPolitical(features);setPoliticalStatus(skipped?`政权疆界覆盖不完整；${skipped} 条几何无法安全显示`:features.length?'政权疆界：覆盖不完整':'该年及视野的政权疆界尚不可用')
     }catch{if(!controller.signal.aborted)setPoliticalStatus('政权疆界暂不可用或视野过大，请放大后重试')}},200)
     return()=>{clearTimeout(timer);controller.abort()}
-  },[politicalEnabled,age,view,projection])
+  },[politicalEnabled,politicalAge])
   useEffect(()=>{const controller=new AbortController();let loading=false
     async function load(){if(loading)return;loading=true;try{const response=await fetch('/api/map-layers',{signal:controller.signal,cache:'no-store'});if(!response.ok)throw new Error('Map sources unavailable');const result=await response.json() as GeographySource[];setGeographySources(previous=>JSON.stringify(previous)===JSON.stringify(result)?previous:result)}catch{if(!controller.signal.aborted)setGeographyStatus('地理数据目录暂不可用')}finally{loading=false}}
     void load();const interval=setInterval(()=>{if(document.visibilityState==='visible')void load()},30000);return()=>{controller.abort();clearInterval(interval)}
