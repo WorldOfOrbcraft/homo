@@ -2,6 +2,15 @@ import test from'node:test'
 import assert from'node:assert/strict'
 import{createServer}from'node:http'
 import{validateEntity,asCatalogue}from'../server/entities.mjs'
+
+test('catalogue preserves the independent BP bounds of dated relations',()=>{
+ const edge={id:1,from_id:'migration',to_id:'site',kind:'documented-at'}
+ const dated=asCatalogue([],[{...edge,older_bp:11600,younger_bp:11270}])
+ const undated=asCatalogue([],[edge])
+ assert.deepEqual([dated.relations[0].older,dated.relations[0].younger],[11600,11270])
+ assert.deepEqual([undated.relations[0].older,undated.relations[0].younger],[null,null])
+ assert.notEqual(dated.revision,undated.revision)
+})
 import{createHandler}from'../server/handler.mjs'
 import{terrainParameters}from'../server/geography.mjs'
 import{demTileName}from'../shared/geography'

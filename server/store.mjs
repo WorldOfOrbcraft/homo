@@ -17,7 +17,7 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
        'date_text',data->'date_text','regions',coalesce(data->'regions','[]'::jsonb),
        'geometries',coalesce((SELECT jsonb_agg(g) FROM jsonb_array_elements(coalesce(data->'geometries','[]'::jsonb)) g WHERE g->'geometry'->>'type'='Point' AND g->>'role'='location'),'[]'::jsonb)) END AS data
       FROM entities WHERE kind<>'dataset' ORDER BY id`,
-    sql`SELECT id,from_id,to_id,kind,description FROM relations ORDER BY id`,
+    sql`SELECT id,from_id,to_id,kind,description,older_bp,younger_bp FROM relations ORDER BY id`,
    ],{isolationLevel:'RepeatableRead',readOnly:true}));return asCatalogue(rows,edges)
   },
   async entity(id){const rows=await retryRead(()=>sql`SELECT id,kind,category_id,name,scientific_name,summary,body,older_bp,younger_bp,updated_at::text AS updated_at,
