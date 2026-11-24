@@ -9,6 +9,10 @@ test('model switch and unavailable ages are explicit',()=>{
  assert.equal(coastEpoch(source,26000),26000);assert.equal(coastEpoch(source,26000.01),27000)
  assert.equal(coastEpoch(source,26499),27000);assert.equal(coastEpoch(source,27000),27000)
  assert.equal(coastEpoch(source,130001),null);assert.equal(coastEpoch(source,-1),null)
+ const extended={...source,data:{...source.data,older_bp:350000}}
+ assert.equal(coastEpoch(extended,130501),131000)
+ assert.equal(coastEpoch(extended,350000),350000)
+ assert.equal(coastEpoch(extended,350001),null)
 })
 test('cached frame cannot be shown on another camera, projection or viewport',()=>{
  const view={center:[0,110] as [number,number],zoom:3},size={width:1200,height:800}
