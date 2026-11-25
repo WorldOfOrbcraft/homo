@@ -31,4 +31,4 @@ and baseline scenarios following docs/coastline-estimation.md. Missing published
 shorelines are not a blanket reason to leave gaps. Never label estimates as observations.
 Validate with validateEntity before direct database writes; use transactions and updated_at
 checks for concurrent edits, then read back to verify persistence.
-Run npm run check after code/data changes. Never commit local databases or secrets.
+Run `rtk npm run build` after code/data changes. Never commit local databases or secrets.
