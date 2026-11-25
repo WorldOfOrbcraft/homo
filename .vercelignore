@@ -3,7 +3,5 @@ dist
 .local
 .env*
 .git
-test-results
-tests
 docs
 public/catalogue.json
