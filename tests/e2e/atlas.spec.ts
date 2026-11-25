@@ -64,6 +64,32 @@ test('two touch pointers zoom continuously before release',async({page,context})
   await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
   await expect(canvas).toHaveAttribute('data-interacting','false')
 })
+test('map cluster tooltip is anchored and clicking commits its camera',async({page})=>{
+  await page.route('**/api/catalogue?view=index',route=>route.fulfill({json:{
+    version:1,revision:'map-clusters',timeBasis:'BP',updatedAt:'2026-11-25',sources:[],relations:[],
+    categories:[{id:'taxa',label:'Species',kinds:['taxon'],color:'#6ddab1'}],
+    entities:[-2,-1].map((lon,index)=>({
+      id:`taxon-${index}`,name:`Species ${index}`,kind:'taxon',summary:'',older:80000,younger:60000,dateNote:'',regions:[],sourceIds:[],body:'',
+      places:[{label:'Site',lat:0,lon,coordinateType:'modern',sourceIds:[],older:80000,younger:60000,dated:true,dateNote:''}],
+    })),
+  }}))
+  await page.goto('/?age=70000&lat=0&lon=0&zoom=2')
+  await page.getByRole('button',{name:'回到地图'}).click()
+  await expect(page.locator('.map-points')).toHaveAttribute('data-record-count','2')
+  await expect(page.locator('.map-points')).toHaveAttribute('data-point-count','1')
+  const canvas=page.locator('.map-canvas')
+  const box=(await canvas.boundingBox())!,x=box.x+box.width/2-4,y=box.y+box.height/2
+  await page.mouse.move(x,y)
+  const tooltip=page.getByRole('tooltip')
+  await expect(tooltip).toHaveText('2 个地点记录 · 点击放大')
+  const tip=(await tooltip.boundingBox())!
+  expect(tip.x).toBeGreaterThan(x)
+  expect(tip.y).toBeLessThan(y)
+  await page.mouse.click(x,y)
+  await expect(canvas).toHaveAttribute('data-zoom','3')
+  await expect(page).toHaveURL(/zoom=3\.000/)
+  await expect(tooltip).toBeHidden()
+})
 test.describe('map render quality',()=>{
   test.use({deviceScaleFactor:3})
   test('changes backing resolution and preserves the camera',async({page})=>{

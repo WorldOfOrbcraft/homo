@@ -1,3 +1,4 @@
+import{createViewportContext,resizeViewportCanvas}from'@dajiaohuang/orbcraft/view'
 import type{Camera,ProjectionId,Viewport}from'../../shared/map'
 import type{Bounds}from'../../shared/geography'
 
@@ -72,7 +73,7 @@ export class TerrainRenderer{
  private canvas:HTMLCanvasElement;private buffer:WebGLBuffer|null=null;private uniforms:Record<string,WebGLUniformLocation|null>={}
  constructor(canvas:HTMLCanvasElement){
   this.canvas=canvas
-  const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:false});if(!gl)throw new Error('WebGL2 unavailable');this.gl=gl
+  const gl=createViewportContext(canvas,'webgl2',{alpha:true,antialias:false,premultipliedAlpha:false});if(!gl)throw new Error('WebGL2 unavailable');this.gl=gl
   const compile=(type:number,code:string)=>{const shader=gl.createShader(type)!;gl.shaderSource(shader,code);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(shader)??'Shader error');return shader}
   this.program=gl.createProgram()!;const shaders=[compile(gl.VERTEX_SHADER,vertex),compile(gl.FRAGMENT_SHADER,fragment)];for(const shader of shaders)gl.attachShader(this.program,shader);gl.linkProgram(this.program);if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw new Error('Terrain program link failed');for(const shader of shaders)gl.deleteShader(shader)
   gl.useProgram(this.program);this.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW)
@@ -94,8 +95,9 @@ export class TerrainRenderer{
   this.bounds[2]=bounds;this.ready[2]=1
  }
  draw({camera,projection:kind,size,pixelRatio,scale}:TerrainRenderFrame){
-  const gl=this.gl,width=Math.round(size.width*pixelRatio),height=Math.round(size.height*pixelRatio)
-  if(this.canvas.width!==width||this.canvas.height!==height){this.canvas.width=width;this.canvas.height=height}
+  const gl=this.gl
+  resizeViewportCanvas(this.canvas,{viewport:size,pixelRatio})
+  const {width,height}=this.canvas
   gl.viewport(0,0,width,height);gl.useProgram(this.program)
   gl.uniform1i(this.uniforms.maskOnly,this.maskOnly);gl.uniform1i(this.uniforms.paleoReady,this.paleoReady);gl.uniform1i(this.uniforms.paleoDetailReady,this.paleoDetailReady);gl.uniform4fv(this.uniforms.paleoDetailBounds,this.paleoDetailBounds)
   gl.uniform2f(this.uniforms.viewport,size.width,size.height);gl.uniform2f(this.uniforms.framebuffer,width,height);gl.uniform1f(this.uniforms.scale,scale);gl.uniform2f(this.uniforms.center,camera.center[1]*Math.PI/180,camera.center[0]*Math.PI/180);gl.uniform1i(this.uniforms.projection,kind==='equal-earth'?0:kind==='orthographic'?2:1)
