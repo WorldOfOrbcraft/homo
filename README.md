@@ -49,11 +49,10 @@ Equal Earth、墨卡托和正射地球共用 Orbcraft 地图视图、手势及�
 rtk npm ci
 rtk proxy vercel env pull .env.local --yes --scope dajiaohuangdjh
 rtk npm run dev
-rtk npm run check
-rtk npm run test:e2e
+rtk npm run build
 ```
 
-Node.js 24；空库初始化用现有 `db:init`，不会覆盖已有内容。构建不访问或重置数据库。浏览器测试需要可用的开发库，地理测试还会读取真实公开数据，外部可用性影响加载时间。
+Node.js 24；空库初始化用现有 `db:init`，不会覆盖已有内容。构建不访问或重置数据库。
 
 地图设置中的绘制质量可切换性能优先、平衡和画质优先。选项控制画布像素比上限、拖动时的自适应精度与滚轮操作后的重绘延时，历史地形的来源、时片和分辨率仍由数据和当前缩放决定。
 
