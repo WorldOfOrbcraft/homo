@@ -10,7 +10,7 @@ test('estimated terrain joins the last reconstruction without a water-level jump
 })
 test('terrain time interpolation stays within the published model and keeps exact samples',()=>{
  assert.deepEqual(terrainBracket(1250,[0,2500,5000]),[0,2500,.5])
- assert.deepEqual(terrainBracket(5000,[0,2500,5000]),[2500,5000,1])
+ for(const epoch of[0,2500,5000])assert.deepEqual(terrainBracket(epoch,[0,2500,5000]),[epoch,epoch,0])
  assert.equal(terrainBracket(5001,[0,2500,5000]),null)
  assert.equal(terrainBracket(-1,[0,2500]),null)
 })
