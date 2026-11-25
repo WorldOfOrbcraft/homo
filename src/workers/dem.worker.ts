@@ -1,9 +1,7 @@
-import{fromCustomClient}from'geotiff'
-import{CogClient}from'../geography/CogClient'
+import{openElevationTiff}from'../geography/openElevationTiff'
 import{demTileName,type Bounds}from'../../shared/geography'
 let index30=new Set<string>(),index90=new Set<string>()
-const cache=new Map<string,ReturnType<typeof fromCustomClient>>()
-const sourceOptions={allowFullFile:false,blockSize:65536,cacheSize:32}
+const cache=new Map<string,ReturnType<typeof openElevationTiff>>()
 let active:AbortController|undefined
 self.onmessage=async(event:MessageEvent)=>{
  const message=event.data
@@ -23,7 +21,7 @@ self.onmessage=async(event:MessageEvent)=>{
     const x0=Math.max(0,Math.floor((left-west)/(east-west)*width)),x1=Math.min(width,Math.ceil((right-west)/(east-west)*width)),y0=Math.max(0,Math.floor((north-top)/(north-south)*height)),y1=Math.min(height,Math.ceil((north-bottom)/(north-south)*height))
     const tileWidth=x1-x0,tileHeight=y1-y0;if(tileWidth<=0||tileHeight<=0)continue
     signal.throwIfAborted()
-    const read=async()=>{if(!cache.has(url)){if(cache.size>=6)cache.delete(cache.keys().next().value!);cache.set(url,fromCustomClient(new CogClient(url),sourceOptions,signal))}const tiff=await cache.get(url)!;return await tiff.readRasters({bbox:[left-x+normalizedX,bottom,right-x+normalizedX,top],width:tileWidth,height:tileHeight,interleave:true,samples:[0],signal}) as unknown as Float32Array}
+    const read=async()=>{if(!cache.has(url)){if(cache.size>=6)cache.delete(cache.keys().next().value!);cache.set(url,openElevationTiff(url,32,signal))}const tiff=await cache.get(url)!;return await tiff.readRasters({bbox:[left-x+normalizedX,bottom,right-x+normalizedX,top],width:tileWidth,height:tileHeight,interleave:true,samples:[0],signal}) as unknown as Float32Array}
     let raster:Float32Array;try{raster=await read()}catch{cache.delete(url);signal.throwIfAborted();raster=await read()}
     for(let row=0;row<tileHeight;row++)for(let col=0;col<tileWidth;col++){const value=Number(raster[row*tileWidth+col]);if(Number.isFinite(value)&&value>-1000&&value<10000&&value!==0)values[(y0+row)*width+x0+col]=value}
     if(resolution===30)used30++;else used90++
