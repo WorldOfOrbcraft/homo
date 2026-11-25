@@ -1,22 +1,22 @@
 import{revisionUrl}from'../../shared/geographyAsset'
 import{forwardRef,memo,useEffect,useImperativeHandle,useRef,useState}from'react'
-import type{Camera,ProjectionId,Viewport}from'../../shared/map'
+import type{Camera,ProjectionId}from'../../shared/map'
 import{visibleBounds,type Bounds,type GeographySource}from'../../shared/geography'
-import{TerrainRenderer}from'./TerrainRenderer'
+import{TerrainRenderer,type TerrainRenderFrame}from'./TerrainRenderer'
 import{terrainBracket,terrainWaterOffset}from'../../shared/paleoTerrain'
-export interface GeographyHandle{draw:(camera:Camera,projection:ProjectionId,size:Viewport,pixelRatio?:number)=>void}
+export interface GeographyHandle{draw:(frame:TerrainRenderFrame)=>void}
 interface Props{age?:number;view:Camera;projection:ProjectionId;sources:GeographySource[];enabled:boolean;detail:boolean;onReady:(ready:boolean)=>void;onStatus:(status:string)=>void}
 export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function GeographyLayer(props,ref){
  const{onReady,onStatus,age,view,projection,detail,enabled,sources}=props
  const canvas=useRef<HTMLCanvasElement>(null),renderer=useRef<TerrainRenderer|null>(null),worker=useRef<Worker|null>(null),workerSource=useRef(''),detailReady=useRef(false)
- const current=useRef<{camera:Camera;projection:ProjectionId;size:Viewport;pixelRatio?:number}|null>(null),requestId=useRef(0),readyCallback=useRef(onReady),statusCallback=useRef(onStatus)
+ const current=useRef<TerrainRenderFrame|null>(null),requestId=useRef(0),readyCallback=useRef(onReady),statusCallback=useRef(onStatus)
  const[available,setAvailable]=useState(false),[indexesReady,setIndexesReady]=useState(false)
  const paleoWorker=useRef<Worker|null>(null),paleoRequest=useRef(0),paleoMessage=useRef(''),paleoDisplayed=useRef('')
  const paleoSource=sources.find(s=>s.data.type==='paleo-terrain'),paleoActive=enabled&&age!==undefined&&age>=0&&age<=Number(paleoSource?.data.older_bp)
  const finePaleo=view.zoom>=3.5
  useEffect(()=>{readyCallback.current=onReady;statusCallback.current=status=>{if(!paleoActive)onStatus(status)}},[onReady,onStatus,paleoActive])
- const repaint=()=>{const state=current.current;if(state)renderer.current?.draw(state.camera,state.projection,state.size,state.pixelRatio)}
- useImperativeHandle(ref,()=>({draw:(camera,projection,size,pixelRatio)=>{current.current={camera,projection,size,pixelRatio};renderer.current?.draw(camera,projection,size,pixelRatio)}}),[])
+ const repaint=()=>{const frame=current.current;if(frame)renderer.current?.draw(frame)}
+ useImperativeHandle(ref,()=>({draw:frame=>{current.current=frame;renderer.current?.draw(frame)}}),[])
  useEffect(()=>{try{renderer.current=new TerrainRenderer(canvas.current!);setAvailable(true)}catch{statusCallback.current('地形渲染不可用');readyCallback.current(false)}return()=>{worker.current?.terminate();renderer.current?.dispose();renderer.current=null;worker.current=null;workerSource.current=''}},[])
  const gebco=sources.find(s=>s.data.type==='gebco'),dem=sources.find(s=>s.data.type==='copdem'),eligible=enabled&&!paleoActive&&detail&&view.zoom>=9
  useEffect(()=>{
