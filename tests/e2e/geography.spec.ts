@@ -1,7 +1,12 @@
 import{test,expect}from'@playwright/test'
+import type{Catalogue}from'../../shared/model'
 test('global terrain and database sea-level series remain readable',async({page})=>{
- await page.goto('/?entity=de-boer-global-sea-level-2014')
+ const indexResponse=page.waitForResponse(response=>response.ok()&&response.url().endsWith('/api/catalogue?view=index'))
+ await page.goto('/?entity=de-boer-global-sea-level-2014&coasts=0')
  const chart=page.locator('.series-chart');await expect(chart).toBeVisible()
+ const catalogue:Catalogue=await(await indexResponse).json()
+ const indexed=catalogue.entities.find(entity=>entity.id==='de-boer-global-sea-level-2014')
+ expect(indexed).toMatchObject({body:'',series:[]})
  await chart.getByRole('combobox').selectOption('recent')
  const slider=chart.getByRole('slider');await slider.focus();const before=await slider.getAttribute('aria-valuenow');await page.keyboard.press('ArrowRight');expect(await slider.getAttribute('aria-valuenow')).not.toBe(before)
  await page.getByRole('button',{name:'关闭阅读窗'}).click()
