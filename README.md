@@ -41,7 +41,7 @@ GEBCO 的垂向含义与 Copernicus 的基准分别标明。网格间距与测�
 
 ## 开发与验证
 
-地图使用 `@dajiaohuang/orbcraft` v0.3.0。仓库中的 `vendor/dajiaohuang-orbcraft-0.3.0.tgz` 是 [Orbcraft v0.3.0](https://github.com/dajiaohuang/orbcraft/releases/tag/v0.3.0) 的原始发布包，`npm ci` 按锁文件校验完整性。
+地图使用 `@dajiaohuang/orbcraft` v0.3.1。仓库中的 `vendor/dajiaohuang-orbcraft-0.3.1.tgz` 是 [Orbcraft v0.3.1](https://github.com/dajiaohuang/orbcraft/releases/tag/v0.3.1) 的原始发布包，`npm ci` 按锁文件校验完整性。
 
 ```powershell
 rtk npm ci
