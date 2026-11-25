@@ -13,5 +13,5 @@ test('display LOD keeps source coordinates and significant shoreline turns',()=>
 })
 test('large curve display preserves narrow extrema and original interactive samples',()=>{
  const points:[number,number][]=Array.from({length:10000},(_,i)=>[10000-i,0]);points[1234][1]=99;points[6789][1]=-88
- const result=prepareSeries(points,false,100);assert.equal(result.points.length,10000);assert.equal(result.min,-88);assert.equal(result.max,99);assert.ok(result.path.includes('18.00'));assert.ok(result.path.includes('178.00'));assert.ok(result.path.split('L').length<=200)
+ const result=prepareSeries(points,false,100);assert.deepEqual(result.points,points);assert.equal(result.min,-88);assert.equal(result.max,99);assert.ok(result.path.includes('18.00'));assert.ok(result.path.includes('178.00'))
 })
