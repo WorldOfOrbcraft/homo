@@ -35,7 +35,7 @@ export async function readRelief(bounds:Bounds,width:number,height:number,resolu
     const variant=bedTiles.includes(`${tileNorth},${tileWest}`)?'bed':'surface',url=new URL(apiUrl,self.location.origin);url.searchParams.set('resolution',String(resolution));url.searchParams.set('lat',String(tileNorth));url.searchParams.set('lon',String(tileWest));url.searchParams.set('variant',variant)
     const href=url.href
     try{
-     if(!files.has(href)){while(files.size>=6)files.delete(files.keys().next().value!);files.set(href,fromCustomClient(new CogClient(href),options,signal))}
+     if(!files.has(href)){while(files.size>=6)files.delete(files.keys().next().value!);files.set(href,fromCustomClient(new CogClient(href,'ETOPO_2022_v1'),options,signal))}
      const tiff=await files.get(href)!,raster=await tiff.readRasters({bbox:[l-world*360,s,r-world*360,n],width:x1-x0,height:y1-y0,interleave:true,samples:[0],resampleMethod:'bilinear',signal}) as unknown as Float32Array
      for(let y=0;y<y1-y0;y++)for(let x=0;x<x1-x0;x++){const value=Number(raster[y*(x1-x0)+x]);if(Number.isFinite(value)&&value> -12000&&value<10000)values[(y0+y)*width+x0+x]=value}
     }catch(error){files.delete(href);throw error}
