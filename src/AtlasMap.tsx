@@ -61,12 +61,13 @@ export function AtlasMap(props:Props){
       const ctx=setup(overlay),p=latest.current,projection=createProjection(p.projectionId,camera.current,size)
       hits=[]
       const candidates:MapPoint[]=[]
-      for(const e of p.entities)for(const place of e.places.filter(item=>item.dated?containsAge(item,p.age):p.selected===e.id)){
-        let pixel:[number,number]|null=null
-        const stream=projection.stream({point:(x,y)=>{pixel=[x,y]},lineStart(){},lineEnd(){},polygonStart(){},polygonEnd(){},sphere(){}})
+      let projected=false,x=0,y=0
+      const stream=projection.stream({point:(px,py)=>{x=px;y=py;projected=true},lineStart(){},lineEnd(){},polygonStart(){},polygonEnd(){},sphere(){}})
+      for(const e of p.entities)for(const place of e.places){
+        if(place.dated?!containsAge(place,p.age):p.selected!==e.id)continue
+        projected=false
         stream.point(place.lon,place.lat)
-        if(!pixel)continue
-        const [x,y]=pixel as [number,number]
+        if(!projected)continue
         if(x< -20||y< -20||x>size.width+20||y>size.height+20)continue
         candidates.push({x,y,id:e.id,label:`${e.name} · ${place.label}${place.dated?' · 材料年代窗口，非连续占据':' · 仅定位，年代未定'}`})
       }
