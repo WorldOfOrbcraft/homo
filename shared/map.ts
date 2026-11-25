@@ -9,7 +9,7 @@ export type ProjectionId=Extract<OrbcraftProjectionId,'equal-earth'|'mercator'|'
 export type Camera=LegacyMapView
 export type {Viewport}
 
-const zoomLimits={min:1,max:14}
+export const zoomLimits={min:1,max:14}
 
 export function normalizeCamera(camera:Camera,kind:ProjectionId):Camera{
   return toLegacyView(normalize(fromLegacyView(camera),kind,zoomLimits))
