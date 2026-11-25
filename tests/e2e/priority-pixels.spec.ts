@@ -18,12 +18,13 @@ test(region+' actual mask pixels align in both projections',async({page},info)=>
    return await new Promise<{checked:number;wet:number;dry:number;mismatches:number;bad:object[]}>(resolve=>{
     map.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}))
     requestAnimationFrame(()=>{
-     const gl=canvas.getContext('webgl2')!,pixels=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);     const size={width:map.clientWidth,height:map.clientHeight},ratio=canvas.width/size.width,view={center:map.dataset.center!.split(',').map(Number),zoom:Number(map.dataset.zoom)},p=module.createProjection(projection,view,size)
+     const gl=canvas.getContext('webgl2')!,pixels=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+     const size={width:map.clientWidth,height:map.clientHeight},ratioX=canvas.width/size.width,ratioY=canvas.height/size.height,view={center:map.dataset.center!.split(',').map(Number),zoom:Number(map.dataset.zoom)},p=module.createProjection(projection,view,size)
      let checked=0,wet=0,dry=0,mismatches=0;const bad:object[]=[]
      for(let lat=south+.3;lat<north-.3;lat+=.7)for(let lon=west+.3;lon<east-.3;lon+=.7){
-      const point=p([lon,lat]);if(!point)continue;const px=Math.floor(point[0]*ratio),py=canvas.height-1-Math.floor(point[1]*ratio)
+      const point=p([lon,lat]);if(!point)continue;const px=Math.floor(point[0]*ratioX),py=canvas.height-1-Math.floor(point[1]*ratioY)
       if(px<0||py<0||px>=canvas.width||py>=canvas.height)continue
-      const geo=p.invert([(px+.5)/ratio,(canvas.height-py-.5)/ratio]);if(!geo)continue
+      const geo=p.invert([(px+.5)/ratioX,(canvas.height-py-.5)/ratioY]);if(!geo)continue
       let longitude=geo[0];longitude+=360*Math.round(((west+east)/2-longitude)/360);const fx=(longitude-(grid.originX-grid.step/2))/grid.step,fy=(geo[1]-(grid.originY-grid.step/2))/grid.step,x=Math.floor(fx),y=Math.floor(fy)
       if(x<0||x>=grid.width||y<0||y>=grid.height||fx-x<.1||fx-x>.9||fy-y<.1||fy-y>.9)continue
       const i=y*grid.width+x,expected=(bytes[i>>3]&(128>>(i&7)))!==0,actual=pixels[(py*canvas.width+px)*4+3]>0
