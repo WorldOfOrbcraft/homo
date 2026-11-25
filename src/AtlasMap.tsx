@@ -2,6 +2,7 @@ import type{SpatialFeature}from'./useSpatialScene'
 import{mapPointGroups,type MapPoint}from'../shared/mapPoints'
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {geoPath,geoGraticule10} from 'd3-geo'
+import {visiblePointProjector,type QualitySettings} from '@dajiaohuang/orbcraft'
 import type {Entity} from '../shared/model'
 import{containsAge}from'../shared/time'
 import{frameMatches,type SundaFrame}from'../shared/sundaFrame'
@@ -18,7 +19,7 @@ const politicalStyles = {
   vassal: {fill:'#8e8cdb55',stroke:'#aaa8ee',dash:[2,3]},
   reconstruction: {fill:'#52bebd3d',stroke:'#72d5d2',dash:[8,4,2,4]},
 }
-interface Props {paleoTerrainEnabled?:boolean;spatial:SpatialFeature[];paleoRaster?:SensitivityRaster;paleoBand?:MultiPolygon;paleoBandFrame?:SundaFrame;paleoCoast?:MultiLineString;entities:Entity[];political:PoliticalFeature[];age:number;selected:string|null;view:Camera;projectionId:ProjectionId;onViewChange:(view:Camera)=>void;onMapSize:(width:number,height:number)=>void;onSelect:(id:string)=>void;sources:GeographySource[];terrainEnabled:boolean;coastEnabled:boolean;detailEnabled:boolean;onGeographyStatus:(status:string)=>void}
+interface Props {quality:QualitySettings;paleoTerrainEnabled?:boolean;spatial:SpatialFeature[];paleoRaster?:SensitivityRaster;paleoBand?:MultiPolygon;paleoBandFrame?:SundaFrame;paleoCoast?:MultiLineString;entities:Entity[];political:PoliticalFeature[];age:number;selected:string|null;view:Camera;projectionId:ProjectionId;onViewChange:(view:Camera)=>void;onMapSize:(width:number,height:number)=>void;onSelect:(id:string)=>void;sources:GeographySource[];terrainEnabled:boolean;coastEnabled:boolean;detailEnabled:boolean;onGeographyStatus:(status:string)=>void}
 export function AtlasMap(props:Props){
   const host=useRef<HTMLDivElement>(null),base=useRef<HTMLCanvasElement>(null),points=useRef<HTMLCanvasElement>(null)
   const latest=useRef(props),camera=useRef(props.view),api=useRef<{draw:()=>void;drawPoints:()=>void}|null>(null)
@@ -29,7 +30,7 @@ export function AtlasMap(props:Props){
   const [tooltip,setTooltip]=useState<{x:number;y:number;text:string}|null>(null)
   useLayoutEffect(()=>{latest.current=props},[props])
   useLayoutEffect(()=>{api.current?.drawPoints()},[props.entities,props.age,props.selected])
-  useLayoutEffect(()=>{api.current?.draw()},[props.spatial,props.political,props.paleoCoast,props.paleoBand,props.paleoBandFrame])
+  useLayoutEffect(()=>{api.current?.draw()},[props.spatial,props.political,props.paleoCoast,props.paleoBand,props.paleoBandFrame,props.quality])
   useLayoutEffect(()=>{camera.current=normalizeCamera(props.view,props.projectionId);api.current?.draw()},[props.view,props.projectionId])
   useEffect(()=>{let live=true;void import('./geography/basemap').then(module=>{if(live){basemap.current=module.basemap;api.current?.draw()}});return()=>{live=false}},[])
   useEffect(()=>{const worker=new Worker(new URL('./workers/coast.worker.ts',import.meta.url),{type:'module'});coastWorker.current=worker
@@ -45,7 +46,7 @@ export function AtlasMap(props:Props){
   useEffect(()=>{api.current?.draw()},[props.terrainEnabled,props.coastEnabled])
   useEffect(()=>{
     const canvas=base.current!,overlay=points.current!,container=host.current!
-    let size={width:1,height:1},frame=0,count=0,activeRatio=Math.min(devicePixelRatio||1,2),wheelTimer:ReturnType<typeof setTimeout>|undefined
+    let size={width:1,height:1},frame=0,count=0,activeRatio=1,wheelTimer:ReturnType<typeof setTimeout>|undefined
     const pointers=new Map<number,{x:number;y:number}>()
     let drag:{id:number;x:number;y:number;distance:number}|null=null,pinched=false
     let pinch:{x:number;y:number;distance:number}|null=null
@@ -54,21 +55,19 @@ export function AtlasMap(props:Props){
     const setup=(element:HTMLCanvasElement)=>{
       const ratio=activeRatio,width=Math.round(size.width*ratio),height=Math.round(size.height*ratio)
       if(element.width!==width||element.height!==height){element.width=width;element.height=height}
-      const context=element.getContext('2d')!;context.setTransform(ratio,0,0,ratio,0,0);context.clearRect(0,0,size.width,size.height);return context
+      const context=element.getContext('2d')!;context.setTransform(width/size.width,0,0,height/size.height,0,0);context.clearRect(0,0,size.width,size.height);return context
     }
     function drawPoints(){
       if(size.width<2)return
       const ctx=setup(overlay),p=latest.current,projection=createProjection(p.projectionId,camera.current,size)
       hits=[]
       const candidates:MapPoint[]=[]
-      let projected=false,x=0,y=0
-      const stream=projection.stream({point:(px,py)=>{x=px;y=py;projected=true},lineStart(){},lineEnd(){},polygonStart(){},polygonEnd(){},sphere(){}})
+      const projectPoint=visiblePointProjector(projection)
       for(const e of p.entities)for(const place of e.places){
         if(place.dated?!containsAge(place,p.age):p.selected!==e.id)continue
-        projected=false
-        stream.point(place.lon,place.lat)
-        if(!projected)continue
-        if(x< -20||y< -20||x>size.width+20||y>size.height+20)continue
+        const pixel=projectPoint([place.lon,place.lat])
+        if(!pixel)continue
+        const [x,y]=pixel
         candidates.push({x,y,id:e.id,label:`${e.name} · ${place.label}${place.dated?' · 材料年代窗口，非连续占据':' · 仅定位，年代未定'}`})
       }
       const groups=mapPointGroups(candidates,camera.current.zoom,p.selected)
@@ -83,10 +82,14 @@ export function AtlasMap(props:Props){
     function draw(){
       if(size.width<2)return
       const interacting=pointers.size>0||wheelTimer!==undefined
-      activeRatio=interacting?1:Math.min(devicePixelRatio||1,2)
-      const started=performance.now(),ctx=setup(canvas),projection=createProjection(latest.current.projectionId,camera.current,size),path=geoPath(projection,ctx)
-      geography.current?.draw(camera.current,latest.current.projectionId,size,activeRatio)
-      sensitivity.current?.draw(camera.current,latest.current.projectionId,size,activeRatio)
+      const {quality}=latest.current
+      const reduced=interacting&&quality.adaptiveResolution
+      activeRatio=Math.min(devicePixelRatio||1,reduced?1:quality.pixelRatio)
+      const kind=latest.current.projectionId
+      const started=performance.now(),ctx=setup(canvas),projection=createProjection(kind,camera.current,size),path=geoPath(projection,ctx)
+      const terrainFrame={camera:camera.current,projection:kind,size,pixelRatio:activeRatio,scale:projection.scale()}
+      geography.current?.draw(terrainFrame)
+      sensitivity.current?.draw(terrainFrame)
       const raster=latest.current.terrainEnabled&&terrainReady.current
       if(!raster){ctx.fillStyle='#081115';ctx.fillRect(0,0,size.width,size.height)}
       ctx.beginPath();path({type:'Sphere'});if(!raster){ctx.fillStyle='#0c2129';ctx.fill()}ctx.strokeStyle='#28434b';ctx.lineWidth=1;ctx.stroke()
@@ -94,7 +97,7 @@ export function AtlasMap(props:Props){
       if(!raster&&basemap.current){ctx.beginPath();path(basemap.current.land);ctx.fillStyle='#1a3c3d';ctx.fill();ctx.strokeStyle='#3a6260';ctx.lineWidth=.65;ctx.stroke()}
       if(basemap.current){ctx.beginPath();path(basemap.current.borders);ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke()}
       const precision=projection.precision()
-      if(interacting)projection.precision(2)
+      if(reduced)projection.precision(2)
       for(const feature of latest.current.political){
         const style=politicalStyles[feature.properties.boundaryType]
         ctx.beginPath()
@@ -107,7 +110,7 @@ export function AtlasMap(props:Props){
         ctx.stroke()
         ctx.setLineDash([])
       }
-      if(interacting)projection.precision(precision)
+      if(reduced)projection.precision(precision)
       spatialHits=[]
       for(const feature of latest.current.spatial){const line=feature.geometry.type==='LineString'||feature.geometry.type==='MultiLineString';ctx.beginPath();path(feature.geometry);ctx.strokeStyle=line?'#f2cf83':'#93a9e0';ctx.lineWidth=latest.current.selected===feature.properties.entityId?3:1.5;if(!line){ctx.fillStyle='#93a9e025';ctx.fill()}ctx.setLineDash(line?[6,4]:[]);ctx.stroke();ctx.setLineDash([]);const svg=geoPath(projection)(feature.geometry);if(svg)spatialHits.push({path:new Path2D(svg),line,id:feature.properties.entityId,label:feature.properties.name+' · '+feature.properties.description})}
       canvas.dataset.spatialFeatures=String(latest.current.spatial.length)
@@ -133,7 +136,8 @@ export function AtlasMap(props:Props){
     const hit=(x:number,y:number)=>{
       const point=hits.find(p=>Math.hypot(p.x-x,p.y-y)<12);if(point)return point
       const ctx=canvas.getContext('2d')!;ctx.save();ctx.lineWidth=10
-      const feature=[...spatialHits].reverse().find(f=>f.line?ctx.isPointInStroke(f.path,x*activeRatio,y*activeRatio):ctx.isPointInPath(f.path,x*activeRatio,y*activeRatio));ctx.restore()
+      const px=x*canvas.width/size.width,py=y*canvas.height/size.height
+      const feature=[...spatialHits].reverse().find(f=>f.line?ctx.isPointInStroke(f.path,px,py):ctx.isPointInPath(f.path,px,py));ctx.restore()
       return feature?{x,y,id:feature.id,label:feature.label,count:1}:undefined
     }
     const down=(e:PointerEvent)=>{
@@ -164,7 +168,7 @@ export function AtlasMap(props:Props){
       e.preventDefault();const unit=e.deltaMode===1?16:e.deltaMode===2?size.height:1,delta=Math.max(-240,Math.min(240,e.deltaY*unit))
       update(zoomCamera(camera.current,latest.current.projectionId,size,camera.current.zoom-delta*(e.ctrlKey?.01:.002),local(e)))
       canvas.dataset.interacting='true';setTooltip(null);clearTimeout(wheelTimer)
-      wheelTimer=setTimeout(()=>{wheelTimer=undefined;canvas.dataset.interacting='false';schedule();latest.current.onViewChange(camera.current)},140)
+      wheelTimer=setTimeout(()=>{wheelTimer=undefined;canvas.dataset.interacting='false';schedule();latest.current.onViewChange(camera.current)},latest.current.quality.refineDelayMs)
     }
     const key=(e:KeyboardEvent)=>{
       const steps:Record<string,[number,number]>={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]},kind=latest.current.projectionId

@@ -18,12 +18,13 @@ test('Red Sea categories and sensitivity retain distinct geographic pixels',asyn
    return await new Promise<{checked:number;wet:number;dry:number;mismatches:number;bad:object[]}>(resolve=>{
     map.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}))
     requestAnimationFrame(()=>{
-     const gl=canvas.getContext('webgl2')!,pixels=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);     const size={width:map.clientWidth,height:map.clientHeight},ratio=canvas.width/size.width,view={center:map.dataset.center!.split(',').map(Number),zoom:Number(map.dataset.zoom)},p=module.createProjection(projection,view,size)
+     const gl=canvas.getContext('webgl2')!,pixels=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+     const size={width:map.clientWidth,height:map.clientHeight},ratioX=canvas.width/size.width,ratioY=canvas.height/size.height,view={center:map.dataset.center!.split(',').map(Number),zoom:Number(map.dataset.zoom)},p=module.createProjection(projection,view,size)
      let checked=0,wet=0,dry=0,mismatches=0;const bad:object[]=[]
      for(let lat=9;lat<=26;lat+=.23)for(let lon=35;lon<=55;lon+=.23){
-      const point=p([lon,lat]);if(!point)continue;const px=Math.floor(point[0]*ratio),py=canvas.height-1-Math.floor(point[1]*ratio)
+      const point=p([lon,lat]);if(!point)continue;const px=Math.floor(point[0]*ratioX),py=canvas.height-1-Math.floor(point[1]*ratioY)
       if(px<0||py<0||px>=canvas.width||py>=canvas.height)continue
-      const geo=p.invert([(px+.5)/ratio,(canvas.height-py-.5)/ratio]);if(!geo)continue
+      const geo=p.invert([(px+.5)/ratioX,(canvas.height-py-.5)/ratioY]);if(!geo)continue
       const fx=(geo[0]-(34+1/480-1/120))*60,fy=(geo[1]-(8+1/480-1/120))*60,x=Math.floor(fx),y=Math.floor(fy)
       if(x<0||x>=1320||y<0||y>=1140||fx-x<.1||fx-x>.9||fy-y<.1||fy-y>.9)continue
       const i=y*1320+x,c=category[i],band=(bytes[i>>3]&(128>>(i&7)))!==0,expected=c===2?(band?[.92,.36,.55,.65]:[.7,.35,.9,.65]):c===3?(band?[.48,.68,.45,.65]:[.2,.6,1,.65]):band?[1,.706,.329,.4]:[0,0,0,0],actual=Array.from(pixels.slice((py*canvas.width+px)*4,(py*canvas.width+px)*4+4)),different=expected.some((v,k)=>Math.abs(Math.round(v*255)-actual[k])>1)
