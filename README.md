@@ -34,17 +34,19 @@ RETURNING id, updated_at;
 2. **GSHHG 2.3.7**：独立海岸线，L1 加南极 L5 冰前缘。原始包 SHA-256 已核对；全球概览与 904 个完整分块随站点托管，放大后按视窗读取。原始顶点约 970 万；移除多边形在日期变更线及南极点的人工封口边，不画成真实海岸。
 3. **Copernicus DEM**：公开 GLO-30 COG 目录 26,450 瓦片，GLO-90 目录 26,475 瓦片。高倍放大后按视窗、按字节读取原始 COG，在 worker 中解码；公开 GLO-30 缺片处使用 GLO-90。DSM 含植被与建筑影响，垂向基准 EGM2008；海洋零值不当作水深。
 
-GEBCO 的垂向含义与 Copernicus 的基准不强行统一为一个分析栅格；当前是分别标明来源的地图显示。网格间距不是统一测量精度；GSHHG 也不是实时测绘海岸。古海岸、古地形与迁徙路线仍需另行采集，不能由现代数据自动生成。
+GEBCO 的垂向含义与 Copernicus 的基准分别标明。网格间距与测量精度是不同指标，GSHHG 提供现代海岸参考。古海岸、古地形与迁徙路线各有独立数据来源和覆盖限制。
 
 地图资产 URL、目录、引用与许可链接保存在 `kind='dataset'` 的实体内；地理大文件不塞入数据库或前端代码。GSHHG LGPL 文件、原始下载地址和处理说明一并保留。
 
 ## 地图与时间
 
-默认 Equal Earth，支持 Mercator；拖动、滚轮与双指缩放时持续绘制，地形用 WebGL 重新投影已取得的图像，网络只负责补细节。最大缩放提高到 14。年代、选择、视角与筛选可通过网址恢复。底部时间轴可连续拖动、播放、局部放大及切换对数／线性尺度。阅读窗与目录浮在地图上。
+默认 Equal Earth，可切换 Mercator 或正射球形投影。拖动、滚轮与双指缩放时持续绘制，地形用 WebGL 重新投影已取得的图像，细节按视窗加载。最大缩放级别为 14。年代、选择、视角与筛选可通过网址恢复。底部时间轴可连续拖动、播放、局部放大及切换对数／线性尺度。阅读窗与目录浮在地图上。
+
+古地形在 0–80 ka 使用 PaleoMIST，在 80–130 ka 使用最后一期模型表面与全球水位的基准估算。更早年代显示现代地形。金色古岸线来自独立的相对海平面模型或水位情景，可能与古地形的海陆边界不同。[古地形覆盖与方法](docs/paleoterrain.md)
 
 ## 开发与验证
 
-海平面导航支持原始曲线读数与主时间轴联动，新增 Spratt 与 Lisiecki 2016 的 799 点全球堆栈及 95% 区间。晚冰期模型岸线采用 De Groeve 等 SLW140 2021，覆盖 26,000–0 BP、500 年时片，金色显示并与灰色现代 GSHHG 区分。源格网为 120 角秒（赤道约 3.7 km），不代表遗址级精确古岸线；现代地形不变。数据处理与限制见 [海平面与海岸线](docs/sea-level-coastlines.md)。
+海平面导航支持原始曲线读数与主时间轴联动，包括 Spratt 与 Lisiecki 2016 的 799 点全球堆栈及 95% 区间。晚冰期模型岸线采用 De Groeve 等 SLW140 2021，覆盖 26,000–0 BP、500 年时片，金色显示并与灰色现代 GSHHG 区分。源格网为 120 角秒（赤道约 3.7 km），仅适于区域尺度解读。[海平面与海岸线](docs/sea-level-coastlines.md)
 
 ```powershell
 rtk npm ci
@@ -56,8 +58,10 @@ rtk npm run test:e2e
 
 Node.js 24；空库初始化用现有 `db:init`，不会覆盖已有内容。构建不访问或重置数据库。浏览器测试需要可用的开发库，地理测试还会读取真实公开数据，外部可用性影响加载时间。
 
-只读接口：`/api/catalogue`、`/api/entities`、`/api/categories`、`/api/map-layers`、`/api/health`。地图图像 `/api/terrain` 限制范围与尺寸；`/api/dem` 只接受确定瓦片和有上限的字节范围，不能代理任意 URL。所有写入方法返回 405。
+只读接口包括 `/api/catalogue`、`/api/entities`、`/api/entity?id=:id`、`/api/categories`、`/api/map-layers` 和 `/api/health`。地图图像 `/api/terrain` 限制范围与尺寸。`/api/dem` 只接受支持的数据集、确定的瓦片和有上限的字节范围。所有写入方法返回 405。
 
-年度政权图层通过 `/api/political-geometry?bp=-74&bbox=-180,-90,180,90` 按整年和 WGS84 视窗读取，最多返回 100 个面；过多时返回 413，需缩小视窗。空结果及非空结果均不代表覆盖完整。图层区分实控、声索和附属关系，现代底图不代表历史边界。公元前 1 年对应 1950 BP，公元 1 年对应 1949 BP，没有公历零年；2024 年对应 −74 BP。
+年度政权图层通过 `/api/political-geometry?bp=-74&bbox=-180,-90,180,90` 读取。主地图按整年请求全球边界，通过 `offset` 接续响应的 `nextOffset`，直到它为 `null`。每页最多 100 个面，序列化要素合计受 2,500,000 字节限制。平移和缩放时对已加载边界重新投影。空结果及非空结果均标记为覆盖不完整。图层区分实控、声索、附属关系与约略重建。公元前 1 年对应 1950 BP，公元 1 年对应 1949 BP，2024 年对应 −74 BP。
+
+路线与分布使用 `/api/spatial-geometry?bp=…&bbox=west,south,east,north`，按整年和视窗请求，超过 100 个要素时返回 413。主地图应用目录筛选后显示返回的要素。
 
 可导入的边界保存在实体 `data.geometries`，包含 `role: "political-boundary"`、`crs: "EPSG:4326"`、`coordinate_type: "modern"`、`boundary_type`（`control`、`claim`、`vassal` 或 `reconstruction`）、整数 `older_bp` / `younger_bp`（两端包含）、非空 `description`、精确的 `[west,south,east,north]` bbox 和 GeoJSON Polygon/MultiPolygon。单项不超过 100,000 字节；书目保存在实体 `data.references`。历史地图整理出的近似疆域使用 `reconstruction`，注明数据版本、有效年份和覆盖限制。不能用现代国界补造历史边界。测试中的方形纯属虚构。
