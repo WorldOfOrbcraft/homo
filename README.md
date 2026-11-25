@@ -2,16 +2,9 @@
 
 站点：https://homo-teal.vercel.app 。Vite/React 前端，Vercel 只读数据服务，Neon Postgres 两表数据库。Agent 直接写库；没有管理后台、写入 API、专用推送工具、静态内容导出或冻结发布步骤。
 
-## 两张表
+## 数据与读取
 
-完整 SQL：[entities 与 relations](database/migrations/002_entities.sql)。
-
-- `entities`：分类、物种、文化、人群、遗址、事件与地理数据集。公共列保存 ID、类型、分类、名称、摘要、Markdown 正文、主要年代和更新时间。
-- `relations`：有方向的对象连接，以及可选年代、说明和附加字段。
-
-实体 `data` 可保存 `aliases`、`date_text`、`regions`、`phases`、`geometries`、`media`、`series`、`references` 和 `properties`。引用只是一份书目列表，不建立证据、断言或字段级来源系统。
-
-`data.references` 示例：`[{"citation":"作者、年份、题名与出版信息","url":"https://...","doi":"..."}]`。几何为 WGS84 GeoJSON Geometry，坐标顺序经度、纬度；不做板块旋转或古坐标重建。年代单位为相对 1950 年的 BP，允许负数；NULL 是开放端点，不用 0 代替未知。
+实体、关系、年代与几何约定见[数据设计](docs/data-infrastructure-plan.md)。公开目录和地图数据的覆盖范围见[内容覆盖](docs/content-coverage.md)。
 
 目录使用 `/api/catalogue?view=index`，SQL 直接投影摘要与地点，排除正文、曲线和多边形；正文通过 `/api/entity?id=:id` 按需读取。未变目录通过 ETag 返回 304，数据库更新仍在下一次读取生效。`003_entity_updates.sql` 自动更新实体时间戳，避免直接 SQL 忘记更新时间导致客户端不刷新。旧的完整目录只读接口仍可用。
 
@@ -44,9 +37,9 @@ GEBCO 的垂向含义与 Copernicus 的基准分别标明。网格间距与测�
 
 古地形在 0–80 ka 使用 PaleoMIST，在 80–130 ka 使用最后一期模型表面与全球水位的基准估算。更早年代显示现代地形。金色古岸线来自独立的相对海平面模型或水位情景，可能与古地形的海陆边界不同。[古地形覆盖与方法](docs/paleoterrain.md)
 
-## 开发与验证
-
 海平面导航支持原始曲线读数与主时间轴联动，包括 Spratt 与 Lisiecki 2016 的 799 点全球堆栈及 95% 区间。晚冰期模型岸线采用 De Groeve 等 SLW140 2021，覆盖 26,000–0 BP、500 年时片，金色显示并与灰色现代 GSHHG 区分。源格网为 120 角秒（赤道约 3.7 km），仅适于区域尺度解读。[海平面与海岸线](docs/sea-level-coastlines.md)
+
+## 开发与验证
 
 ```powershell
 rtk npm ci
@@ -57,6 +50,8 @@ rtk npm run test:e2e
 ```
 
 Node.js 24；空库初始化用现有 `db:init`，不会覆盖已有内容。构建不访问或重置数据库。浏览器测试需要可用的开发库，地理测试还会读取真实公开数据，外部可用性影响加载时间。
+
+代码发布使用 Vercel 手动生产部署。日常内容更新直接在数据库进行。
 
 只读接口包括 `/api/catalogue`、`/api/entities`、`/api/entity?id=:id`、`/api/categories`、`/api/map-layers` 和 `/api/health`。地图图像 `/api/terrain` 限制范围与尺寸。`/api/dem` 只接受支持的数据集、确定的瓦片和有上限的字节范围。所有写入方法返回 405。
 

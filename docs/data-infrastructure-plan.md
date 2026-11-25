@@ -6,11 +6,13 @@
 
 只保留 `public.entities` 与 `public.relations` 两张业务表。正文与摘要是普通列，别名、分期、几何、素材、曲线和书目列表合并在实体 `data` 中。分类也是实体，地图数据源使用 `kind='dataset'`。引用不关联到逐条断言，也不另建来源或证据表。
 
-表结构见 `database/migrations/002_entities.sql`。事务、外键、主要年代检查与写前 JSON 校验用于避免损坏；`updated_at` 条件用于并发编辑，不是内容冻结版本。站点 API 只读。
+`entities` 的公共列保存 ID、类别、名称、摘要、Markdown 正文、主要年代和更新时间。`relations` 保存有方向的连接及其可选年代、说明和附加字段。[表结构](../database/migrations/002_entities.sql)
+
+`data.references` 示例：`[{"citation":"作者、年份、题名与出版信息","url":"https://...","doi":"..."}]`。年代单位为相对 1950 年的 BP，允许负数，`null` 表示开放端点。事务、外键及写前 JSON 校验用于避免损坏，`updated_at` 条件用于并发编辑。站点 API 只读。
 
 ## 地理数据
 
-全站使用 WGS84 现代经纬度。GEBCO 官方地形图提供全球背景与区域细节；GSHHG 完整 L1/L5 岸线分块存储；Copernicus COG 使用公开目录按需读取，GLO-30 缺片由 GLO-90 补充。栅格、矢量与数值读取的实际分辨率分别标明，不把现代数据当成古地理。
+几何使用 WGS84 GeoJSON，坐标顺序是经度、纬度。全站沿用现代坐标，古地理图层的模型与现代参考图层分别标注。[现代地理数据](../README.md#全球现代地理数据)
 
 海岸线分块、地形概览、DEM 目录和已发布的古地理派生文件随站点 `public/geography` 托管，数据库保存地址、覆盖与引用。GLO-30/GLO-90 原始 COG 保持在公开数据源，读取只取当前视窗需要的字节范围。
 
