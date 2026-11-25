@@ -1,20 +1,23 @@
 import type{SpatialFeature}from'./useSpatialScene'
 import{mapPointGroups}from'../shared/mapPoints'
-import {useCallback,useEffect,useLayoutEffect,useRef} from 'react'
+import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {geoGraticule10} from 'd3-geo'
-import type {LonLat,QualitySettings} from '@dajiaohuang/orbcraft'
+import type {LonLat,Pixel,QualitySettings} from '@dajiaohuang/orbcraft'
 import {fromLegacyView,toLegacyView} from '@dajiaohuang/orbcraft/adapters'
 import {mapPath,mountMapView,prepareMapCanvas,type MapViewFrame} from '@dajiaohuang/orbcraft/view'
-import {applyMapOverlay,drawPointBubbles,pickMapPath,pickMapPoint,projectMapPoints} from '@dajiaohuang/orbcraft/overlays'
+import {drawPointBubbles,pickMapPath,pickMapPoint,projectMapPoints,type OverlayOptions} from '@dajiaohuang/orbcraft/overlays'
+import {MapPopup} from '@dajiaohuang/orbcraft/react'
 import type {Entity} from '../shared/model'
 import{containsAge}from'../shared/time'
 import{frameMatches,type SundaFrame}from'../shared/sundaFrame'
 import type{MultiLineString,Feature,Polygon,MultiPolygon}from'geojson'
 import{visibleBounds,type GeographySource}from'../shared/geography'
 import{GeographyLayer,type GeographyHandle}from'./geography/GeographyLayer'
-import {zoomLimits,type Camera,type ProjectionId} from '../shared/map'
+import {zoomLimits,type Camera,type ProjectionId,type Viewport} from '../shared/map'
 import{SensitivityLayer,type SensitivityRaster,type SensitivityHandle}from'./geography/SensitivityLayer'
 const grid=geoGraticule10()
+const tooltipOptions:OverlayOptions={offset:[12,-35],padding:8}
+interface MapHover {anchor:Pixel;viewport:Viewport;label:string}
 export type PoliticalFeature=Feature<Polygon|MultiPolygon,{entityId:string;name:string;boundaryType:'control'|'claim'|'vassal'|'reconstruction';description:string}>
 const politicalStyles = {
   control: {fill:'#e0a35155',stroke:'#e0a351',dash:[]},
@@ -30,7 +33,7 @@ export function AtlasMap(props:Props){
   const geography=useRef<GeographyHandle>(null),terrainReady=useRef(false),coasts=useRef<MultiLineString[]>([])
   const coastWorker=useRef<Worker|null>(null),coastRequest=useRef(0)
   const basemap=useRef<typeof import('./geography/basemap').basemap|null>(null)
-  const tooltipRef=useRef<HTMLDivElement>(null)
+  const [hover,setHover]=useState<MapHover|null>(null)
   useLayoutEffect(()=>{latest.current=props},[props])
   useLayoutEffect(()=>{api.current?.drawPoints()},[props.entities,props.age,props.selected])
   useLayoutEffect(()=>{api.current?.invalidate()},[props.spatial,props.political,props.paleoCoast,props.paleoBand,props.paleoBandFrame,props.quality])
@@ -48,7 +51,7 @@ export function AtlasMap(props:Props){
   },[props.view,props.projectionId,props.sources,props.coastEnabled])
   useEffect(()=>{api.current?.invalidate()},[props.terrainEnabled,props.coastEnabled])
   useEffect(()=>{
-    const canvas=base.current!,overlay=points.current!,container=host.current!,tooltip=tooltipRef.current!
+    const canvas=base.current!,overlay=points.current!,container=host.current!
     let frame:MapViewFrame|undefined,count=0,interacting=false,width=0,height=0
     let spatialHits:{path:Path2D;line:boolean;id:string;label:string}[]=[]
     let pointGroups:ReturnType<typeof mapPointGroups>=[]
@@ -76,6 +79,7 @@ export function AtlasMap(props:Props){
       if(nextWidth!==width||nextHeight!==height){
         width=nextWidth;height=nextHeight
         latest.current.onMapSize(width,height)
+        setHover(previous=>previous?{...previous,viewport:size}:null)
       }
       const started=performance.now(),ctx=prepareMapCanvas(canvas,next),path=mapPath(next,ctx)
       const camera=toLegacyView(next.camera)
@@ -149,7 +153,7 @@ export function AtlasMap(props:Props){
       onInteractionChange:active=>{
         interacting=active
         canvas.dataset.interacting=String(active)
-        if(active)tooltip.hidden=true
+        if(active)setHover(null)
       },
       onPick:([x,y])=>{
         const point=hit(x,y)
@@ -163,16 +167,15 @@ export function AtlasMap(props:Props){
       },
       onHover:pixel=>{
         const point=pixel&&hit(...pixel)
-        tooltip.hidden=!point
-        if(point&&frame){
-          tooltip.textContent=point.label
-          applyMapOverlay(tooltip,[point.x,point.y],frame.viewport,{offset:[12,-35],padding:8})
-        }
+        if(!point||!frame){setHover(null);return}
+        const {x,y,label}=point,viewport=frame.viewport
+        setHover(previous=>previous?.label===label&&previous.anchor[0]===x&&previous.anchor[1]===y
+          ? previous : {anchor:[x,y],viewport,label})
       },
     })
     api.current={...view,drawPoints}
     return()=>{view.dispose();api.current=null}
   },[])
   const onReady=useCallback((ready:boolean)=>{terrainReady.current=ready;api.current?.invalidate()},[])
-  return <div ref={host} className="world-map"><GeographyLayer ref={geography} age={props.paleoTerrainEnabled?props.age:undefined} view={props.view} projection={props.projectionId} sources={props.sources} enabled={props.terrainEnabled} detail={props.detailEnabled} onReady={onReady} onStatus={props.onGeographyStatus}/><canvas ref={base} className="map-canvas" tabIndex={0} role="application" aria-label="世界地图：拖动平移，双指或滚轮缩放；方向键移动，加减号缩放，Home 复位"/><SensitivityLayer ref={sensitivity} raster={props.paleoRaster}/><canvas ref={points} className="map-points" aria-hidden="true"/><div ref={tooltipRef} className="map-tooltip" role="tooltip" hidden/></div>
+  return <div ref={host} className="world-map"><GeographyLayer ref={geography} age={props.paleoTerrainEnabled?props.age:undefined} view={props.view} projection={props.projectionId} sources={props.sources} enabled={props.terrainEnabled} detail={props.detailEnabled} onReady={onReady} onStatus={props.onGeographyStatus}/><canvas ref={base} className="map-canvas" tabIndex={0} role="application" aria-label="世界地图：拖动平移，双指或滚轮缩放；方向键移动，加减号缩放，Home 复位"/><SensitivityLayer ref={sensitivity} raster={props.paleoRaster}/><canvas ref={points} className="map-points" aria-hidden="true"/>{hover&&<MapPopup className="map-tooltip" anchor={hover.anchor} viewport={hover.viewport} options={tooltipOptions}>{hover.label}</MapPopup>}</div>
 }

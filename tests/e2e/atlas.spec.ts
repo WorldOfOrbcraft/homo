@@ -65,6 +65,7 @@ test('two touch pointers zoom continuously before release',async({page,context})
   await expect(canvas).toHaveAttribute('data-interacting','false')
 })
 test('map cluster tooltip is anchored and clicking commits its camera',async({page})=>{
+  await page.route('**/api/map-layers',route=>route.fulfill({json:[]}))
   await page.route('**/api/catalogue?view=index',route=>route.fulfill({json:{
     version:1,revision:'map-clusters',timeBasis:'BP',updatedAt:'2026-11-25',sources:[],relations:[],
     categories:[{id:'taxa',label:'Species',kinds:['taxon'],color:'#6ddab1'}],
@@ -85,6 +86,11 @@ test('map cluster tooltip is anchored and clicking commits its camera',async({pa
   const tip=(await tooltip.boundingBox())!
   expect(tip.x).toBeGreaterThan(x)
   expect(tip.y).toBeLessThan(y)
+  const renderCount=await canvas.getAttribute('data-render-count')
+  await page.mouse.move(x+2,y+1)
+  await page.evaluate(async()=>{for(let i=0;i<2;i++)await new Promise(requestAnimationFrame)})
+  await expect(canvas).toHaveAttribute('data-render-count',renderCount!)
+  expect(await tooltip.boundingBox()).toEqual(tip)
   await page.mouse.click(x,y)
   await expect(canvas).toHaveAttribute('data-zoom','3')
   await expect(page).toHaveURL(/zoom=3\.000/)
