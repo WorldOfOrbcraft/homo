@@ -5,3 +5,5 @@ dist
 .git
 docs
 public/catalogue.json
+
+/public/geography/
