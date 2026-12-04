@@ -2,6 +2,7 @@ import{revisionUrl}from'../../shared/geographyAsset'
 import{forwardRef,memo,useEffect,useImperativeHandle,useRef,useState}from'react'
 import type{Camera,ProjectionId}from'../../shared/map'
 import{visibleBounds,type Bounds,type GeographySource}from'../../shared/geography'
+import{GLOBAL_BOUNDS}from'../../shared/earth'
 import{TerrainRenderer,type TerrainRenderFrame}from'./TerrainRenderer'
 import{terrainBracket,terrainWaterOffset}from'../../shared/paleoTerrain'
 export interface GeographyHandle{draw:(frame:TerrainRenderFrame)=>void}
@@ -75,7 +76,7 @@ export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function Geog
  useEffect(()=>{
   if(!available||!gebco?.data.overviewUrl)return
   const controller=new AbortController();let image:ImageBitmap|null=null
-  void(async()=>{try{const response=await fetch(revisionUrl(gebco.data.overviewUrl!,gebco.updatedAt),{signal:controller.signal});if(!response.ok)throw new Error('Overview failed');image=await createImageBitmap(await response.blob());if(controller.signal.aborted){image.close();return}renderer.current?.setImage(0,image,[-180,-90,180,90]);readyCallback.current(true);if(!detailReady.current)statusCallback.current('GEBCO 2026 · 全球陆海地形');repaint();image.close();image=null}catch{if(!controller.signal.aborted){readyCallback.current(false);statusCallback.current('全球地形加载失败')}}})()
+  void(async()=>{try{const response=await fetch(revisionUrl(gebco.data.overviewUrl!,gebco.updatedAt),{signal:controller.signal});if(!response.ok)throw new Error('Overview failed');image=await createImageBitmap(await response.blob());if(controller.signal.aborted){image.close();return}renderer.current?.setImage(0,image,[...GLOBAL_BOUNDS]);readyCallback.current(true);if(!detailReady.current)statusCallback.current('GEBCO 2026 · 全球陆海地形');repaint();image.close();image=null}catch{if(!controller.signal.aborted){readyCallback.current(false);statusCallback.current('全球地形加载失败')}}})()
   return()=>{controller.abort();image?.close()}
  },[available,gebco])
  useEffect(()=>{
