@@ -31,7 +31,7 @@ export function AtlasMap(props:Props){
   const latest=useRef(props),api=useRef<(ReturnType<typeof mountMapView>&{drawPoints:()=>void})|null>(null)
   const sensitivity=useRef<SensitivityHandle>(null)
   const geography=useRef<GeographyHandle>(null),terrainReady=useRef(false),coasts=useRef<MultiLineString[]>([])
-  const coastWorker=useRef<Worker|null>(null),coastRequest=useRef(0)
+  const coastWorker=useRef<Worker|null>(null),coastRequest=useRef(0),coastSent=useRef<{source:GeographySource;key:string}|null>(null)
   const basemap=useRef<typeof import('./geography/basemap').basemap|null>(null)
   const [hover,setHover]=useState<MapHover|null>(null)
   useLayoutEffect(()=>{latest.current=props},[props])
@@ -40,14 +40,16 @@ export function AtlasMap(props:Props){
   useLayoutEffect(()=>{api.current?.setCamera(fromLegacyView(props.view))},[props.view,props.projectionId])
   useEffect(()=>{let live=true;void import('./geography/basemap').then(module=>{if(live){basemap.current=module.basemap;api.current?.invalidate()}});return()=>{live=false}},[])
   useEffect(()=>{const worker=new Worker(new URL('./workers/coast.worker.ts',import.meta.url),{type:'module'});coastWorker.current=worker
-    worker.onmessage=event=>{if(event.data.id!==coastRequest.current)return;if(event.data.error){latest.current.onGeographyStatus('海岸线细节暂不可用');return}coasts.current=event.data.shapes;if(base.current)base.current.dataset.coastVertices=String(event.data.vertices);api.current?.invalidate()}
-    return()=>{worker.terminate();coastWorker.current=null}
+    worker.onmessage=event=>{if(event.data.id!==coastRequest.current)return;if(event.data.error){coastSent.current=null;latest.current.onGeographyStatus('海岸线细节暂不可用');return}coasts.current=event.data.shapes;if(base.current)base.current.dataset.coastVertices=String(event.data.vertices);api.current?.invalidate()}
+    return()=>{worker.terminate();coastWorker.current=null;coastSent.current=null}
   },[])
   useEffect(()=>{
-    const id=++coastRequest.current
-    const source=props.sources.find(s=>s.data.type==='gshhg');if(!source||!props.coastEnabled){coasts.current=[];api.current?.invalidate();return}
-    const element=host.current!,size={width:element.clientWidth,height:element.clientHeight},bounds=visibleBounds(props.view,props.projectionId,size)
-    coastWorker.current?.postMessage({id,source,bounds,view:props.view,size,projection:props.projectionId})
+    const source=props.sources.find(s=>s.data.type==='gshhg');if(!source||!props.coastEnabled){coastRequest.current++;coastSent.current=null;coasts.current=[];api.current?.invalidate();return}
+    const element=host.current!,size={width:element.clientWidth,height:element.clientHeight},view=props.view,projection=props.projectionId,key=JSON.stringify([view,projection,size])
+    if(coastSent.current?.source===source&&coastSent.current.key===key)return
+    // Rapid camera commits coalesce into one trailing request; a request identical to the last one sent is not posted again unless it failed.
+    const timer=setTimeout(()=>{const worker=coastWorker.current;if(!worker)return;coastSent.current={source,key};worker.postMessage({id:++coastRequest.current,source,bounds:visibleBounds(view,projection,size),view,size,projection})},180)
+    return()=>clearTimeout(timer)
   },[props.view,props.projectionId,props.sources,props.coastEnabled])
   useEffect(()=>{api.current?.invalidate()},[props.terrainEnabled,props.coastEnabled])
   useEffect(()=>{
