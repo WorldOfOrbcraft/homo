@@ -4,6 +4,8 @@ import{terrainPixels}from'../../shared/paleoTerrain'
 import{sampleTerrain,fusedHeight,detailPixels}from'../../shared/terrainDetail'
 const cache=new Map<string,Promise<Float32Array>>()
 let latest=0
+// Ocean mask of the last global grid computed here, so a view-only request can refine detail without regenerating that grid.
+let computed:{key:string;ocean:Uint8Array;width:number;height:number;oceanCells:number}|undefined
 let detailController:AbortController|undefined
 async function grid(url:string,width:number,height:number){
  let pending=cache.get(url)
@@ -17,10 +19,11 @@ self.onmessage=async(event:MessageEvent)=>{
   const url=(bp:number)=>revisionUrl(`${m.baseUrl}/${bp}.bin.gz`,m.revision)
   const[a,b]=await Promise.all([grid(url(m.a),m.width,m.height),grid(url(m.b),m.width,m.height)])
   if(latest!==m.id)return
-  const result=terrainPixels(a,b,m.mix,m.width,m.height,m.waterOffset)
-  if(latest!==m.id)return
+  const key=[m.a,m.b,m.mix,m.waterOffset,m.baseUrl,m.revision,m.width,m.height].join('|')
+  let result=m.reuse&&computed?.key===key?computed:undefined
+  if(result)self.postMessage({id:m.id,reused:true,oceanCells:result.oceanCells})
+  else{const made=terrainPixels(a,b,m.mix,m.width,m.height,m.waterOffset);result=computed={key,ocean:made.ocean,width:made.width,height:made.height,oceanCells:made.oceanCells};self.postMessage({id:m.id,pixels:made.pixels,width:made.width,height:made.height,oceanCells:made.oceanCells},[made.pixels.buffer])}
   const ocean=result.ocean
-  self.postMessage({id:m.id,pixels:result.pixels,width:result.width,height:result.height,oceanCells:result.oceanCells},[result.pixels.buffer])
   if(!m.detail)return
   const controller=new AbortController();detailController=controller
   try{
