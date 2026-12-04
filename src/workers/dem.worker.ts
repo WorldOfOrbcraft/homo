@@ -1,5 +1,6 @@
 import{openElevationTiff}from'../geography/openElevationTiff'
 import{demTileName,type Bounds}from'../../shared/geography'
+import{METRES_PER_DEGREE}from'../../shared/earth'
 let index30=new Set<string>(),index90=new Set<string>()
 const cache=new Map<string,ReturnType<typeof openElevationTiff>>()
 let active:AbortController|undefined
@@ -39,7 +40,7 @@ self.onmessage=async(event:MessageEvent)=>{
     for(let row=0;row<tileHeight;row++)for(let col=0;col<tileWidth;col++){const value=Number(raster[row*tileWidth+col]);if(Number.isFinite(value)&&value>-1000&&value<10000&&value!==0)values[(y0+row)*width+x0+col]=value}
     if(resolution===30)used30++;else used90++
   }
-  const pixels=new Uint8Array(width*height*4),metersY=(north-south)*111320/height,metersX=(east-west)*111320*Math.max(.05,Math.cos((north+south)*Math.PI/360))/width
+  const pixels=new Uint8Array(width*height*4),metersY=(north-south)*METRES_PER_DEGREE/height,metersX=(east-west)*METRES_PER_DEGREE*Math.max(.05,Math.cos((north+south)*Math.PI/360))/width
   for(let y=0;y<height;y++)for(let x=0;x<width;x++){
    const index=y*width+x,value=values[index];if(!Number.isFinite(value))continue
    const left=values[y*width+Math.max(0,x-1)],right=values[y*width+Math.min(width-1,x+1)],up=values[Math.max(0,y-1)*width+x],down=values[Math.min(height-1,y+1)*width+x]
