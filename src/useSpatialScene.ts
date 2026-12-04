@@ -2,6 +2,7 @@ import{useEffect,useMemo,useRef,useState}from'react'
 import type{Feature,LineString,MultiLineString,Polygon,MultiPolygon}from'geojson'
 import type{Camera,ProjectionId,Viewport}from'../shared/map'
 import{visibleBounds}from'../shared/geography'
+import{GLOBAL_BOUNDS}from'../shared/earth'
 import{forD3}from'../shared/politicalGeometry'
 import{validateSpatialGeometry}from'../shared/spatialGeometry.mjs'
 export type SpatialFeature=Feature<LineString|MultiLineString|Polygon|MultiPolygon,{entityId:string;name:string;kind:string;role:string;description:string}>
@@ -9,7 +10,7 @@ const noFeatures:SpatialFeature[]=[]
 export function useSpatialScene(age:number,view:Camera,projection:ProjectionId,size:Viewport,revision:string|number|undefined,ids:string[]){
  const year=Math.round(age)
  // The request is the year, the queried box and the data revision: views that share them share one response.
- const bbox=useMemo(()=>{const bounds=visibleBounds(view,projection,size);return bounds[0]<-180||bounds[2]>180?[-180,-90,180,90]:bounds},[view,projection,size])
+ const bbox=useMemo(()=>{const bounds=visibleBounds(view,projection,size);return bounds[0]<-180||bounds[2]>180?GLOBAL_BOUNDS:bounds},[view,projection,size])
  const key=JSON.stringify([year,bbox,revision]),loaded=useRef(''),[state,setState]=useState<{key:string;features:SpatialFeature[];status:string}>({key:'',features:noFeatures,status:'正在读取时空图层…'})
  useEffect(()=>{if(loaded.current===key)return;const controller=new AbortController(),timer=setTimeout(async()=>{try{
   const r=await fetch('/api/spatial-geometry?bp='+year+'&bbox='+bbox.join(','),{signal:controller.signal,cache:'no-store'});if(!r.ok)throw Error('空间图层暂不可用；可放大视野后重试')

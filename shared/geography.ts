@@ -1,4 +1,5 @@
 import {createProjection,type Camera,type ProjectionId,type Viewport}from'./map'
+import{GLOBAL_BOUNDS}from'./earth'
 export interface GeographySource{updatedAt?:string;id:string;name:string;summary:string;data:{[key:string]:unknown;type:string;overviewUrl?:string;overviewPackedUrl?:string;tileBaseUrl?:string;tileIndexUrl?:string;public30IndexUrl?:string;public90IndexUrl?:string}}
 export type Bounds=[number,number,number,number]
 export function visibleBounds(camera:Camera,projectionId:ProjectionId,size:Viewport):Bounds{
@@ -10,7 +11,7 @@ export function visibleBounds(camera:Camera,projectionId:ProjectionId,size:Viewp
   let lon=point[0];while(lon-camera.center[1]>180)lon-=360;while(lon-camera.center[1]<-180)lon+=360
   longitudes.push(lon);latitudes.push(point[1])
  }
- if(camera.zoom<3||!longitudes.length)return[-180,-90,180,90]
+ if(camera.zoom<3||!longitudes.length)return[...GLOBAL_BOUNDS]
  let west=Math.min(...longitudes),east=Math.max(...longitudes),south=Math.max(-90,Math.min(...latitudes)),north=Math.min(90,Math.max(...latitudes))
  const padX=Math.max(.0001,(east-west)*.08),padY=Math.max(.0001,(north-south)*.08)
  west-=padX;east+=padX;south=Math.max(-90,south-padY);north=Math.min(90,north+padY)
