@@ -18,12 +18,14 @@ export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function Geog
  const current=useRef<TerrainRenderFrame|null>(null),requestId=useRef(0),readyCallback=useRef(onReady),statusCallback=useRef(onStatus)
  const[available,setAvailable]=useState(false),[indexesReady,setIndexesReady]=useState(false)
  const paleoWorker=useRef<Worker|null>(null),paleoRequest=useRef(0),paleoMessage=useRef(''),paleoDisplayed=useRef('')
+ const regionalLoaded=useRef(''),regionalPending=useRef<{bbox:string;controller:AbortController;timer:ReturnType<typeof setTimeout>}|null>(null)
+ const cancelRegional=()=>{const pending=regionalPending.current;if(pending){clearTimeout(pending.timer);pending.controller.abort();regionalPending.current=null}}
  const paleoSource=sources.find(s=>s.data.type==='paleo-terrain'),paleoActive=enabled&&age!==undefined&&age>=0&&age<=Number(paleoSource?.data.older_bp)
  const finePaleo=view.zoom>=3.5
  useEffect(()=>{readyCallback.current=onReady;statusCallback.current=status=>{if(!paleoActive)onStatus(status)}},[onReady,onStatus,paleoActive])
  const repaint=()=>{const frame=current.current;if(frame)renderer.current?.draw(frame)}
  useImperativeHandle(ref,()=>({draw:frame=>{current.current=frame;renderer.current?.draw(frame)}}),[])
- useEffect(()=>{try{renderer.current=new TerrainRenderer(canvas.current!);setAvailable(true)}catch{statusCallback.current('地形渲染不可用');readyCallback.current(false)}return()=>{worker.current?.terminate();renderer.current?.dispose();renderer.current=null;worker.current=null;workerSource.current=''}},[])
+ useEffect(()=>{try{renderer.current=new TerrainRenderer(canvas.current!);setAvailable(true)}catch{statusCallback.current('地形渲染不可用');readyCallback.current(false)}return()=>{cancelRegional();regionalLoaded.current='';worker.current?.terminate();renderer.current?.dispose();renderer.current=null;worker.current=null;workerSource.current=''}},[])
  const gebco=sources.find(s=>s.data.type==='gebco'),dem=sources.find(s=>s.data.type==='copdem'),eligible=enabled&&!paleoActive&&detail&&view.zoom>=9
  useEffect(()=>{
   if(!available)return
@@ -87,13 +89,18 @@ export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function Geog
   instance.postMessage({type:'indexes',url30:dem.data.public30IndexUrl,url90:dem.data.public90IndexUrl})
  },[eligible,available,dem])
  useEffect(()=>{
-  if(!available||!enabled||paleoActive||view.zoom<3.5){if(canvas.current)canvas.current.dataset.regionalStatus='idle';return}
-  const element=canvas.current!,size={width:element.clientWidth,height:element.clientHeight};if(!size.width)return
-  const bounds=snapTerrainBounds(visibleBounds(view,projection,size));if(bounds[2]>360)return
-  const controller=new AbortController();let image:ImageBitmap|null=null
+  if(!available||!enabled||paleoActive||view.zoom<3.5){cancelRegional();if(canvas.current)canvas.current.dataset.regionalStatus='idle';return}
+  const element=canvas.current!,size={width:element.clientWidth,height:element.clientHeight};if(!size.width){cancelRegional();return}
+  const bounds=snapTerrainBounds(visibleBounds(view,projection,size));if(bounds[2]>360){cancelRegional();return}
+  // The snapped box identifies the image: one already in the renderer, or already on its way, is kept instead of being fetched again. A failed box stays unrecorded so a later commit retries it.
+  const bbox=bounds.map(v=>v.toFixed(6)).join(',')
+  if(regionalLoaded.current===bbox){cancelRegional();element.dataset.regionalStatus='ready';return}
+  if(regionalPending.current?.bbox===bbox)return
+  cancelRegional()
+  const controller=new AbortController()
   element.dataset.regionalStatus='loading'
-  const timer=setTimeout(()=>{void(async()=>{try{const response=await fetch('/api/terrain?'+new URLSearchParams({bbox:bounds.map(v=>v.toFixed(6)).join(','),width:'1024',height:'768'}),{signal:controller.signal});if(!response.ok)throw new Error('Regional terrain failed');image=await createImageBitmap(await response.blob());if(controller.signal.aborted){image.close();return}renderer.current?.setImage(1,image,bounds);element.dataset.regionalStatus='ready';repaint();image.close();image=null}catch{if(!controller.signal.aborted){element.dataset.regionalStatus='unavailable';if(!detailReady.current)statusCallback.current('GEBCO 全球底图 · 区域细节暂不可用')}}})()},250)
-  return()=>{clearTimeout(timer);controller.abort();image?.close()}
+  const timer=setTimeout(()=>{void(async()=>{try{const response=await fetch('/api/terrain?'+new URLSearchParams({bbox,width:'1024',height:'768'}),{signal:controller.signal});if(!response.ok)throw new Error('Regional terrain failed');const image=await createImageBitmap(await response.blob());if(controller.signal.aborted||!renderer.current){image.close();return}regionalLoaded.current='';try{renderer.current.setImage(1,image,bounds)}finally{image.close()}regionalLoaded.current=bbox;regionalPending.current=null;element.dataset.regionalStatus='ready';repaint()}catch{if(!controller.signal.aborted){regionalPending.current=null;element.dataset.regionalStatus='unavailable';if(!detailReady.current)statusCallback.current('GEBCO 全球底图 · 区域细节暂不可用')}}})()},250)
+  regionalPending.current={bbox,controller,timer}
  },[available,enabled,paleoActive,view,projection])
  useEffect(()=>{
   requestId.current++;renderer.current?.clearDetail();detailReady.current=false;worker.current?.postMessage({type:'cancel'});if(canvas.current){delete canvas.current.dataset.dem30;delete canvas.current.dataset.dem90;delete canvas.current.dataset.demFailed}repaint()
