@@ -52,7 +52,7 @@ export function AtlasMap(props:Props){
   useEffect(()=>{api.current?.invalidate()},[props.terrainEnabled,props.coastEnabled])
   useEffect(()=>{
     const canvas=base.current!,overlay=points.current!,container=host.current!
-    let frame:MapViewFrame|undefined,count=0,interacting=false,width=0,height=0
+    let frame:MapViewFrame|undefined,interacting=false,width=0,height=0
     let spatialHits:{path:Path2D;line:boolean;id:string;label:string}[]=[]
     let pointGroups:ReturnType<typeof mapPointGroups>=[]
     function drawPoints(){
@@ -66,8 +66,6 @@ export function AtlasMap(props:Props){
       const candidates=projectMapPoints(frame.projection,locations)
       pointGroups=mapPointGroups(candidates,frame.camera.zoom,p.selected)
       drawPointBubbles(ctx,pointGroups,{selected:p.selected,radius:5,selectedRadius:8,clusterRadius:9,fill:'#6ddab1',stroke:'#d5f7e8',countColor:'#071c18',font:'10px sans-serif'})
-      overlay.dataset.recordCount=String(candidates.length)
-      overlay.dataset.age=String(p.age);overlay.dataset.pointCount=String(pointGroups.length)
     }
     function draw(next:MapViewFrame){
       const {viewport:size,projection,pixelRatio,interacting}=next
@@ -81,7 +79,7 @@ export function AtlasMap(props:Props){
         latest.current.onMapSize(width,height)
         setHover(previous=>previous?{...previous,viewport:size}:null)
       }
-      const started=performance.now(),ctx=prepareMapCanvas(canvas,next),path=mapPath(next,ctx)
+      const ctx=prepareMapCanvas(canvas,next),path=mapPath(next,ctx)
       const camera=toLegacyView(next.camera)
       const terrainFrame={camera,projection:kind,size,pixelRatio,scale:projection.scale()}
       geography.current?.draw(terrainFrame)
@@ -110,7 +108,6 @@ export function AtlasMap(props:Props){
       spatialHits=[]
       const hitPath=mapPath(next)
       for(const feature of latest.current.spatial){const line=feature.geometry.type==='LineString'||feature.geometry.type==='MultiLineString';ctx.beginPath();path(feature.geometry);ctx.strokeStyle=line?'#f2cf83':'#93a9e0';ctx.lineWidth=latest.current.selected===feature.properties.entityId?3:1.5;if(!line){ctx.fillStyle='#93a9e025';ctx.fill()}ctx.setLineDash(line?[6,4]:[]);ctx.stroke();ctx.setLineDash([]);const svg=hitPath(feature.geometry);if(svg)spatialHits.push({path:new Path2D(svg),line,id:feature.properties.entityId,label:feature.properties.name+' · '+feature.properties.description})}
-      canvas.dataset.spatialFeatures=String(latest.current.spatial.length)
       // LOD is measured in projected pixels. Draw its chords directly rather
       // than introducing new great-circle bows between the retained samples.
       if(latest.current.coastEnabled){projection.precision(0);ctx.beginPath();for(const shape of coasts.current)path(shape);ctx.strokeStyle='#c8dcc280';ctx.lineWidth=.75;ctx.stroke()}
@@ -118,13 +115,8 @@ export function AtlasMap(props:Props){
       const bandFrame=latest.current.paleoBandFrame
       const matchingFrame=frameMatches(bandFrame,camera,kind,size)
       if(matchingFrame)ctx.drawImage(bandFrame.image,0,0,size.width,size.height)
-      canvas.dataset.paleoRaster=latest.current.paleoRaster?'active':'inactive'
-      canvas.dataset.paleoBandBitmap=matchingFrame?'visible':'hidden'
-      canvas.dataset.paleoBandRuns=String(latest.current.paleoBand?.coordinates.length??0)
       if(latest.current.paleoCoast){projection.precision(0);ctx.beginPath();path(latest.current.paleoCoast);ctx.strokeStyle='#ffb454';ctx.lineWidth=1.5;ctx.stroke()}
       projection.precision(precision)
-      canvas.dataset.paleoCoastLines=String(latest.current.paleoCoast?.coordinates.length??0)
-      canvas.dataset.renderCount=String(++count);canvas.dataset.center=camera.center.join(',');canvas.dataset.zoom=String(camera.zoom);canvas.dataset.projection=kind;canvas.dataset.renderMs=(performance.now()-started).toFixed(2);canvas.dataset.pixelRatio=String(pixelRatio)
       drawPoints()
     }
     const hit=(x:number,y:number)=>{
