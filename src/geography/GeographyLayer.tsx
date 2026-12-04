@@ -5,6 +5,12 @@ import{visibleBounds,type Bounds,type GeographySource}from'../../shared/geograph
 import{TerrainRenderer,type TerrainRenderFrame}from'./TerrainRenderer'
 import{terrainBracket,terrainWaterOffset}from'../../shared/paleoTerrain'
 export interface GeographyHandle{draw:(frame:TerrainRenderFrame)=>void}
+// Nearby views share one /api/terrain URL: the box grows outward to a power-of-two degree grid of about an eighth of its shorter side.
+function snapTerrainBounds(bounds:Bounds):Bounds{
+ const step=2**Math.floor(Math.log2(Math.min(bounds[2]-bounds[0],bounds[3]-bounds[1])/8))
+ const snapped:Bounds=[Math.max(-180,Math.floor(bounds[0]/step)*step),Math.max(-90,Math.floor(bounds[1]/step)*step),Math.ceil(bounds[2]/step)*step,Math.min(90,Math.ceil(bounds[3]/step)*step)]
+ return snapped[2]>360||snapped[2]-snapped[0]>360?bounds:snapped
+}
 interface Props{age?:number;view:Camera;projection:ProjectionId;sources:GeographySource[];enabled:boolean;detail:boolean;onReady:(ready:boolean)=>void;onStatus:(status:string)=>void}
 export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function GeographyLayer(props,ref){
  const{onReady,onStatus,age,view,projection,detail,enabled,sources}=props
@@ -83,7 +89,7 @@ export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function Geog
  useEffect(()=>{
   if(!available||!enabled||paleoActive||view.zoom<3.5){if(canvas.current)canvas.current.dataset.regionalStatus='idle';return}
   const element=canvas.current!,size={width:element.clientWidth,height:element.clientHeight};if(!size.width)return
-  const bounds=visibleBounds(view,projection,size);if(bounds[2]>360)return
+  const bounds=snapTerrainBounds(visibleBounds(view,projection,size));if(bounds[2]>360)return
   const controller=new AbortController();let image:ImageBitmap|null=null
   element.dataset.regionalStatus='loading'
   const timer=setTimeout(()=>{void(async()=>{try{const response=await fetch('/api/terrain?'+new URLSearchParams({bbox:bounds.map(v=>v.toFixed(6)).join(','),width:'1024',height:'768'}),{signal:controller.signal});if(!response.ok)throw new Error('Regional terrain failed');image=await createImageBitmap(await response.blob());if(controller.signal.aborted){image.close();return}renderer.current?.setImage(1,image,bounds);element.dataset.regionalStatus='ready';repaint();image.close();image=null}catch{if(!controller.signal.aborted){element.dataset.regionalStatus='unavailable';if(!detailReady.current)statusCallback.current('GEBCO 全球底图 · 区域细节暂不可用')}}})()},250)
