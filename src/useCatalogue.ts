@@ -1,4 +1,4 @@
-﻿import{useEffect,useRef,useState}from'react'
+import{useEffect,useRef,useState}from'react'
 import type{Article,Catalogue,Entity}from'../shared/model'
 export function useCatalogue(retry:number){
  const[data,setData]=useState<Catalogue|null>(null),[error,setError]=useState(''),tag=useRef('')
