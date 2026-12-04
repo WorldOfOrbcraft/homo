@@ -54,6 +54,7 @@ export function AtlasMap(props:Props){
     const canvas=base.current!,overlay=points.current!,container=host.current!
     let frame:MapViewFrame|undefined,interacting=false,width=0,height=0
     let spatialHits:{path:Path2D;line:boolean;id:string;label:string}[]=[]
+    const spatialPaths=new WeakMap<object,{key:string;path:Path2D|null}>()
     let pointGroups:ReturnType<typeof mapPointGroups>=[]
     function drawPoints(){
       if(!frame)return
@@ -91,6 +92,7 @@ export function AtlasMap(props:Props){
       if(!raster&&basemap.current){ctx.beginPath();path(basemap.current.land);ctx.fillStyle='#1a3c3d';ctx.fill();ctx.strokeStyle='#3a6260';ctx.lineWidth=.65;ctx.stroke()}
       if(basemap.current){ctx.beginPath();path(basemap.current.borders);ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke()}
       const precision=projection.precision()
+      try{
       if(reduced)projection.precision(2)
       for(const feature of latest.current.political){
         const style=politicalStyles[feature.properties.boundaryType]
@@ -106,8 +108,9 @@ export function AtlasMap(props:Props){
       }
       if(reduced)projection.precision(precision)
       spatialHits=[]
-      const hitPath=mapPath(next)
-      for(const feature of latest.current.spatial){const line=feature.geometry.type==='LineString'||feature.geometry.type==='MultiLineString';ctx.beginPath();path(feature.geometry);ctx.strokeStyle=line?'#f2cf83':'#93a9e0';ctx.lineWidth=latest.current.selected===feature.properties.entityId?3:1.5;if(!line){ctx.fillStyle='#93a9e025';ctx.fill()}ctx.setLineDash(line?[6,4]:[]);ctx.stroke();ctx.setLineDash([]);const svg=hitPath(feature.geometry);if(svg)spatialHits.push({path:new Path2D(svg),line,id:feature.properties.entityId,label:feature.properties.name+' · '+feature.properties.description})}
+      // Hit paths follow the camera, so they are rebuilt while it moves and reused on redraws of an unchanged view.
+      const hitPath=mapPath(next),hitKey=[kind,next.camera.longitude,next.camera.latitude,next.camera.zoom,size.width,size.height,precision].join(',')
+      for(const feature of latest.current.spatial){const line=feature.geometry.type==='LineString'||feature.geometry.type==='MultiLineString';ctx.beginPath();path(feature.geometry);ctx.strokeStyle=line?'#f2cf83':'#93a9e0';ctx.lineWidth=latest.current.selected===feature.properties.entityId?3:1.5;if(!line){ctx.fillStyle='#93a9e025';ctx.fill()}ctx.setLineDash(line?[6,4]:[]);ctx.stroke();ctx.setLineDash([]);let cached=spatialPaths.get(feature.geometry);if(cached?.key!==hitKey){const svg=hitPath(feature.geometry);cached={key:hitKey,path:svg?new Path2D(svg):null};spatialPaths.set(feature.geometry,cached)}if(cached.path)spatialHits.push({path:cached.path,line,id:feature.properties.entityId,label:feature.properties.name+' · '+feature.properties.description})}
       // LOD is measured in projected pixels. Draw its chords directly rather
       // than introducing new great-circle bows between the retained samples.
       if(latest.current.coastEnabled){projection.precision(0);ctx.beginPath();for(const shape of coasts.current)path(shape);ctx.strokeStyle='#c8dcc280';ctx.lineWidth=.75;ctx.stroke()}
@@ -116,7 +119,7 @@ export function AtlasMap(props:Props){
       const matchingFrame=frameMatches(bandFrame,camera,kind,size)
       if(matchingFrame)ctx.drawImage(bandFrame.image,0,0,size.width,size.height)
       if(latest.current.paleoCoast){projection.precision(0);ctx.beginPath();path(latest.current.paleoCoast);ctx.strokeStyle='#ffb454';ctx.lineWidth=1.5;ctx.stroke()}
-      projection.precision(precision)
+      }finally{projection.precision(precision)}
       drawPoints()
     }
     const hit=(x:number,y:number)=>{
