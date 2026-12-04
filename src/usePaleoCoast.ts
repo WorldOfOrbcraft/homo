@@ -18,7 +18,7 @@ export function usePaleoCoast(sources:GeographySource[],enabled:boolean,age:numb
  const globalSource=choices.find(s=>s.id==='geography-paleo-coasts-de-groeve-2022'),globalBp=coastEpoch(globalSource,age)
  const backgroundUrl=source?.id!==globalSource?.id&&globalBp!==null&&typeof globalSource?.data.coastlineBaseUrl==='string'?geographyAsset(globalSource.data.coastlineBaseUrl,globalBp+'.json.gz',globalSource.updatedAt):undefined
  const key=String(source?.updatedAt)+':'+String(backgroundUrl)+':'+String(base)+':'+bp+':'+(selection?.suffix??'')
- const worker=useRef<Worker|null>(null),request=useRef(0)
+ const worker=useRef<Worker|null>(null),request=useRef(0),posted=useRef<{worker:Worker;sent:string}|null>(null)
  const[state,setState]=useState<{id:number;key:string;displayBp?:number;shape?:MultiLineString;band?:MultiPolygon;bandImage?:ImageBitmap;bandRaster?:SensitivityRaster;frameKey?:string;error?:string;backgroundError?:string;bandError?:string}>({id:0,key:''})
  const frameKey=JSON.stringify([view.center,view.zoom,projection,viewport.width,viewport.height])
  useEffect(()=>()=>state.bandImage?.close(),[state.bandImage])
@@ -26,12 +26,16 @@ export function usePaleoCoast(sources:GeographySource[],enabled:boolean,age:numb
   return()=>{w.terminate();worker.current=null}
  },[enabled])
  useEffect(()=>{if(!enabled||bp===null||typeof base!=='string')return
-  const id=++request.current,w=worker.current;if(!w)return
-  w.onmessage=event=>{if(event.data.id===request.current)setState({id,key,displayBp:bp,frameKey,shape:event.data.shape,band:event.data.band,bandImage:event.data.bandImage,bandRaster:event.data.bandRaster,error:event.data.error,backgroundError:event.data.backgroundError,bandError:event.data.bandError});else event.data.bandImage?.close()}
+  const w=worker.current;if(!w)return
+  const listen=(id:number)=>{w.onmessage=event=>{if(event.data.id===request.current){if(event.data.error)posted.current=null;setState({id,key,displayBp:bp,frameKey,shape:event.data.shape,band:event.data.band,bandImage:event.data.bandImage,bandRaster:event.data.bandRaster,error:event.data.error,backgroundError:event.data.backgroundError,bandError:event.data.bandError})}else event.data.bandImage?.close()}}
   const sunda=(source?.data.epoch_scheme==='sunda-expanded-v1'||source?.data.epoch_scheme==='regional-coast-v1')
   const categoryUrl=selection?geographyAsset(String(base),'ambiguity/'+bp+'-'+selection.suffix+'.category.bin.gz',source?.updatedAt):undefined
   const geometry=selection?.geometry??String(bp),bandUrl=selection?(selection.global?geographyAsset(String(base),selection.band+'.band.bin.gz',source?.updatedAt):undefined):sunda?(bp>=27000?geographyAsset(String(base),bp+'.band.bin.gz',source?.updatedAt):undefined):source?.data.sensitivity_band?geographyAsset(String(base),bp+'.band.json.gz',source?.updatedAt):undefined
-  w.postMessage({id,backgroundUrl,regionBounds:source?.data.bbox,url:geographyAsset(base,geometry+'.json.gz',source?.updatedAt),bandUrl,categoryUrl,bandFormat:sunda?'sunda-bitmask-v1':undefined,bandGrid:source?.data.band_grid,view,projection,size:viewport})
+  const message={backgroundUrl,regionBounds:source?.data.bbox,url:geographyAsset(base,geometry+'.json.gz',source?.updatedAt),bandUrl,categoryUrl,bandFormat:sunda?'sunda-bitmask-v1':undefined,bandGrid:source?.data.band_grid,view,projection,size:viewport},sent=JSON.stringify([key,frameKey,message])
+  if(posted.current?.worker===w&&posted.current.sent===sent)return
+  // Rapid camera commits coalesce into one trailing request; a request identical to the last one sent is not posted again unless it failed.
+  const timer=setTimeout(()=>{const id=++request.current;posted.current={worker:w,sent};listen(id);w.postMessage({id,...message})},180)
+  return()=>clearTimeout(timer)
  },[enabled,base,bp,key,source?.updatedAt,backgroundUrl,source?.data.bbox,frameKey,source?.data.sensitivity_band,source?.data.epoch_scheme,source?.data.band_grid,source?.data.topology_schema,selection,view,projection,viewport])
  const valid=enabled&&bp!==null&&state.key===key
  const retaining=enabled&&bp!==null&&!!state.shape&&!valid
