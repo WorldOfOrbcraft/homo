@@ -55,20 +55,33 @@ export function AtlasMap(props:Props){
   useEffect(()=>{
     const canvas=base.current!,overlay=points.current!,container=host.current!
     let frame:MapViewFrame|undefined,interacting=false,width=0,height=0
-    let spatialHits:{path:Path2D;line:boolean;id:string;label:string}[]=[]
+    let spatialHits:{path:Path2D;line:boolean;id:string;label:string}[]|null=[],viewKey='',hitKey=''
     const spatialPaths=new WeakMap<object,{key:string;path:Path2D|null}>()
     let pointGroups:ReturnType<typeof mapPointGroups>=[]
+    let pointInputs:{entities:Entity[];age:number;selected:string|null;locations:{position:LonLat;id:string;label:string}[]}|undefined,groupInputs:{locations:object;viewKey:string}|undefined
     function drawPoints(){
       if(!frame)return
       const ctx=prepareMapCanvas(overlay,frame),p=latest.current
+      // Locations and labels follow the entity data, age and selection; clusters also follow the view. A redraw with those unchanged reuses both.
+      let inputs=pointInputs
+      if(!inputs||inputs.entities!==p.entities||inputs.age!==p.age||inputs.selected!==p.selected){
       const locations:{position:LonLat;id:string;label:string}[]=[]
       for(const e of p.entities)for(const place of e.places){
         if(place.dated?!containsAge(place,p.age):p.selected!==e.id)continue
         locations.push({position:[place.lon,place.lat],id:e.id,label:`${e.name} · ${place.label}${place.dated?' · 材料年代窗口，非连续占据':' · 仅定位，年代未定'}`})
       }
-      const candidates=projectMapPoints(frame.projection,locations)
-      pointGroups=mapPointGroups(candidates,frame.camera.zoom,p.selected)
+      inputs=pointInputs={entities:p.entities,age:p.age,selected:p.selected,locations}
+      }
+      if(groupInputs?.locations!==inputs.locations||groupInputs.viewKey!==viewKey){
+      const candidates=projectMapPoints(frame.projection,inputs.locations)
+      pointGroups=mapPointGroups(candidates,frame.camera.zoom,p.selected);groupInputs={locations:inputs.locations,viewKey}
+      }
       drawPointBubbles(ctx,pointGroups,{selected:p.selected,radius:5,selectedRadius:8,clusterRadius:9,fill:'#6ddab1',stroke:'#d5f7e8',countColor:'#071c18',font:'10px sans-serif'})
+    }
+    function buildHits(next:MapViewFrame){
+      const hitPath=mapPath(next),hits:NonNullable<typeof spatialHits>=[]
+      for(const feature of latest.current.spatial){const line=feature.geometry.type==='LineString'||feature.geometry.type==='MultiLineString';let cached=spatialPaths.get(feature.geometry);if(cached?.key!==hitKey){const svg=hitPath(feature.geometry);cached={key:hitKey,path:svg?new Path2D(svg):null};spatialPaths.set(feature.geometry,cached)}if(cached.path)hits.push({path:cached.path,line,id:feature.properties.entityId,label:feature.properties.name+' · '+feature.properties.description})}
+      return hits
     }
     function draw(next:MapViewFrame){
       const {viewport:size,projection,pixelRatio,interacting}=next
@@ -109,10 +122,10 @@ export function AtlasMap(props:Props){
         ctx.setLineDash([])
       }
       if(reduced)projection.precision(precision)
-      spatialHits=[]
-      // Hit paths follow the camera, so they are rebuilt while it moves and reused on redraws of an unchanged view.
-      const hitPath=mapPath(next),hitKey=[kind,next.camera.longitude,next.camera.latitude,next.camera.zoom,size.width,size.height,precision].join(',')
-      for(const feature of latest.current.spatial){const line=feature.geometry.type==='LineString'||feature.geometry.type==='MultiLineString';ctx.beginPath();path(feature.geometry);ctx.strokeStyle=line?'#f2cf83':'#93a9e0';ctx.lineWidth=latest.current.selected===feature.properties.entityId?3:1.5;if(!line){ctx.fillStyle='#93a9e025';ctx.fill()}ctx.setLineDash(line?[6,4]:[]);ctx.stroke();ctx.setLineDash([]);let cached=spatialPaths.get(feature.geometry);if(cached?.key!==hitKey){const svg=hitPath(feature.geometry);cached={key:hitKey,path:svg?new Path2D(svg):null};spatialPaths.set(feature.geometry,cached)}if(cached.path)spatialHits.push({path:cached.path,line,id:feature.properties.entityId,label:feature.properties.name+' · '+feature.properties.description})}
+      // Hit paths follow the camera and only serve picking and hover, so frames drawn while interacting leave them to the first hit test or settled frame; redraws of an unchanged view reuse them.
+      viewKey=[kind,next.camera.longitude,next.camera.latitude,next.camera.zoom,size.width,size.height].join(',');hitKey=viewKey+','+precision
+      spatialHits=interacting?null:buildHits(next)
+      for(const feature of latest.current.spatial){const line=feature.geometry.type==='LineString'||feature.geometry.type==='MultiLineString';ctx.beginPath();path(feature.geometry);ctx.strokeStyle=line?'#f2cf83':'#93a9e0';ctx.lineWidth=latest.current.selected===feature.properties.entityId?3:1.5;if(!line){ctx.fillStyle='#93a9e025';ctx.fill()}ctx.setLineDash(line?[6,4]:[]);ctx.stroke();ctx.setLineDash([])}
       // LOD is measured in projected pixels. Draw its chords directly rather
       // than introducing new great-circle bows between the retained samples.
       if(latest.current.coastEnabled){projection.precision(0);ctx.beginPath();for(const shape of coasts.current)path(shape);ctx.strokeStyle='#c8dcc280';ctx.lineWidth=.75;ctx.stroke()}
@@ -130,6 +143,7 @@ export function AtlasMap(props:Props){
         const {point,count}=group
         return {...point,count,label:count>1?count+' 个地点记录 · 点击放大':point.label}
       }
+      if(!spatialHits)spatialHits=frame?buildHits(frame):[]
       const feature=pickMapPath(canvas.getContext('2d')!,spatialHits,[x,y])
       return feature?{x,y,id:feature.id,label:feature.label,count:1}:undefined
     }
