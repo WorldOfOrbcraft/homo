@@ -1,12 +1,14 @@
 import{elevationTiffs}from'./openElevationTiff'
 import{ByteCache}from'@dajiaohuang/orbcraft/data/cache'
+import{lazyOnce,type Lazy}from'@dajiaohuang/orbcraft/data/concurrency'
 import type{Bounds}from'../../shared/geography'
 const demFiles=elevationTiffs(12,64),reliefFiles=elevationTiffs(6,64,'ETOPO_2022_v1')
 // Three fused rasters; at the 1536-pixel detail limit each is about 9.4 MB, so the byte budget never evicts first.
 const rasters=new ByteCache<Float32Array>(48_000_000,values=>values.byteLength,{maxEntries:3})
-const indexes=new Map<string,Promise<Set<string>>>()
+// One shared directory load per URL; a failed load is retried by the next caller.
+const indexes=new Map<string,Lazy<Set<string>>>()
 export async function refineLand(values:Float32Array,bounds:Bounds,width:number,height:number,config:{url30:string;url90:string},signal:AbortSignal){
- const index=(url:string)=>{if(!indexes.has(url))indexes.set(url,fetch(url).then(async r=>{if(!r.ok)throw Error('DEM index unavailable');return new Set((await r.text()).split(/\s+/))}).catch(e=>{indexes.delete(url);throw e}));return indexes.get(url)!}
+ const index=(url:string)=>{if(!indexes.has(url))indexes.set(url,lazyOnce(async()=>{const r=await fetch(url);if(!r.ok)throw Error('DEM index unavailable');return new Set((await r.text()).split(/\s+/))}));return indexes.get(url)!()}
  const[i30,i90]=await Promise.all([index(config.url30),index(config.url90)]),output=values.slice(),[west,south,east,north]=bounds;let used30=0,used90=0,failed=0
  for(let lat=Math.floor(south);lat<Math.ceil(north);lat++)for(let lon=Math.floor(west);lon<Math.ceil(east);lon++){
   signal.throwIfAborted();const normalized=((lon+180)%360+360)%360-180

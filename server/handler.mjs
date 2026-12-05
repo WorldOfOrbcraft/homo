@@ -19,7 +19,7 @@ export function createHandler({store}={}){
     try {
       const database=store??createStore()
       if(political){const features=await (path==='/api/spatial-geometry'?database.spatialGeometry(political):database.politicalGeometry(political))
-        if(path==='/api/political-geometry'){const page=features.filter(Boolean);return send(200,{type:'FeatureCollection',features:page,nextOffset:page.length<features.length?political.offset+page.length:null,coverage:'incomplete'})}
+        if(path==='/api/political-geometry'){const page=features.filter(Boolean);return send(200,{type:'FeatureCollection',features:page,nextOffset:political.page.nextOffset(features,page.length),coverage:'incomplete'})}
         if(features.length>100)return send(413,{error:'Too many boundaries; narrow the viewport'})
         return send(200,{type:'FeatureCollection',features,coverage:'incomplete'})}
       const conditional=(body,revision)=>sendCached(req,res,{etag:revision,body:Buffer.from(JSON.stringify(body)),cacheControl:NO_STORE})
