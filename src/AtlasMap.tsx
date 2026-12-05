@@ -33,7 +33,7 @@ export function AtlasMap(props:Props){
   const latest=useRef(props),api=useRef<(ReturnType<typeof mountMapView>&{drawPoints:()=>void})|null>(null)
   const sensitivity=useRef<SensitivityHandle>(null)
   const geography=useRef<GeographyHandle>(null),terrainReady=useRef(false),coasts=useRef<MultiLineString[]>([])
-  const coastFrames=useRef<LatestFrameScheduler<CoastRequest,{shapes:MultiLineString[];vertices:number}>|null>(null),coastRunning=useRef(0)
+  const coastFrames=useRef<LatestFrameScheduler<CoastRequest,{shapes:MultiLineString[];vertices:number}>|null>(null)
   const basemap=useRef<typeof import('./geography/basemap').basemap|null>(null)
   const [hover,setHover]=useState<MapHover|null>(null)
   useLayoutEffect(()=>{latest.current=props},[props])
@@ -46,14 +46,15 @@ export function AtlasMap(props:Props){
     // A request identical to the newest accepted one is not posted again unless it failed.
     const frames=new LatestFrameScheduler<CoastRequest,{shapes:MultiLineString[];vertices:number}>({preempt:true,
       same:(a,b)=>a.source===b.source&&a.key===b.key,
-      send:(id,{source,view,size,projection})=>{coastRunning.current=id;worker.postMessage({id,source,bounds:visibleBounds(view,projection,size),view,size,projection})},
+      send:(id,{source,view,size,projection})=>{worker.postMessage({id,source,bounds:visibleBounds(view,projection,size),view,size,projection})},
       present:result=>{coasts.current=result.shapes;if(base.current)base.current.dataset.coastVertices=String(result.vertices);api.current?.invalidate()}})
     coastFrames.current=frames
-    worker.onmessage=event=>{const{id,error}=event.data;if(!error)return frames.complete(id,event.data);if(id!==coastRunning.current)return;frames.fail(id);latest.current.onGeographyStatus('海岸线细节暂不可用')}
+    // A failure is reported only while it belongs to the current, uncancelled request.
+    worker.onmessage=event=>{const{id,error}=event.data;if(!error)return frames.complete(id,event.data);if(frames.fail(id))latest.current.onGeographyStatus('海岸线细节暂不可用')}
     return()=>{worker.terminate();frames.dispose();coastFrames.current=null}
   },[])
   useEffect(()=>{
-    const source=props.sources.find(s=>s.data.type==='gshhg');if(!source||!props.coastEnabled){coastRunning.current=0;coastFrames.current?.cancel();coasts.current=[];api.current?.invalidate();return}
+    const source=props.sources.find(s=>s.data.type==='gshhg');if(!source||!props.coastEnabled){coastFrames.current?.cancel();coasts.current=[];api.current?.invalidate();return}
     const element=host.current!,size={width:element.clientWidth,height:element.clientHeight},view=props.view,projection=props.projectionId,key=JSON.stringify([view,projection,size])
     // Rapid camera commits coalesce into one trailing request.
     const timer=setTimeout(()=>coastFrames.current?.request({source,key,view,size,projection}),180)

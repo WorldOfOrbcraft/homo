@@ -18,7 +18,7 @@ type ElevationTiff = Awaited<ReturnType<typeof openElevationTiff>>
  * Concurrent opens of one URL share a load, which is aborted only when every caller has aborted.
  */
 export function elevationTiffs(maxEntries: number, cacheSize: number, version?: string) {
-  const handles = new ByteCache<ElevationTiff>(Number.MAX_SAFE_INTEGER, () => 0, { maxEntries })
+  const handles = new ByteCache<ElevationTiff>(Number.POSITIVE_INFINITY, () => 0, { maxEntries })
   const key = (url: string) => ({ resource: url, version: version ?? '', part: '' })
   return {
     open: (url: string, signal: AbortSignal) => handles.get(key(url), load => openElevationTiff(url, cacheSize, load, version), { signal }),

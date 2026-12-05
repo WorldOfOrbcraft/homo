@@ -28,13 +28,13 @@ export function usePaleoCoast(sources:GeographySource[],enabled:boolean,age:numb
  useEffect(()=>{if(!enabled)return;const w=new Worker(new URL('./workers/paleoCoast.worker.ts',import.meta.url),{type:'module'})
   const show=(id:number,{key,bp,frameKey}:PaleoRequest,result:PaleoResult)=>setState({id,key,displayBp:bp,frameKey,shape:result.shape,band:result.band,bandImage:result.bandImage,bandRaster:result.bandRaster,error:result.error,backgroundError:result.backgroundError,bandError:result.bandError})
   // The worker drops superseded requests itself, so a newer request is sent at once; a request identical to the newest accepted one is not posted again unless it failed.
-  let running:{id:number;request:PaleoRequest}|undefined
   const scheduler=new LatestFrameScheduler<PaleoRequest,PaleoResult>({preempt:true,same:(a,b)=>a.sent===b.sent,
-   send:(id,request)=>{running={id,request};w.postMessage({id,...request.message})},
+   send:(id,request)=>w.postMessage({id,...request.message}),
    present:(result,request,id)=>show(id,request,result),discard:result=>result.bandImage?.close()})
   frames.current=scheduler
   w.onmessage=(event:MessageEvent<PaleoResult&{id:number}>)=>{const{id,error}=event.data
-   if(error&&running?.id===id){const{request}=running;running=undefined;scheduler.fail(id);show(id,request,event.data)}else scheduler.complete(id,event.data)}
+   // A current failure is shown, then forgotten so an identical request may be posted again.
+   if(error){scheduler.partial(id,event.data);scheduler.fail(id)}else scheduler.complete(id,event.data)}
   return()=>{w.terminate();scheduler.dispose();frames.current=null}
  },[enabled])
  useEffect(()=>{if(!enabled||bp===null||typeof base!=='string')return
