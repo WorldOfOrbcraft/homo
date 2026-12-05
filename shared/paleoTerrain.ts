@@ -1,4 +1,5 @@
 import{timeBracket}from'@dajiaohuang/orbcraft'
+import{floodFill}from'@dajiaohuang/orbcraft/terrain'
 export function terrainBracket(age:number,epochs:number[]):[number,number,number]|null{
  const bracket=Number.isFinite(age)?timeBracket(epochs.map(time=>({time,value:time})),age,true):null
  return bracket&&[bracket.a,bracket.b,bracket.mix]
@@ -11,18 +12,17 @@ export function terrainWaterOffset(age:number,anchor:number,levels:[number,numbe
 export function terrainPixels(a:Float32Array,b:Float32Array,mix:number,width:number,height:number,waterOffset=0,seeds:[number,number][]=[[-30,0],[-150,0],[-110,-40],[80,-30],[0,-60],[-150,80],[150,80]]){
  const cols=width-1,rows=height-1,count=cols*rows,nodes=width*height
  if(a.length!==nodes*2||b.length!==nodes*2||!Number.isFinite(mix)||mix<0||mix>1)throw Error('Invalid paleo-terrain grid')
- const elevations=new Float32Array(count),ice=new Float32Array(count),ocean=new Uint8Array(count),queue=new Int32Array(count)
+ const elevations=new Float32Array(count),ice=new Float32Array(count)
  const sample=(field:Float32Array,x:number,y:number,offset=0)=>(field[offset+y*width+x]+field[offset+y*width+x+1]+field[offset+(y+1)*width+x]+field[offset+(y+1)*width+x+1])*.25
- let head=0,tail=0
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
   const i=y*cols+x,ha=sample(a,x,y),hb=sample(b,x,y)
   elevations[i]=ha+(hb-ha)*mix-waterOffset
   const ia=sample(a,x,y,nodes),ib=sample(b,x,y,nodes);ice[i]=Math.max(0,ia+(ib-ia)*mix)
  }
  // Explicit open-ocean coordinates avoid declaring deep inland basins ocean.
- for(const[lon,lat]of seeds){const x=Math.min(cols-1,Math.max(0,Math.floor((lon+180)/360*cols))),y=Math.min(rows-1,Math.max(0,Math.floor((90-lat)/180*rows))),i=y*cols+x;if(!ocean[i]&&elevations[i]<0&&ice[i]<1){ocean[i]=1;queue[tail++]=i}}
- const visit=(i:number)=>{if(!ocean[i]&&elevations[i]<0&&ice[i]<1){ocean[i]=1;queue[tail++]=i}}
- while(head<tail){const i=queue[head++],x=i%cols,y=Math.floor(i/cols);visit(y*cols+(x+cols-1)%cols);visit(y*cols+(x+1)%cols);if(y)visit(i-cols);if(y<rows-1)visit(i+cols)}
+ const seedCells=seeds.map(([lon,lat])=>Math.min(rows-1,Math.max(0,Math.floor((90-lat)/180*rows)))*cols+Math.min(cols-1,Math.max(0,Math.floor((lon+180)/360*cols))))
+ // Submerged, ice-free cells joined to a seed; the grid wraps at the dateline.
+ const{filled:ocean,cells:oceanCells}=floodFill(cols,rows,i=>elevations[i]<0&&ice[i]<1,seedCells,{wrapX:true})
  const pixels=new Uint8Array(count*4)
  for(let i=0;i<count;i++){
   const h=elevations[i],j=i*4;let r:number,g:number,bl:number
@@ -34,5 +34,5 @@ export function terrainPixels(a:Float32Array,b:Float32Array,mix:number,width:num
   const shade=Math.max(.72,Math.min(1.16,1+(west-east+south-north)/9000))
   pixels[j]=Math.min(255,Math.max(0,r*shade));pixels[j+1]=Math.min(255,Math.max(0,g*shade));pixels[j+2]=Math.min(255,Math.max(0,bl*shade));pixels[j+3]=255
  }
- return{pixels,width:cols,height:rows,oceanCells:tail,ocean}
+ return{pixels,width:cols,height:rows,oceanCells,ocean}
 }

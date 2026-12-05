@@ -1,15 +1,14 @@
 import { createStore } from './store.mjs'
 import {serveTerrain,serveDem}from'./geography.mjs'
 import {politicalParameters} from './political.mjs'
+import {HttpError,readOnlyHandler,sendCached} from '@dajiaohuang/orbcraft/server'
+const NO_STORE='no-store, max-age=0',UNAVAILABLE='数据库暂不可用，请稍后重试'
+// Public error bodies stay {error:message}; only GET is accepted and a failed database read answers 503.
+const errors={methods:['GET'],methodNotAllowedMessage:'Read-only API',internalErrorMessage:UNAVAILABLE,errorBody:(status,message)=>({error:message})}
 export function createHandler({store}={}){
-  return async(req,res)=>{
-    res.setHeader('Content-Type','application/json; charset=utf-8')
-    res.setHeader('Cache-Control','no-store, max-age=0')
-    res.setHeader('Vercel-CDN-Cache-Control','no-store')
-    res.setHeader('X-Content-Type-Options','nosniff')
+  const handle=readOnlyHandler(async({url,request:req,response:res})=>{
     const send=(code,body)=>{res.statusCode=code;res.end(JSON.stringify(body))}
-    const url=new URL(req.url,'http://localhost'),path=url.pathname
-    if(req.method!=='GET'){res.setHeader('Allow','GET');return send(405,{error:'Read-only API'})}
+    const path=url.pathname
     if(path==='/api/terrain')return serveTerrain(url,res)
     if(path==='/api/dem')return serveDem(url,req,res)
     const queryId=path==='/api/entity'?url.searchParams.get('id'):null
@@ -23,7 +22,7 @@ export function createHandler({store}={}){
         if(path==='/api/political-geometry'){const page=features.filter(Boolean);return send(200,{type:'FeatureCollection',features:page,nextOffset:page.length<features.length?political.offset+page.length:null,coverage:'incomplete'})}
         if(features.length>100)return send(413,{error:'Too many boundaries; narrow the viewport'})
         return send(200,{type:'FeatureCollection',features,coverage:'incomplete'})}
-      const conditional=(body,revision)=>{const tag=`"${revision}"`;res.setHeader('ETag',tag);if(req.headers['if-none-match']?.split(',').some(value=>value.trim().replace(/^W\//,'')===tag)){res.statusCode=304;return res.end()}return send(200,body)}
+      const conditional=(body,revision)=>sendCached(req,res,{etag:revision,body:Buffer.from(JSON.stringify(body)),cacheControl:NO_STORE})
       if(entityId){const detail=await database.entity(entityId);return detail?conditional(detail,detail.revision):send(404,{error:'Not found'})}
       if(path==='/api/map-layers')return send(200,await database.layers())
       if(path==='/api/health'){await database.health();return send(200,{status:'ok',storage:'postgres'})}
@@ -35,6 +34,13 @@ export function createHandler({store}={}){
       const category=url.searchParams.get('category'),kind=url.searchParams.get('kind'),q=(url.searchParams.get('q')??'').toLowerCase()
       const kinds=category?data.categories.find(c=>c.id===category)?.kinds:undefined
       return send(200,data.entities.filter(e=>(!category||kinds?.includes(e.kind))&&(!kind||kind===e.kind)&&(age===null||(e.older===null||e.older>=age)&&(e.younger===null||e.younger<=age))&&`${e.name} ${e.scientificName??''} ${e.regions.join(' ')}`.toLowerCase().includes(q)))
-    }catch{return send(503,{error:'数据库暂不可用，请稍后重试'})}
+    }catch{throw new HttpError(503,UNAVAILABLE)}
+  },errors)
+  return(req,res)=>{
+    res.setHeader('Content-Type','application/json; charset=utf-8')
+    res.setHeader('Cache-Control',NO_STORE)
+    res.setHeader('Vercel-CDN-Cache-Control','no-store')
+    res.setHeader('X-Content-Type-Options','nosniff')
+    return handle(req,res)
   }
 }
