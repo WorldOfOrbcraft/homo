@@ -7,6 +7,7 @@ import {fromLegacyView,toLegacyView} from '@dajiaohuang/orbcraft/adapters'
 import {mapPath,mountMapView,prepareMapCanvas,type MapViewFrame} from '@dajiaohuang/orbcraft/view'
 import {drawPointBubbles,pickMapPath,pickMapPoint,projectMapPoints,type OverlayOptions} from '@dajiaohuang/orbcraft/overlays'
 import {MapPopup} from '@dajiaohuang/orbcraft/react/popup'
+import {LatestFrameScheduler} from '@dajiaohuang/orbcraft/render/worker'
 import type {Entity} from '../shared/model'
 import{containsAge}from'../shared/time'
 import{frameMatches,type SundaFrame}from'../shared/sundaFrame'
@@ -18,6 +19,7 @@ import{SensitivityLayer,type SensitivityRaster,type SensitivityHandle}from'./geo
 const grid=geoGraticule10()
 const tooltipOptions:OverlayOptions={offset:[12,-35],padding:8}
 interface MapHover {anchor:Pixel;viewport:Viewport;label:string}
+interface CoastRequest {source:GeographySource;key:string;view:Camera;size:Viewport;projection:ProjectionId}
 export type PoliticalFeature=Feature<Polygon|MultiPolygon,{entityId:string;name:string;boundaryType:'control'|'claim'|'vassal'|'reconstruction';description:string}>
 const politicalStyles = {
   control: {fill:'#e0a35155',stroke:'#e0a351',dash:[]},
@@ -31,7 +33,7 @@ export function AtlasMap(props:Props){
   const latest=useRef(props),api=useRef<(ReturnType<typeof mountMapView>&{drawPoints:()=>void})|null>(null)
   const sensitivity=useRef<SensitivityHandle>(null)
   const geography=useRef<GeographyHandle>(null),terrainReady=useRef(false),coasts=useRef<MultiLineString[]>([])
-  const coastWorker=useRef<Worker|null>(null),coastRequest=useRef(0),coastSent=useRef<{source:GeographySource;key:string}|null>(null)
+  const coastFrames=useRef<LatestFrameScheduler<CoastRequest,{shapes:MultiLineString[];vertices:number}>|null>(null),coastRunning=useRef(0)
   const basemap=useRef<typeof import('./geography/basemap').basemap|null>(null)
   const [hover,setHover]=useState<MapHover|null>(null)
   useLayoutEffect(()=>{latest.current=props},[props])
@@ -39,16 +41,22 @@ export function AtlasMap(props:Props){
   useLayoutEffect(()=>{api.current?.invalidate()},[props.spatial,props.political,props.paleoCoast,props.paleoBand,props.paleoBandFrame,props.quality])
   useLayoutEffect(()=>{api.current?.setCamera(fromLegacyView(props.view))},[props.view,props.projectionId])
   useEffect(()=>{let live=true;void import('./geography/basemap').then(module=>{if(live){basemap.current=module.basemap;api.current?.invalidate()}});return()=>{live=false}},[])
-  useEffect(()=>{const worker=new Worker(new URL('./workers/coast.worker.ts',import.meta.url),{type:'module'});coastWorker.current=worker
-    worker.onmessage=event=>{if(event.data.id!==coastRequest.current)return;if(event.data.error){coastSent.current=null;latest.current.onGeographyStatus('海岸线细节暂不可用');return}coasts.current=event.data.shapes;if(base.current)base.current.dataset.coastVertices=String(event.data.vertices);api.current?.invalidate()}
-    return()=>{worker.terminate();coastWorker.current=null;coastSent.current=null}
+  useEffect(()=>{const worker=new Worker(new URL('./workers/coast.worker.ts',import.meta.url),{type:'module'})
+    // The worker aborts its current read when the next message arrives, so a newer request is sent at once and the older result is discarded.
+    // A request identical to the newest accepted one is not posted again unless it failed.
+    const frames=new LatestFrameScheduler<CoastRequest,{shapes:MultiLineString[];vertices:number}>({preempt:true,
+      same:(a,b)=>a.source===b.source&&a.key===b.key,
+      send:(id,{source,view,size,projection})=>{coastRunning.current=id;worker.postMessage({id,source,bounds:visibleBounds(view,projection,size),view,size,projection})},
+      present:result=>{coasts.current=result.shapes;if(base.current)base.current.dataset.coastVertices=String(result.vertices);api.current?.invalidate()}})
+    coastFrames.current=frames
+    worker.onmessage=event=>{const{id,error}=event.data;if(!error)return frames.complete(id,event.data);if(id!==coastRunning.current)return;frames.fail(id);latest.current.onGeographyStatus('海岸线细节暂不可用')}
+    return()=>{worker.terminate();frames.dispose();coastFrames.current=null}
   },[])
   useEffect(()=>{
-    const source=props.sources.find(s=>s.data.type==='gshhg');if(!source||!props.coastEnabled){coastRequest.current++;coastSent.current=null;coasts.current=[];api.current?.invalidate();return}
+    const source=props.sources.find(s=>s.data.type==='gshhg');if(!source||!props.coastEnabled){coastRunning.current=0;coastFrames.current?.cancel();coasts.current=[];api.current?.invalidate();return}
     const element=host.current!,size={width:element.clientWidth,height:element.clientHeight},view=props.view,projection=props.projectionId,key=JSON.stringify([view,projection,size])
-    if(coastSent.current?.source===source&&coastSent.current.key===key)return
-    // Rapid camera commits coalesce into one trailing request; a request identical to the last one sent is not posted again unless it failed.
-    const timer=setTimeout(()=>{const worker=coastWorker.current;if(!worker)return;coastSent.current={source,key};worker.postMessage({id:++coastRequest.current,source,bounds:visibleBounds(view,projection,size),view,size,projection})},180)
+    // Rapid camera commits coalesce into one trailing request.
+    const timer=setTimeout(()=>coastFrames.current?.request({source,key,view,size,projection}),180)
     return()=>clearTimeout(timer)
   },[props.view,props.projectionId,props.sources,props.coastEnabled])
   useEffect(()=>{api.current?.invalidate()},[props.terrainEnabled,props.coastEnabled])
