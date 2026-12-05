@@ -7,6 +7,9 @@ import type{Camera,ProjectionId}from'../shared/map'
 import type{SensitivityRaster}from'./geography/SensitivityLayer'
 import{coastEpoch}from'../shared/coastEpoch'
 import{redSelection,type RedCase}from'../shared/redSeaMask'
+import{LatestFrameScheduler}from'@dajiaohuang/orbcraft/render/worker'
+type PaleoResult={shape?:MultiLineString;band?:MultiPolygon;bandImage?:ImageBitmap;bandRaster?:SensitivityRaster;error?:string;backgroundError?:string;bandError?:string}
+type PaleoRequest={key:string;bp:number;frameKey:string;sent:string;message:Record<string,unknown>}
 export function usePaleoCoast(sources:GeographySource[],enabled:boolean,age:number,view:Camera,projection:ProjectionId,sourceId='',viewport:{width:number;height:number}){
  const choices=sources.filter(s=>s.data.type==='paleo-coastlines')
  const [previousSource,setPreviousSource]=useState('')
@@ -18,23 +21,29 @@ export function usePaleoCoast(sources:GeographySource[],enabled:boolean,age:numb
  const globalSource=choices.find(s=>s.id==='geography-paleo-coasts-de-groeve-2022'),globalBp=coastEpoch(globalSource,age)
  const backgroundUrl=source?.id!==globalSource?.id&&globalBp!==null&&typeof globalSource?.data.coastlineBaseUrl==='string'?geographyAsset(globalSource.data.coastlineBaseUrl,globalBp+'.json.gz',globalSource.updatedAt):undefined
  const key=String(source?.updatedAt)+':'+String(backgroundUrl)+':'+String(base)+':'+bp+':'+(selection?.suffix??'')
- const worker=useRef<Worker|null>(null),request=useRef(0),posted=useRef<{worker:Worker;sent:string}|null>(null)
+ const frames=useRef<LatestFrameScheduler<PaleoRequest,PaleoResult>|null>(null)
  const[state,setState]=useState<{id:number;key:string;displayBp?:number;shape?:MultiLineString;band?:MultiPolygon;bandImage?:ImageBitmap;bandRaster?:SensitivityRaster;frameKey?:string;error?:string;backgroundError?:string;bandError?:string}>({id:0,key:''})
  const frameKey=JSON.stringify([view.center,view.zoom,projection,viewport.width,viewport.height])
  useEffect(()=>()=>state.bandImage?.close(),[state.bandImage])
- useEffect(()=>{if(!enabled)return;const w=new Worker(new URL('./workers/paleoCoast.worker.ts',import.meta.url),{type:'module'});worker.current=w
-  return()=>{w.terminate();worker.current=null}
+ useEffect(()=>{if(!enabled)return;const w=new Worker(new URL('./workers/paleoCoast.worker.ts',import.meta.url),{type:'module'})
+  const show=(id:number,{key,bp,frameKey}:PaleoRequest,result:PaleoResult)=>setState({id,key,displayBp:bp,frameKey,shape:result.shape,band:result.band,bandImage:result.bandImage,bandRaster:result.bandRaster,error:result.error,backgroundError:result.backgroundError,bandError:result.bandError})
+  // The worker drops superseded requests itself, so a newer request is sent at once; a request identical to the newest accepted one is not posted again unless it failed.
+  let running:{id:number;request:PaleoRequest}|undefined
+  const scheduler=new LatestFrameScheduler<PaleoRequest,PaleoResult>({preempt:true,same:(a,b)=>a.sent===b.sent,
+   send:(id,request)=>{running={id,request};w.postMessage({id,...request.message})},
+   present:(result,request,id)=>show(id,request,result),discard:result=>result.bandImage?.close()})
+  frames.current=scheduler
+  w.onmessage=(event:MessageEvent<PaleoResult&{id:number}>)=>{const{id,error}=event.data
+   if(error&&running?.id===id){const{request}=running;running=undefined;scheduler.fail(id);show(id,request,event.data)}else scheduler.complete(id,event.data)}
+  return()=>{w.terminate();scheduler.dispose();frames.current=null}
  },[enabled])
  useEffect(()=>{if(!enabled||bp===null||typeof base!=='string')return
-  const w=worker.current;if(!w)return
-  const listen=(id:number)=>{w.onmessage=event=>{if(event.data.id===request.current){if(event.data.error)posted.current=null;setState({id,key,displayBp:bp,frameKey,shape:event.data.shape,band:event.data.band,bandImage:event.data.bandImage,bandRaster:event.data.bandRaster,error:event.data.error,backgroundError:event.data.backgroundError,bandError:event.data.bandError})}else event.data.bandImage?.close()}}
   const sunda=(source?.data.epoch_scheme==='sunda-expanded-v1'||source?.data.epoch_scheme==='regional-coast-v1')
   const categoryUrl=selection?geographyAsset(String(base),'ambiguity/'+bp+'-'+selection.suffix+'.category.bin.gz',source?.updatedAt):undefined
   const geometry=selection?.geometry??String(bp),bandUrl=selection?(selection.global?geographyAsset(String(base),selection.band+'.band.bin.gz',source?.updatedAt):undefined):sunda?(bp>=27000?geographyAsset(String(base),bp+'.band.bin.gz',source?.updatedAt):undefined):source?.data.sensitivity_band?geographyAsset(String(base),bp+'.band.json.gz',source?.updatedAt):undefined
   const message={backgroundUrl,regionBounds:source?.data.bbox,url:geographyAsset(base,geometry+'.json.gz',source?.updatedAt),bandUrl,categoryUrl,bandFormat:sunda?'sunda-bitmask-v1':undefined,bandGrid:source?.data.band_grid,view,projection,size:viewport},sent=JSON.stringify([key,frameKey,message])
-  if(posted.current?.worker===w&&posted.current.sent===sent)return
-  // Rapid camera commits coalesce into one trailing request; a request identical to the last one sent is not posted again unless it failed.
-  const timer=setTimeout(()=>{const id=++request.current;posted.current={worker:w,sent};listen(id);w.postMessage({id,...message})},180)
+  // Rapid camera commits coalesce into one trailing request.
+  const timer=setTimeout(()=>frames.current?.request({key,bp,frameKey,sent,message}),180)
   return()=>clearTimeout(timer)
  },[enabled,base,bp,key,source?.updatedAt,backgroundUrl,source?.data.bbox,frameKey,source?.data.sensitivity_band,source?.data.epoch_scheme,source?.data.band_grid,source?.data.topology_schema,selection,view,projection,viewport])
  const valid=enabled&&bp!==null&&state.key===key
