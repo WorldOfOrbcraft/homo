@@ -6,41 +6,24 @@ import{createProjection,type Camera,type ProjectionId,type Viewport}from'../../s
 import type{MultiPolygon}from'geojson'
 import{maskPixels,sundaGrid,type CoastGrid}from'../../shared/coastMask'
 import{redPixels,RED_WIDTH,RED_HEIGHT}from'../../shared/redSeaMask'
-const bands=new Map<string,MultiPolygon>()
-const masks=new Map<string,Uint8Array>()
-const categories=new Map<string,Uint8Array>()
-async function bounded(stream:ReadableStream<Uint8Array>,max:number){
- const reader=stream.getReader(),result=new Uint8Array(max);let used=0
- try{while(true){const {done,value}=await reader.read();if(done)break;if(used+value.length>max){await reader.cancel();throw Error('Category data too large')}result.set(value,used);used+=value.length}return result.slice(0,used)}finally{reader.releaseLock()}
+import{ByteCache}from'@dajiaohuang/orbcraft/data/cache'
+import{decodeGzipBytes,readBoundedStream}from'@dajiaohuang/orbcraft/data/stream'
+import{isGzip}from'@dajiaohuang/orbcraft/data/verified'
+const bands=new ByteCache<MultiPolygon>(3,()=>1),masks=new ByteCache<Uint8Array>(3,()=>1),categories=new ByteCache<Uint8Array>(2,()=>1)
+// Body and inflated sizes are bounded separately; a gzip header is detected from the bytes because hosts may already have decoded them.
+async function readAsset(url:string,signal:AbortSignal,unavailable:string,encodedBytes:number,decodedBytes:number){
+ const response=await fetch(url,{signal});if(!response.ok||!response.body)throw Error(unavailable)
+ const bytes=new Uint8Array(await readBoundedStream(response.body,encodedBytes,signal))
+ return isGzip(bytes)?new Uint8Array(await decodeGzipBytes(bytes,decodedBytes,signal)):bytes
 }
-async function loadCategories(url:string,signal:AbortSignal){
- if(categories.has(url))return categories.get(url)!
- const response=await fetch(url,{signal});if(!response.ok||!response.body)throw Error('Topology categories unavailable')
- const n=RED_WIDTH*RED_HEIGHT;let bytes=await bounded(response.body,n+65536)
- if(bytes[0]===31&&bytes[1]===139)bytes=await bounded(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),n)
- if(bytes.length!==n)throw Error('Invalid topology categories')
- categories.set(url,bytes);while(categories.size>2)categories.delete(categories.keys().next().value!)
- return bytes
+const cached=<T>(cache:ByteCache<T>,url:string,signal:AbortSignal,load:(signal:AbortSignal)=>Promise<T>)=>cache.get({resource:url,version:'',part:''},load,{signal})
+function loadCategories(url:string,signal:AbortSignal){
+ return cached(categories,url,signal,async signal=>{const n=RED_WIDTH*RED_HEIGHT,bytes=await readAsset(url,signal,'Topology categories unavailable',n+65536,n);if(bytes.length!==n)throw Error('Invalid topology categories');return bytes})
 }
-async function loadMask(url:string,signal:AbortSignal){
- if(masks.has(url))return masks.get(url)!
- const response=await fetch(url,{signal});if(!response.ok)throw Error('Sensitivity mask unavailable')
- let bytes=new Uint8Array(await response.arrayBuffer())
- if(bytes.byteLength>1000000)throw Error('Sensitivity mask too large')
- if(bytes[0]===31&&bytes[1]===139)bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
-
- masks.set(url,bytes);while(masks.size>3)masks.delete(masks.keys().next().value!)
- return bytes
-}
-async function loadBand(url:string,signal:AbortSignal){
- if(bands.has(url))return bands.get(url)!
- const r=await fetch(url,{signal});if(!r.ok)throw Error('Sensitivity range unavailable')
- let bytes=new Uint8Array(await r.arrayBuffer());if(bytes.byteLength>5_000_000)throw Error('Sensitivity range too large')
- if(bytes[0]===31&&bytes[1]===139)bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
- if(bytes.byteLength>5_000_000)throw Error('Sensitivity range too large')
- const band=JSON.parse(new TextDecoder().decode(bytes)) as MultiPolygon;if(band.type!=='MultiPolygon')throw Error('Invalid sensitivity range')
- bands.set(url,band);while(bands.size>3)bands.delete(bands.keys().next().value!)
- return band
+// maskPixels and redPixels accept at most 1,000,000 mask bytes.
+function loadMask(url:string,signal:AbortSignal){return cached(masks,url,signal,signal=>readAsset(url,signal,'Sensitivity mask unavailable',1_000_000,1_000_000))}
+function loadBand(url:string,signal:AbortSignal){
+ return cached(bands,url,signal,async signal=>{const band=JSON.parse(new TextDecoder().decode(await readAsset(url,signal,'Sensitivity range unavailable',5_000_000,5_000_000))) as MultiPolygon;if(band.type!=='MultiPolygon')throw Error('Invalid sensitivity range');return band})
 }
 let controller:AbortController|undefined,lastResource='',latest=0
 self.onmessage=async(event:MessageEvent<{id:number;url:string;backgroundUrl?:string;regionBounds?:Bounds;bandUrl?:string;categoryUrl?:string;bandFormat?:string;bandGrid?:CoastGrid;view:Camera;projection:ProjectionId;size:Viewport}>)=>{

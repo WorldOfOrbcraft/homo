@@ -2,15 +2,15 @@
 import{revisionUrl}from'../../shared/geographyAsset'
 import{terrainPixels}from'../../shared/paleoTerrain'
 import{sampleTerrain,fusedHeight,detailPixels}from'../../shared/terrainDetail'
-const cache=new Map<string,Promise<Float32Array>>()
+import{ByteCache}from'@dajiaohuang/orbcraft/data/cache'
+import{decodeGzipBytes}from'@dajiaohuang/orbcraft/data/stream'
+const cache=new ByteCache<Float32Array>(4,()=>1)
 let latest=0
 // Ocean mask of the last global grid computed here, so a view-only request can refine detail without regenerating that grid.
 let computed:{key:string;ocean:Uint8Array;width:number;height:number;oceanCells:number}|undefined
 let detailController:AbortController|undefined
-async function grid(url:string,width:number,height:number){
- let pending=cache.get(url)
- if(!pending){pending=(async()=>{const response=await fetch(url);if(!response.ok)throw Error('Paleo-terrain unavailable');let bytes=await response.arrayBuffer();if(new Uint8Array(bytes)[0]===31){bytes=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}if(bytes.byteLength!==width*height*8)throw Error('Invalid terrain dimensions');const values=new Float32Array(bytes);if(values.some(v=>!Number.isFinite(v)))throw Error('Invalid terrain values');return values})().catch(error=>{cache.delete(url);throw error});cache.set(url,pending);while(cache.size>4)cache.delete(cache.keys().next().value!)}
- return pending
+function grid(url:string,width:number,height:number){
+ return cache.get({resource:url,version:'',part:''},async()=>{const response=await fetch(url);if(!response.ok)throw Error('Paleo-terrain unavailable');let bytes=await response.arrayBuffer();if(new Uint8Array(bytes)[0]===31)bytes=await decodeGzipBytes(bytes,width*height*8);if(bytes.byteLength!==width*height*8)throw Error('Invalid terrain dimensions');const values=new Float32Array(bytes);if(values.some(v=>!Number.isFinite(v)))throw Error('Invalid terrain values');return values})
 }
 self.onmessage=async(event:MessageEvent)=>{
  const m=event.data;latest=m.id;detailController?.abort()
