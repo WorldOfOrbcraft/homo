@@ -1,9 +1,7 @@
+import{timeBracket}from'@dajiaohuang/orbcraft'
 export function terrainBracket(age:number,epochs:number[]):[number,number,number]|null{
- if(!Number.isFinite(age)||!epochs.length||age<epochs[0]||age>epochs.at(-1)!)return null
- const upper=epochs.findIndex(t=>t>=age),b=epochs[upper]
- if(b===age)return[b,b,0]
- const a=epochs[upper-1]
- return[a,b,(age-a)/(b-a)]
+ const bracket=Number.isFinite(age)?timeBracket(epochs.map(time=>({time,value:time})),age,true):null
+ return bracket&&[bracket.a,bracket.b,bracket.mix]
 }
 export function terrainWaterOffset(age:number,anchor:number,levels:[number,number][]){
  const value=(time:number)=>{const interval=terrainBracket(time,levels.map(p=>p[0]));if(!interval)return null;const[a,b,mix]=interval,ha=levels.find(p=>p[0]===a)![1],hb=levels.find(p=>p[0]===b)![1];return ha+(hb-ha)*mix}

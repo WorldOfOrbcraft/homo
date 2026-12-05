@@ -1,6 +1,7 @@
 import{openElevationTiff}from'../geography/openElevationTiff'
 import{demTileName,type Bounds}from'../../shared/geography'
 import{METRES_PER_DEGREE}from'../../shared/earth'
+import{mapBounded}from'@dajiaohuang/orbcraft/data/concurrency'
 let index30=new Set<string>(),index90=new Set<string>()
 const cache=new Map<string,ReturnType<typeof openElevationTiff>>()
 let active:AbortController|undefined
@@ -24,16 +25,14 @@ self.onmessage=async(event:MessageEvent)=>{
     tiles.push({url,resolution,bbox:[left-x+normalizedX,bottom,right-x+normalizedX,top],x0,y0,tileWidth,tileHeight})
   }
   // Tiles are read four at a time; rasters and failures are then applied in the original tile order.
-  const outcomes:(Float32Array|string)[]=[];let next=0
-  await Promise.all(Array.from({length:Math.min(4,tiles.length)},async()=>{while(next<tiles.length){
-   const index=next++,{url,bbox,tileWidth,tileHeight}=tiles[index]
+  const outcomes=await mapBounded(tiles,4,async({url,bbox,tileWidth,tileHeight}):Promise<Float32Array|string>=>{
    try{
     signal.throwIfAborted()
     const read=async()=>{if(!cache.has(url)){if(cache.size>=6)cache.delete(cache.keys().next().value!);cache.set(url,openElevationTiff(url,32,signal))}const tiff=await cache.get(url)!;return await tiff.readRasters({bbox,width:tileWidth,height:tileHeight,interleave:true,samples:[0],signal}) as unknown as Float32Array}
     let raster:Float32Array;try{raster=await read()}catch{cache.delete(url);signal.throwIfAborted();raster=await read()}
-    outcomes[index]=raster
-   }catch(error){cache.delete(url);signal.throwIfAborted();outcomes[index]=error instanceof Error?error.message:String(error)}
-  }}))
+    return raster
+   }catch(error){cache.delete(url);signal.throwIfAborted();return error instanceof Error?error.message:String(error)}
+  },signal)
   for(let index=0;index<tiles.length;index++){
     const{resolution,x0,y0,tileWidth,tileHeight}=tiles[index],raster=outcomes[index]
     if(typeof raster==='string'){failed++;if(failureMessages.length<4)failureMessages.push(raster);continue}
