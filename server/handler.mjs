@@ -4,7 +4,7 @@ import {politicalParameters} from './political.mjs'
 import {HttpError,readOnlyHandler,sendCached} from '@dajiaohuang/orbcraft/server'
 const NO_STORE='no-store, max-age=0',UNAVAILABLE='数据库暂不可用，请稍后重试'
 // Public error bodies stay {error:message}; only GET is accepted and a failed database read answers 503.
-const errors={methods:['GET'],methodNotAllowedMessage:'Read-only API',internalErrorMessage:UNAVAILABLE,errorBody:(status,message)=>({error:message})}
+const errors={methods:['GET'],methodNotAllowedMessage:'Read-only API',internalErrorMessage:UNAVAILABLE,errorCacheControl:NO_STORE,errorBody:(status,message)=>({error:message})}
 export function createHandler({store}={}){
   const handle=readOnlyHandler(async({url,request:req,response:res})=>{
     const send=(code,body)=>{res.statusCode=code;res.end(JSON.stringify(body))}

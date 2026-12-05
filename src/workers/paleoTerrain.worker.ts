@@ -23,8 +23,9 @@ self.onmessage=async(event:MessageEvent)=>{
   if(latest!==m.id)return
   const key=[m.a,m.b,m.mix,m.waterOffset,m.baseUrl,m.revision,m.width,m.height].join('|')
   let result=m.reuse&&computed?.key===key?computed:undefined
-  if(result)self.postMessage({id:m.id,reused:true,oceanCells:result.oceanCells})
-  else{const made=terrainPixels(a,b,m.mix,m.width,m.height,m.waterOffset);result=computed={key,ocean:made.ocean,width:made.width,height:made.height,oceanCells:made.oceanCells};self.postMessage({id:m.id,pixels:made.pixels,width:made.width,height:made.height,oceanCells:made.oceanCells},[made.pixels.buffer])}
+  // `final` marks a reply with no detail patch to follow.
+  if(result)self.postMessage({id:m.id,reused:true,oceanCells:result.oceanCells,final:!m.detail})
+  else{const made=terrainPixels(a,b,m.mix,m.width,m.height,m.waterOffset);result=computed={key,ocean:made.ocean,width:made.width,height:made.height,oceanCells:made.oceanCells};self.postMessage({id:m.id,pixels:made.pixels,width:made.width,height:made.height,oceanCells:made.oceanCells,final:!m.detail},[made.pixels.buffer])}
   const ocean=result.ocean
   if(!m.detail)return
   const controller=new AbortController();detailController=controller
