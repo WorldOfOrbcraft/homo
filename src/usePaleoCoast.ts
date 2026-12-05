@@ -34,7 +34,7 @@ export function usePaleoCoast(sources:GeographySource[],enabled:boolean,age:numb
   frames.current=scheduler
   w.onmessage=(event:MessageEvent<PaleoResult&{id:number}>)=>{const{id,error}=event.data
    // A current failure is shown, then forgotten so an identical request may be posted again.
-   if(error){scheduler.partial(id,event.data);scheduler.fail(id)}else scheduler.complete(id,event.data)}
+   if(error)scheduler.fail(id,event.data);else scheduler.complete(id,event.data)}
   return()=>{w.terminate();scheduler.dispose();frames.current=null}
  },[enabled])
  useEffect(()=>{if(!enabled||bp===null||typeof base!=='string')return
