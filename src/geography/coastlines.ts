@@ -5,14 +5,14 @@ import{decodeCoast}from'../../shared/coastBinary'
 import{adjacentCoastTiles}from'../../shared/coastTiles'
 import{ByteCache}from'@dajiaohuang/orbcraft/data/cache'
 import{lazyOnce,mapBounded,type Lazy}from'@dajiaohuang/orbcraft/data/concurrency'
-import{decodeGzipBytes}from'@dajiaohuang/orbcraft/data/stream'
-import{isGzip}from'@dajiaohuang/orbcraft/data/verified'
-// Coastline assets have no byte limit; the budget estimates retained geometry at 80 bytes per vertex.
+import{readMaybeGzip}from'@dajiaohuang/orbcraft/data/stream'
+// Coastline bodies are capped at 16 MB as transmitted and 64 MB decoded (published tiles are at most 0.9 MB gzip, 6 MB decoded).
+// The budget estimates retained geometry at 80 bytes per vertex.
 const cache=new ByteCache<MultiLineString>(32_000_000,geometry=>geometry.coordinates.reduce((n,line)=>n+line.length*80,0))
 // One shared index load per URL; a failed load is retried by the next coastlineChunks call.
 const indexes=new Map<string,Lazy<{files:string[]}>>()
 export function loadCoast(url:string,signal?:AbortSignal):Promise<MultiLineString>{
- return cache.get({resource:url,version:'',part:''},async signal=>{const response=await fetch(url,{signal});if(!response.ok)throw new Error('Coastline load failed');let bytes=new Uint8Array(await response.arrayBuffer());if(isGzip(bytes))bytes=new Uint8Array(await decodeGzipBytes(bytes,Number.MAX_SAFE_INTEGER,signal));const geometry=(bytes[0]===72&&bytes[1]===67?decodeCoast(bytes):JSON.parse(new TextDecoder().decode(bytes))) as MultiLineString;if(geometry.type!=='MultiLineString')throw new Error('Invalid coastline geometry');return geometry},{signal})
+ return cache.get({resource:url,version:'',part:''},async signal=>{const response=await fetch(url,{signal});if(!response.ok)throw new Error('Coastline load failed');const bytes=new Uint8Array(await readMaybeGzip(response.body,{maximumEncodedBytes:16_000_000,maximumBytes:64_000_000,signal}));const geometry=(bytes[0]===72&&bytes[1]===67?decodeCoast(bytes):JSON.parse(new TextDecoder().decode(bytes))) as MultiLineString;if(geometry.type!=='MultiLineString')throw new Error('Invalid coastline geometry');return geometry},{signal})
 }
 export async function coastlineChunks(source:GeographySource,bounds:Bounds,zoom:number,signal:AbortSignal):Promise<MultiLineString[]>{
  const base=source.data.tileBaseUrl;if(!base)return[]
