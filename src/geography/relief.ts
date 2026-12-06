@@ -2,6 +2,7 @@ import{elevationTiffs}from'./openElevationTiff'
 import{ByteCache}from'@dajiaohuang/orbcraft/data/cache'
 import{lazyOnce,type Lazy}from'@dajiaohuang/orbcraft/data/concurrency'
 import type{Bounds}from'../../shared/geography'
+import{wrapLongitude}from'@dajiaohuang/orbcraft'
 const demFiles=elevationTiffs(12,64),reliefFiles=elevationTiffs(6,64,'ETOPO_2022_v1')
 // Three fused rasters; at the 1536-pixel detail limit each is about 9.4 MB, so the byte budget never evicts first.
 const rasters=new ByteCache<Float32Array>(48_000_000,values=>values.byteLength,{maxEntries:3})
@@ -11,7 +12,7 @@ export async function refineLand(values:Float32Array,bounds:Bounds,width:number,
  const index=(url:string)=>{if(!indexes.has(url))indexes.set(url,lazyOnce(async()=>{const r=await fetch(url);if(!r.ok)throw Error('DEM index unavailable');return new Set((await r.text()).split(/\s+/))}));return indexes.get(url)!()}
  const[i30,i90]=await Promise.all([index(config.url30),index(config.url90)]),output=values.slice(),[west,south,east,north]=bounds;let used30=0,used90=0,failed=0
  for(let lat=Math.floor(south);lat<Math.ceil(north);lat++)for(let lon=Math.floor(west);lon<Math.ceil(east);lon++){
-  signal.throwIfAborted();const normalized=((lon+180)%360+360)%360-180
+  signal.throwIfAborted();const normalized=wrapLongitude(lon)
   const name=(resolution:number)=>`Copernicus_DSM_COG_${resolution===30?'10':'30'}_${lat>=0?'N':'S'}${String(Math.abs(lat)).padStart(2,'0')}_00_${normalized>=0?'E':'W'}${String(Math.abs(normalized)).padStart(3,'0')}_00_DEM`
   const choices=([30,90] as const).filter(r=>(r===30?i30:i90).has(name(r)))
   const l=Math.max(west,lon),r=Math.min(east,lon+1),s=Math.max(south,lat),n=Math.min(north,lat+1),x0=Math.max(0,Math.floor((l-west)/(east-west)*width)),x1=Math.min(width,Math.ceil((r-west)/(east-west)*width)),y0=Math.max(0,Math.floor((north-n)/(north-south)*height)),y1=Math.min(height,Math.ceil((north-s)/(north-south)*height))
