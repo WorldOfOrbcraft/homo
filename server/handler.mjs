@@ -1,13 +1,14 @@
 import { createStore } from './store.mjs'
 import {serveTerrain,serveDem}from'./geography.mjs'
 import {politicalParameters} from './political.mjs'
-import {HttpError,readOnlyHandler,sendCached} from '@dajiaohuang/orbcraft/server'
-const NO_STORE='no-store, max-age=0',UNAVAILABLE='数据库暂不可用，请稍后重试'
+import {HttpError,readOnlyHandler,sendCached,sendJson} from '@dajiaohuang/orbcraft/server'
+// Homo keeps its own no-store value; the CDN header is not Orbcraft's default.
+const NO_STORE='no-store, max-age=0',CDN_NO_STORE={'Vercel-CDN-Cache-Control':'no-store'},UNAVAILABLE='数据库暂不可用，请稍后重试'
 // Public error bodies stay {error:message}; only GET is accepted and a failed database read answers 503.
 const errors={methods:['GET'],methodNotAllowedMessage:'Read-only API',internalErrorMessage:UNAVAILABLE,errorCacheControl:NO_STORE,errorBody:(status,message)=>({error:message})}
 export function createHandler({store}={}){
   const handle=readOnlyHandler(async({url,request:req,response:res})=>{
-    const send=(code,body)=>{res.statusCode=code;res.end(JSON.stringify(body))}
+    const send=(code,body)=>sendJson(res,code,body,NO_STORE,CDN_NO_STORE)
     const path=url.pathname
     if(path==='/api/terrain')return serveTerrain(url,res)
     if(path==='/api/dem')return serveDem(url,req,res)
@@ -36,6 +37,7 @@ export function createHandler({store}={}){
       return send(200,data.entities.filter(e=>(!category||kinds?.includes(e.kind))&&(!kind||kind===e.kind)&&(age===null||(e.older===null||e.older>=age)&&(e.younger===null||e.younger<=age))&&`${e.name} ${e.scientificName??''} ${e.regions.join(' ')}`.toLowerCase().includes(q)))
     }catch{throw new HttpError(503,UNAVAILABLE)}
   },errors)
+  // Proxied terrain and DEM replies, 304s and wrapper errors rely on these defaults, so they are set before every route.
   return(req,res)=>{
     res.setHeader('Content-Type','application/json; charset=utf-8')
     res.setHeader('Cache-Control',NO_STORE)
