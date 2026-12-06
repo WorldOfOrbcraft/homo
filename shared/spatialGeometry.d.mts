@@ -1,4 +1,8 @@
 import type{Geometry}from'geojson'
 export const spatialRoles:readonly string[]
+export interface PositionMessages{line:string;position:string;unclosed:string;tooLarge?:string}
+export function collectPositions(coords:unknown,points:[number,number][],options:{minimum:number;closed?:boolean;maximumPoints?:number;messages:PositionMessages}):void
+export function positionsBbox(points:readonly [number,number][]):[number,number,number,number]
+export function bboxMatches(bbox:readonly number[],declared:unknown):boolean
 export function validateSpatialGeometry(geometry:Geometry):[number,number,number,number]
 export function validateSpatialItem<T>(item:T):T
