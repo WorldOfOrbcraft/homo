@@ -1,5 +1,6 @@
 import{createHash}from'node:crypto'
-import{spatialRoles,validateSpatialItem}from'../shared/spatialGeometry.mjs'
+import{bboxMatches,collectPositions,positionsBbox,spatialRoles,validateSpatialItem}from'../shared/spatialGeometry.mjs'
+const POLITICAL_MESSAGES={line:'Invalid political geometry',position:'Invalid political geometry',unclosed:'Unclosed political geometry'}
 const dateString=value=>value instanceof Date?value.toISOString():String(value??'')
 export function validateEntity(entity){
  if(!entity||typeof entity.id!=='string'||!/^[a-z0-9-]+$/.test(entity.id))throw new Error('Invalid entity ID')
@@ -27,9 +28,8 @@ export function validateEntity(entity){
    const polygons=item.geometry.type==='Polygon'?[item.geometry.coordinates]:item.geometry.coordinates
    const coords=[]
    if(!Array.isArray(polygons)||!polygons.length)throw new Error('Invalid political geometry')
-   for(const polygon of polygons){if(!Array.isArray(polygon)||!polygon.length)throw new Error('Invalid political geometry');for(const ring of polygon){if(!Array.isArray(ring)||ring.length<4)throw new Error('Invalid political geometry');for(const p of ring){if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||Math.abs(p[0])>180||Math.abs(p[1])>90)throw new Error('Invalid political geometry');coords.push(p)}if(ring[0][0]!==ring.at(-1)[0]||ring[0][1]!==ring.at(-1)[1])throw new Error('Unclosed political geometry')}}
-   const bbox=coords.reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[180,90,-180,-90])
-   if(!Array.isArray(item.bbox)||item.bbox.length!==4||!bbox.every((v,i)=>v===item.bbox[i])||Buffer.byteLength(JSON.stringify(item))>100000)throw new Error('Invalid political boundary bbox or size')
+   for(const polygon of polygons){if(!Array.isArray(polygon)||!polygon.length)throw new Error('Invalid political geometry');for(const ring of polygon)collectPositions(ring,coords,{minimum:4,closed:true,messages:POLITICAL_MESSAGES})}
+   if(!bboxMatches(positionsBbox(coords),item.bbox)||Buffer.byteLength(JSON.stringify(item))>100000)throw new Error('Invalid political boundary bbox or size')
   }
   if(item.geometry.type==='Point'){const[cx,cy]=item.geometry.coordinates??[];if(!Number.isFinite(cx)||!Number.isFinite(cy)||Math.abs(cx)>180||Math.abs(cy)>90)throw new Error('Invalid point coordinates')}
  }
