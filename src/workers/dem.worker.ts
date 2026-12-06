@@ -1,14 +1,14 @@
 import{elevationTiffs}from'../geography/openElevationTiff'
 import{demTileName,type Bounds}from'../../shared/geography'
 import{METRES_PER_DEGREE}from'../../shared/earth'
-import{mapBounded}from'@dajiaohuang/orbcraft/data/concurrency'
+import{mapBounded,retry}from'@dajiaohuang/orbcraft/data/concurrency'
 import{wrapLongitude}from'@dajiaohuang/orbcraft'
 let index30=new Set<string>(),index90=new Set<string>()
 const files=elevationTiffs(6,32)
 let active:AbortController|undefined
 self.onmessage=async(event:MessageEvent)=>{
  const message=event.data
- if(message.type==='indexes'){try{const read=async(url:string)=>{let response:Response|undefined;for(let i=0;i<2;i++){try{response=await fetch(url);if(response.ok)break}catch{if(i)throw new Error('DEM directory unavailable')}}if(!response?.ok)throw new Error('DEM directory unavailable');return new Set((await response.text()).split(/\s+/).filter(Boolean))};[index30,index90]=await Promise.all([read(message.url30),read(message.url90)]);self.postMessage({type:'ready'})}catch{self.postMessage({type:'index-error'})}return}
+ if(message.type==='indexes'){try{const read=async(url:string)=>{const response=await retry(async()=>{const response=await fetch(url);if(!response.ok)throw new Error('DEM directory unavailable');return response},{attempts:2});return new Set((await response.text()).split(/\s+/).filter(Boolean))};[index30,index90]=await Promise.all([read(message.url30),read(message.url90)]);self.postMessage({type:'ready'})}catch{self.postMessage({type:'index-error'})}return}
  active?.abort();if(message.type==='cancel')return
  const controller=new AbortController();active=controller;const signal=controller.signal
  const {id,bounds,width,height}=message as{id:number;bounds:Bounds;width:number;height:number}
