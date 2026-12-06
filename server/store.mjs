@@ -1,12 +1,14 @@
 import{neon}from'@neondatabase/serverless'
 import{asCatalogue}from'./entities.mjs'
+import{retry}from'@dajiaohuang/orbcraft/data/concurrency'
 export function createStore(databaseUrl=process.env.DATABASE_URL){
  if(!databaseUrl)throw new Error('DATABASE_URL is not configured')
  const sql=neon(databaseUrl)
  const locations=sql`coalesce((SELECT jsonb_agg(g)
    FROM jsonb_array_elements(CASE WHEN jsonb_typeof(data->'geometries')='array' THEN data->'geometries' ELSE '[]'::jsonb END) g
    WHERE g->'geometry'->>'type'='Point' AND g->>'role'='location'),'[]'::jsonb)`
- const retryRead=async(read)=>{try{return await read()}catch{return await read()}}
+ // Each read gets one immediate second attempt after any error.
+ const retryRead=read=>retry(()=>read(),{attempts:2})
  return{
   async read(){const[rows,edges]=await retryRead(()=>sql.transaction([sql`SELECT id,kind,category_id,name,scientific_name,summary,body,older_bp,younger_bp,created_at,updated_at,
     (data - 'geometries') || jsonb_build_object('geometries',${locations}) AS data
