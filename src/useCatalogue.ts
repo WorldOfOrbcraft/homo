@@ -1,10 +1,11 @@
 import{useEffect,useRef,useState}from'react'
 import type{Article,Catalogue,Entity}from'../shared/model'
 import{ByteCache}from'@dajiaohuang/orbcraft/data/cache'
+import{singleFlight}from'@dajiaohuang/orbcraft/data/concurrency'
 export function useCatalogue(retry:number){
  const[data,setData]=useState<Catalogue|null>(null),[error,setError]=useState(''),tag=useRef('')
- useEffect(()=>{const controller=new AbortController();let loading=false
-  async function load(){if(loading)return;loading=true;try{const response=await fetch('/api/catalogue?view=index',{signal:controller.signal,cache:'no-store',headers:tag.current?{'If-None-Match':tag.current}:{}});if(response.status===304){setError('');return}if(!response.ok)throw new Error('数据库暂不可用，请重试。');const result=await response.json() as Catalogue;if(result.version!==1||!Array.isArray(result.entities)||!Array.isArray(result.categories))throw new Error('资料格式不匹配');tag.current=response.headers.get('etag')??'';setData(previous=>previous?.revision===result.revision?previous:result);setError('')}catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'读取失败')}finally{loading=false}}
+ useEffect(()=>{const controller=new AbortController()
+  const load=singleFlight(async()=>{try{const response=await fetch('/api/catalogue?view=index',{signal:controller.signal,cache:'no-store',headers:tag.current?{'If-None-Match':tag.current}:{}});if(response.status===304){setError('');return}if(!response.ok)throw new Error('数据库暂不可用，请重试。');const result=await response.json() as Catalogue;if(result.version!==1||!Array.isArray(result.entities)||!Array.isArray(result.categories))throw new Error('资料格式不匹配');tag.current=response.headers.get('etag')??'';setData(previous=>previous?.revision===result.revision?previous:result);setError('')}catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'读取失败')}})
   void load();const refresh=()=>{if(document.visibilityState==='visible')void load()},interval=setInterval(refresh,15000);window.addEventListener('focus',refresh)
   return()=>{controller.abort();clearInterval(interval);window.removeEventListener('focus',refresh)}
  },[retry])
