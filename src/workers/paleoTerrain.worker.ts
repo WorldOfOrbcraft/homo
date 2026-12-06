@@ -4,6 +4,7 @@ import{terrainPixels}from'../../shared/paleoTerrain'
 import{sampleTerrain,fusedHeight,detailPixels}from'../../shared/terrainDetail'
 import{ByteCache}from'@dajiaohuang/orbcraft/data/cache'
 import{readMaybeGzip}from'@dajiaohuang/orbcraft/data/stream'
+import{antimeridianOffset}from'@dajiaohuang/orbcraft'
 // Bodies are capped at 32 MB as transmitted (published grids are at most 4.4 MB gzip, 8.3 MB decoded); decoded bytes must be exactly one grid.
 // At most four grids; a 0.25° grid with its ice field is about 8.3 MB, so the byte budget never evicts first.
 const cache=new ByteCache<Float32Array>(64_000_000,values=>values.byteLength,{maxEntries:4})
@@ -41,7 +42,7 @@ self.onmessage=async(event:MessageEvent)=>{
     const i=y*d.width+x,lon=d.bounds[0]+(x+.5)/d.width*(d.bounds[2]-d.bounds[0]),lat=d.bounds[3]-(y+.5)/d.height*(d.bounds[3]-d.bounds[1]),value=(field:Float32Array,offset=0)=>sampleTerrain(field,m.width,m.height,lon,lat,offset)
     const surface=value(a)+(value(b)-value(a))*m.mix,thickness=Math.max(0,value(a,nodes)+(value(b,nodes)-value(a,nodes))*m.mix)
     heights[i]=fusedHeight(modern[i],surface,thickness,value(base),Math.max(0,value(base,nodes)),m.waterOffset);ice[i]=thickness
-    const cx=Math.min(result.width-1,Math.floor((((lon+180)%360+360)%360)/360*result.width)),cy=Math.max(0,Math.min(result.height-1,Math.floor((90-lat)/180*result.height)))
+    const cx=Math.min(result.width-1,Math.floor(antimeridianOffset(lon)/360*result.width)),cy=Math.max(0,Math.min(result.height-1,Math.floor((90-lat)/180*result.height)))
     boundary[i]=ocean[cy*result.width+cx]
    }
    const fine=detailPixels(heights,ice,d.width,d.height,d.bounds,boundary)
