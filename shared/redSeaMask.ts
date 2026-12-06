@@ -1,4 +1,5 @@
 import type{Bounds}from'./geography'
+import{bitmaskBit}from'@dajiaohuang/orbcraft/terrain'
 export const RED_WIDTH=1320,RED_HEIGHT=1140
 export type RedCase='central'|'low'|'high'
 export function redSelection(bp:number,selected:RedCase,global26:boolean){
@@ -15,7 +16,7 @@ export function redPixels(categories:Uint8Array,band?:Uint8Array){
  for(let y=0;y<RED_HEIGHT;y++)for(let x=0;x<RED_WIDTH;x++){
   const i=y*RED_WIDTH+x,category=categories[i]
   if(category>3)throw Error('Invalid Red Sea category')
-  const sensitivity=band&&(band[i>>3]&(128>>(i&7)))?4:0
+  const sensitivity=band&&bitmaskBit(band,i)?4:0
   pixels[(RED_HEIGHT-1-y)*RED_WIDTH+x]=category+sensitivity
  }
  const x=34+1/480,y=8+1/480,step=1/60
