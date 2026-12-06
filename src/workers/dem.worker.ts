@@ -2,6 +2,7 @@ import{elevationTiffs}from'../geography/openElevationTiff'
 import{demTileName,type Bounds}from'../../shared/geography'
 import{METRES_PER_DEGREE}from'../../shared/earth'
 import{mapBounded}from'@dajiaohuang/orbcraft/data/concurrency'
+import{wrapLongitude}from'@dajiaohuang/orbcraft'
 let index30=new Set<string>(),index90=new Set<string>()
 const files=elevationTiffs(6,32)
 let active:AbortController|undefined
@@ -17,7 +18,7 @@ self.onmessage=async(event:MessageEvent)=>{
   for(let y=Math.floor(south);y<Math.ceil(north);y++)for(let x=Math.floor(west);x<Math.ceil(east);x++){
    const thirty=demTileName(y,x,30),ninety=demTileName(y,x,90),resolution:30|90=index30.has(thirty)?30:90
    if(resolution===90&&!index90.has(ninety))continue
-   const normalizedX=((x+180)%360+360)%360-180
+   const normalizedX=wrapLongitude(x)
    const url=new URL('/api/dem?'+new URLSearchParams({lat:String(y),lon:String(normalizedX),resolution:String(resolution)}),self.location.origin).href
     const left=Math.max(west,x),right=Math.min(east,x+1),bottom=Math.max(south,y),top=Math.min(north,y+1)
     const x0=Math.max(0,Math.floor((left-west)/(east-west)*width)),x1=Math.min(width,Math.ceil((right-west)/(east-west)*width)),y0=Math.max(0,Math.floor((north-top)/(north-south)*height)),y1=Math.min(height,Math.ceil((north-bottom)/(north-south)*height))
