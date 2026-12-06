@@ -4,6 +4,7 @@ import{coastView}from'../shared/coastView'
 import {lazy,Suspense,useCallback,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react'
 import {resolveQuality,type QualityPreset} from '@dajiaohuang/orbcraft'
 import {ByteCache} from '@dajiaohuang/orbcraft/data/cache'
+import {singleFlight} from '@dajiaohuang/orbcraft/data/concurrency'
 import {BookOpen,Compass,Globe2,Layers3,List,Map as MapIcon,Minus,Plus,RotateCcw,Search,SlidersHorizontal,X} from 'lucide-react'
 import type {Entity} from '../shared/model'
 import {formatAge,containsAge,MAX_AGE,MIN_AGE,type TimeScale,type TimeWindow} from '../shared/time'
@@ -71,8 +72,8 @@ export default function App(){
     }catch{if(!controller.signal.aborted)setPoliticalStatus('政权疆界暂不可用')}},200)
     return()=>{clearTimeout(timer);controller.abort()}
   },[politicalEnabled,politicalAge,politicalCache])
-  useEffect(()=>{const controller=new AbortController();let loading=false
-    async function load(){if(loading)return;loading=true;try{const response=await fetch('/api/map-layers',{signal:controller.signal,cache:'no-store'});if(!response.ok)throw new Error('Map sources unavailable');const result=await response.json() as GeographySource[];setGeographySources(previous=>JSON.stringify(previous)===JSON.stringify(result)?previous:result)}catch{if(!controller.signal.aborted)setGeographyStatus('地理数据目录暂不可用')}finally{loading=false}}
+  useEffect(()=>{const controller=new AbortController()
+    const load=singleFlight(async()=>{try{const response=await fetch('/api/map-layers',{signal:controller.signal,cache:'no-store'});if(!response.ok)throw new Error('Map sources unavailable');const result=await response.json() as GeographySource[];setGeographySources(previous=>JSON.stringify(previous)===JSON.stringify(result)?previous:result)}catch{if(!controller.signal.aborted)setGeographyStatus('地理数据目录暂不可用')}})
     void load();const interval=setInterval(()=>{if(document.visibilityState==='visible')void load()},30000);return()=>{controller.abort();clearInterval(interval)}
   },[])
   useEffect(()=>{
