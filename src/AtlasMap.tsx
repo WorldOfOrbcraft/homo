@@ -8,6 +8,7 @@ import {mapPath,mountMapView,prepareMapCanvas,type MapViewFrame} from '@dajiaohu
 import {drawPointBubbles,pickMapPath,pickMapPoint,projectMapPoints,type OverlayOptions} from '@dajiaohuang/orbcraft/overlays'
 import {MapPopup} from '@dajiaohuang/orbcraft/react/popup'
 import {LatestFrameScheduler} from '@dajiaohuang/orbcraft/render/worker'
+import {memoLast} from '@dajiaohuang/orbcraft/data/cache'
 import type {Entity} from '../shared/model'
 import{containsAge}from'../shared/time'
 import{frameMatches,type SundaFrame}from'../shared/sundaFrame'
@@ -67,24 +68,22 @@ export function AtlasMap(props:Props){
     let spatialHits:{path:Path2D;line:boolean;id:string;label:string}[]|null=[],viewKey='',hitKey=''
     const spatialPaths=new WeakMap<object,{key:string;path:Path2D|null}>()
     let pointGroups:ReturnType<typeof mapPointGroups>=[]
-    let pointInputs:{entities:Entity[];age:number;selected:string|null;locations:{position:LonLat;id:string;label:string}[]}|undefined,groupInputs:{locations:object;viewKey:string}|undefined
+    // Locations and labels follow the entity data, age and selection; clusters also follow the view. A redraw with those unchanged reuses both.
+    const pointLocations=memoLast((entities:Entity[],age:number,selected:string|null)=>{
+      const locations:{position:LonLat;id:string;label:string}[]=[]
+      for(const e of entities)for(const place of e.places){
+        if(place.dated?!containsAge(place,age):selected!==e.id)continue
+        locations.push({position:[place.lon,place.lat],id:e.id,label:`${e.name} · ${place.label}${place.dated?' · 材料年代窗口，非连续占据':' · 仅定位，年代未定'}`})
+      }
+      return locations
+    })
+    // Keyed by the locations and the view key only; the projection, zoom and selection are fixed by those two.
+    const groupPoints=memoLast((locations:{position:LonLat;id:string;label:string}[],_viewKey:string,current:MapViewFrame,selected:string|null)=>mapPointGroups(projectMapPoints(current.projection,locations),current.camera.zoom,selected),
+      (previous,next)=>previous[0]===next[0]&&previous[1]===next[1])
     function drawPoints(){
       if(!frame)return
       const ctx=prepareMapCanvas(overlay,frame),p=latest.current
-      // Locations and labels follow the entity data, age and selection; clusters also follow the view. A redraw with those unchanged reuses both.
-      let inputs=pointInputs
-      if(!inputs||inputs.entities!==p.entities||inputs.age!==p.age||inputs.selected!==p.selected){
-      const locations:{position:LonLat;id:string;label:string}[]=[]
-      for(const e of p.entities)for(const place of e.places){
-        if(place.dated?!containsAge(place,p.age):p.selected!==e.id)continue
-        locations.push({position:[place.lon,place.lat],id:e.id,label:`${e.name} · ${place.label}${place.dated?' · 材料年代窗口，非连续占据':' · 仅定位，年代未定'}`})
-      }
-      inputs=pointInputs={entities:p.entities,age:p.age,selected:p.selected,locations}
-      }
-      if(groupInputs?.locations!==inputs.locations||groupInputs.viewKey!==viewKey){
-      const candidates=projectMapPoints(frame.projection,inputs.locations)
-      pointGroups=mapPointGroups(candidates,frame.camera.zoom,p.selected);groupInputs={locations:inputs.locations,viewKey}
-      }
+      pointGroups=groupPoints(pointLocations(p.entities,p.age,p.selected),viewKey,frame,p.selected)
       drawPointBubbles(ctx,pointGroups,{selected:p.selected,radius:5,selectedRadius:8,clusterRadius:9,fill:'#6ddab1',stroke:'#d5f7e8',countColor:'#071c18',font:'10px sans-serif'})
     }
     function buildHits(next:MapViewFrame){
