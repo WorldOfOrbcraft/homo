@@ -8,13 +8,14 @@ import{maskPixels,sundaGrid,type CoastGrid}from'../../shared/coastMask'
 import{redPixels,RED_WIDTH,RED_HEIGHT}from'../../shared/redSeaMask'
 import{ByteCache}from'@dajiaohuang/orbcraft/data/cache'
 import{readMaybeGzip}from'@dajiaohuang/orbcraft/data/stream'
-const bands=new ByteCache<MultiPolygon>(3,()=>1),masks=new ByteCache<Uint8Array>(3,()=>1),categories=new ByteCache<Uint8Array>(2,()=>1)
+// Count-bounded by revisioned asset URL: three sensitivity bands, three masks and two Red Sea category grids.
+const bands=ByteCache.count<MultiPolygon,string>(3),masks=ByteCache.count<Uint8Array,string>(3),categories=ByteCache.count<Uint8Array,string>(2)
 // Body and inflated sizes are bounded separately; a gzip header is detected from the bytes because hosts may already have decoded them.
 async function readAsset(url:string,signal:AbortSignal,unavailable:string,encodedBytes:number,decodedBytes:number){
  const response=await fetch(url,{signal});if(!response.ok||!response.body)throw Error(unavailable)
  return new Uint8Array(await readMaybeGzip(response.body,{maximumEncodedBytes:encodedBytes,maximumBytes:decodedBytes,signal}))
 }
-const cached=<T>(cache:ByteCache<T>,url:string,signal:AbortSignal,load:(signal:AbortSignal)=>Promise<T>)=>cache.get({resource:url,version:'',part:''},load,{signal})
+const cached=<T>(cache:ByteCache<T,string>,url:string,signal:AbortSignal,load:(signal:AbortSignal)=>Promise<T>)=>cache.get(url,load,{signal})
 function loadCategories(url:string,signal:AbortSignal){
  return cached(categories,url,signal,async signal=>{const n=RED_WIDTH*RED_HEIGHT,bytes=await readAsset(url,signal,'Topology categories unavailable',n+65536,n);if(bytes.length!==n)throw Error('Invalid topology categories');return bytes})
 }

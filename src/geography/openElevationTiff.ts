@@ -16,13 +16,21 @@ type ElevationTiff = Awaited<ReturnType<typeof openElevationTiff>>
 
 /** Opened TIFF handles bounded by count; their block reads already share the byte-budgeted range cache above.
  * Concurrent opens of one URL share a load, which is aborted only when every caller has aborted.
+ * A handle leaving the cache is closed (a no-op for range-backed handles; their block cache is then released
+ * with the handle), and a handle whose open or read failed is dropped so the next request opens it again.
  */
 export function elevationTiffs(maxEntries: number, cacheSize: number, version?: string) {
-  const handles = new ByteCache<ElevationTiff>(Number.POSITIVE_INFINITY, () => 0, { maxEntries })
+  const handles = ByteCache.count<ElevationTiff>(maxEntries, { onEvict: tiff => { void Promise.resolve(tiff.close()).catch(() => undefined) } })
   const key = (url: string) => ({ resource: url, version: version ?? '', part: '' })
   return {
-    open: (url: string, signal: AbortSignal) => handles.get(key(url), load => openElevationTiff(url, cacheSize, load, version), { signal }),
-    /** Forget a handle whose read failed so the next request opens it again. */
-    forget: (url: string) => { handles.delete(key(url)) },
+    /** Read through the handle for `url`; any failure, including an abort, drops the handle. */
+    async read<T>(url: string, signal: AbortSignal, use: (tiff: ElevationTiff) => Promise<T>): Promise<T> {
+      try {
+        return await use(await handles.get(key(url), load => openElevationTiff(url, cacheSize, load, version), { signal }))
+      } catch (error) {
+        handles.delete(key(url))
+        throw error
+      }
+    },
   }
 }

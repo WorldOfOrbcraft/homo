@@ -29,10 +29,11 @@ self.onmessage=async(event:MessageEvent)=>{
   const outcomes=await mapBounded(tiles,4,async({url,bbox,tileWidth,tileHeight}):Promise<Float32Array|string>=>{
    try{
     signal.throwIfAborted()
-    const read=async()=>{const tiff=await files.open(url,signal);return await tiff.readRasters({bbox,width:tileWidth,height:tileHeight,interleave:true,samples:[0],signal}) as unknown as Float32Array}
-    let raster:Float32Array;try{raster=await read()}catch{files.forget(url);signal.throwIfAborted();raster=await read()}
+    // A failed open or read drops the handle, so the one retry opens the file again.
+    const read=async()=>await files.read(url,signal,tiff=>tiff.readRasters({bbox,width:tileWidth,height:tileHeight,interleave:true,samples:[0],signal})) as unknown as Float32Array
+    let raster:Float32Array;try{raster=await read()}catch{signal.throwIfAborted();raster=await read()}
     return raster
-   }catch(error){files.forget(url);signal.throwIfAborted();return error instanceof Error?error.message:String(error)}
+   }catch(error){signal.throwIfAborted();return error instanceof Error?error.message:String(error)}
   },signal)
   for(let index=0;index<tiles.length;index++){
     const{resolution,x0,y0,tileWidth,tileHeight}=tiles[index],raster=outcomes[index]

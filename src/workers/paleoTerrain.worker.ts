@@ -2,37 +2,47 @@
 import{revisionUrl}from'../../shared/geographyAsset'
 import{terrainPixels}from'../../shared/paleoTerrain'
 import{sampleTerrain,fusedHeight,detailPixels}from'../../shared/terrainDetail'
-import{ByteCache}from'@dajiaohuang/orbcraft/data/cache'
+import{ByteCache,memoLast}from'@dajiaohuang/orbcraft/data/cache'
 import{readMaybeGzip}from'@dajiaohuang/orbcraft/data/stream'
 import{antimeridianOffset}from'@dajiaohuang/orbcraft'
 // Bodies are capped at 32 MB as transmitted (published grids are at most 4.4 MB gzip, 8.3 MB decoded); decoded bytes must be exactly one grid.
 // At most four grids; a 0.25° grid with its ice field is about 8.3 MB, so the byte budget never evicts first.
-const cache=new ByteCache<Float32Array>(64_000_000,values=>values.byteLength,{maxEntries:4})
+const cache=new ByteCache<Float32Array,string>(64_000_000,values=>values.byteLength,{maxEntries:4})
 let latest=0
-// Ocean mask of the last global grid computed here, so a view-only request can refine detail without regenerating that grid.
-let computed:{key:string;ocean:Uint8Array;width:number;height:number;oceanCells:number}|undefined
-let detailController:AbortController|undefined
-function grid(url:string,width:number,height:number){
- return cache.get({resource:url,version:'',part:''},async()=>{const response=await fetch(url);if(!response.ok)throw Error('Paleo-terrain unavailable');const bytes=await readMaybeGzip(response.body,{maximumEncodedBytes:32_000_000,maximumBytes:width*height*8});if(bytes.byteLength!==width*height*8)throw Error('Invalid terrain dimensions');const values=new Float32Array(bytes);if(values.some(v=>!Number.isFinite(v)))throw Error('Invalid terrain values');return values})
+// The last global grid computed here, keyed by its inputs, so a view-only request can refine detail without regenerating that grid.
+// Its pixels are transferred to the page; the ocean mask stays for the detail patch.
+let generated=false
+const computed=memoLast((_key:string,a:Float32Array,b:Float32Array,mix:number,width:number,height:number,waterOffset:number)=>{generated=true;return terrainPixels(a,b,mix,width,height,waterOffset)},(previous,next)=>previous[0]===next[0])
+// Each message aborts the previous request, after the new one has joined the grid loads it needs. A grid load is shared by every
+// request that needs it and is aborted only once none does (the default 'abort'): a superseded epoch stops downloading, while a
+// grid the newest request also brackets keeps loading.
+let active:AbortController|undefined
+function grid(url:string,width:number,height:number,signal:AbortSignal){
+ return cache.get(url,async signal=>{const response=await fetch(url,{signal});if(!response.ok)throw Error('Paleo-terrain unavailable');const bytes=await readMaybeGzip(response.body,{maximumEncodedBytes:32_000_000,maximumBytes:width*height*8,signal});if(bytes.byteLength!==width*height*8)throw Error('Invalid terrain dimensions');const values=new Float32Array(bytes);if(values.some(v=>!Number.isFinite(v)))throw Error('Invalid terrain values');return values},{signal})
 }
 self.onmessage=async(event:MessageEvent)=>{
- const m=event.data;latest=m.id;detailController?.abort()
- if(m.cancel)return
+ const m=event.data,previous=active;latest=m.id;active=undefined
+ if(m.cancel){previous?.abort();return}
+ const controller=new AbortController();active=controller
  try{
   const url=(bp:number)=>revisionUrl(`${m.baseUrl}/${bp}.bin.gz`,m.revision)
-  const[a,b]=await Promise.all([grid(url(m.a),m.width,m.height),grid(url(m.b),m.width,m.height)])
+  const grids=Promise.all([grid(url(m.a),m.width,m.height,controller.signal),grid(url(m.b),m.width,m.height,controller.signal)])
+  previous?.abort()
+  const[a,b]=await grids
   if(latest!==m.id)return
   const key=[m.a,m.b,m.mix,m.waterOffset,m.baseUrl,m.revision,m.width,m.height].join('|')
-  let result=m.reuse&&computed?.key===key?computed:undefined
+  // Reuse only when the page still shows that grid; otherwise its pixels are regenerated and sent again.
+  if(!m.reuse)computed.clear()
+  generated=false
+  const result=computed(key,a,b,m.mix,m.width,m.height,m.waterOffset)
   // `final` marks a reply with no detail patch to follow.
-  if(result)self.postMessage({id:m.id,reused:true,oceanCells:result.oceanCells,final:!m.detail})
-  else{const made=terrainPixels(a,b,m.mix,m.width,m.height,m.waterOffset);result=computed={key,ocean:made.ocean,width:made.width,height:made.height,oceanCells:made.oceanCells};self.postMessage({id:m.id,pixels:made.pixels,width:made.width,height:made.height,oceanCells:made.oceanCells,final:!m.detail},[made.pixels.buffer])}
+  if(!generated)self.postMessage({id:m.id,reused:true,oceanCells:result.oceanCells,final:!m.detail})
+  else self.postMessage({id:m.id,pixels:result.pixels,width:result.width,height:result.height,oceanCells:result.oceanCells,final:!m.detail},[result.pixels.buffer])
   const ocean=result.ocean
   if(!m.detail)return
-  const controller=new AbortController();detailController=controller
   try{
    const{readRelief,refineLand}=await import('../geography/relief')
-   const d=m.detail,base=await grid(url(0),m.width,m.height);let modern=await readRelief(d.bounds,d.width,d.height,d.resolution,d.apiUrl,d.bedTiles,controller.signal),used30=0,used90=0
+   const d=m.detail,base=await grid(url(0),m.width,m.height,controller.signal);let modern=await readRelief(d.bounds,d.width,d.height,d.resolution,d.apiUrl,d.bedTiles,controller.signal),used30=0,used90=0
    if(d.land){const bed=modern,refined=await refineLand(modern,d.bounds,d.width,d.height,d.land,controller.signal);modern=refined.values;used30=refined.used30;used90=refined.used90
     for(let y=0;y<d.height;y++)for(let x=0;x<d.width;x++){const lon=d.bounds[0]+(x+.5)/d.width*(d.bounds[2]-d.bounds[0]),lat=d.bounds[3]-(y+.5)/d.height*(d.bounds[3]-d.bounds[1]);if(sampleTerrain(base,m.width,m.height,lon,lat,m.width*m.height)>=1)modern[y*d.width+x]=bed[y*d.width+x]}
    }
