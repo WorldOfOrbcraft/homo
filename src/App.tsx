@@ -3,6 +3,7 @@ import{sceneCoverage}from'../shared/sceneCoverage'
 import{coastView}from'../shared/coastView'
 import {lazy,Suspense,useCallback,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react'
 import {resolveQuality,type QualityPreset} from '@dajiaohuang/orbcraft'
+import {ByteCache} from '@dajiaohuang/orbcraft/data/cache'
 import {BookOpen,Compass,Globe2,Layers3,List,Map as MapIcon,Minus,Plus,RotateCcw,Search,SlidersHorizontal,X} from 'lucide-react'
 import type {Entity} from '../shared/model'
 import {formatAge,containsAge,MAX_AGE,MIN_AGE,type TimeScale,type TimeWindow} from '../shared/time'
@@ -30,7 +31,8 @@ export default function App(){
   const [age,setAge]=useState(()=>Math.max(MIN_AGE,Math.min(MAX_AGE,initialNumber('age',70000))))
   const [politicalOverride,setPoliticalOverride]=useState<boolean|null>(null)
   const [political,setPolitical]=useState<PoliticalFeature[]>([]),[politicalStatus,setPoliticalStatus]=useState('政权疆界覆盖尚不可用')
-  const politicalCache=useRef(new Map<number,{features:PoliticalFeature[];status:string;loadedAt:number}>())
+  // The four most recently used years, each fresh for 60 s.
+  const [politicalCache]=useState(()=>ByteCache.count<{features:PoliticalFeature[];status:string}>(4,{maxAgeMs:60_000}))
   const [projection,setProjection]=useState<ProjectionId>(()=>params.get('projection')==='orthographic'?'orthographic':params.get('projection')==='mercator'?'mercator':'equal-earth')
   const [qualityPreset,setQualityPreset]=useState<QualityPreset>('balanced')
   const quality=useMemo(()=>resolveQuality({preset:qualityPreset}),[qualityPreset])
@@ -49,9 +51,8 @@ export default function App(){
   const [focus,setFocus]=useState(false)
   const searchInput=useRef<HTMLInputElement>(null),readerTrigger=useRef<HTMLElement|null>(null)
   useEffect(()=>{if(!politicalEnabled){setPolitical([]);return}
-    const cache=politicalCache.current,cached=cache.get(politicalAge)
-    if(cached&&Date.now()-cached.loadedAt<60_000){
-      cache.delete(politicalAge);cache.set(politicalAge,cached)
+    const key={resource:String(politicalAge),version:'',part:''},cached=politicalCache.peek(key,{touch:true})
+    if(cached){
       setPolitical(cached.features);setPoliticalStatus(cached.status);return
     }
     const controller=new AbortController();setPolitical([]);setPoliticalStatus('正在读取政权疆界…')
@@ -65,12 +66,11 @@ export default function App(){
       }
       if(controller.signal.aborted)return
       const status=skipped?`政权疆界覆盖不完整；${skipped} 条几何无法安全显示`:features.length?'政权疆界：覆盖不完整':'该年的政权疆界尚不可用'
-      cache.delete(politicalAge);cache.set(politicalAge,{features,status,loadedAt:Date.now()})
-      if(cache.size>4)cache.delete(cache.keys().next().value!)
+      politicalCache.set(key,{features,status})
       setPolitical(features);setPoliticalStatus(status)
     }catch{if(!controller.signal.aborted)setPoliticalStatus('政权疆界暂不可用')}},200)
     return()=>{clearTimeout(timer);controller.abort()}
-  },[politicalEnabled,politicalAge])
+  },[politicalEnabled,politicalAge,politicalCache])
   useEffect(()=>{const controller=new AbortController();let loading=false
     async function load(){if(loading)return;loading=true;try{const response=await fetch('/api/map-layers',{signal:controller.signal,cache:'no-store'});if(!response.ok)throw new Error('Map sources unavailable');const result=await response.json() as GeographySource[];setGeographySources(previous=>JSON.stringify(previous)===JSON.stringify(result)?previous:result)}catch{if(!controller.signal.aborted)setGeographyStatus('地理数据目录暂不可用')}finally{loading=false}}
     void load();const interval=setInterval(()=>{if(document.visibilityState==='visible')void load()},30000);return()=>{controller.abort();clearInterval(interval)}
