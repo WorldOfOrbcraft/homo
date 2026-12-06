@@ -2,7 +2,7 @@ import{revisionUrl}from'../../shared/geographyAsset'
 import type{MultiLineString}from'geojson'
 import type{Bounds,GeographySource}from'../../shared/geography'
 import{decodeCoast}from'../../shared/coastBinary'
-import{adjacentCoastTiles}from'../../shared/coastTiles'
+import{adjacentCoastTiles,coastTileNames}from'../../shared/coastTiles'
 import{ByteCache}from'@dajiaohuang/orbcraft/data/cache'
 import{lazyOnce,mapBounded,type Lazy}from'@dajiaohuang/orbcraft/data/concurrency'
 import{readMaybeGzip}from'@dajiaohuang/orbcraft/data/stream'
@@ -19,8 +19,7 @@ export async function coastlineChunks(source:GeographySource,bounds:Bounds,zoom:
  if(zoom<4)return[await loadCoast(revisionUrl(source.data.overviewPackedUrl??base+'/overview.json.gz',source.updatedAt),signal)]
  const indexUrl=revisionUrl(source.data.tileIndexUrl!,source.updatedAt);if(!indexes.has(indexUrl))indexes.set(indexUrl,lazyOnce(async()=>{const response=await fetch(indexUrl);if(!response.ok)throw new Error('Coastline index failed');return await response.json() as{files:string[]}}))
  const index=await indexes.get(indexUrl)!(),available=new Set(index.files),urls=new Set<string>()
- const[west,south,east,north]=bounds
- for(let x=Math.floor((west+180)/5);x<=Math.floor((east+180)/5);x++)for(let y=Math.max(0,Math.floor((south+90)/5));y<=Math.min(35,Math.floor((north+90)/5));y++){const name=`${((x%72)+72)%72}-${y}.json.gz`;if(available.has(name))urls.add(revisionUrl(base+'/'+name,source.updatedAt))}
+ for(const name of coastTileNames(bounds))if(available.has(name))urls.add(revisionUrl(base+'/'+name,source.updatedAt))
  const list=[...urls];if(list.length>160)return[await loadCoast(revisionUrl(source.data.overviewPackedUrl??base+'/overview.json.gz',source.updatedAt),signal)]
  return mapBounded(list,6,url=>loadCoast(url,signal),signal)
 }
