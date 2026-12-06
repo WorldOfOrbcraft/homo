@@ -7,14 +7,12 @@ import type{MultiPolygon}from'geojson'
 import{maskPixels,sundaGrid,type CoastGrid}from'../../shared/coastMask'
 import{redPixels,RED_WIDTH,RED_HEIGHT}from'../../shared/redSeaMask'
 import{ByteCache}from'@dajiaohuang/orbcraft/data/cache'
-import{decodeGzipBytes,readBoundedStream}from'@dajiaohuang/orbcraft/data/stream'
-import{isGzip}from'@dajiaohuang/orbcraft/data/verified'
+import{readMaybeGzip}from'@dajiaohuang/orbcraft/data/stream'
 const bands=new ByteCache<MultiPolygon>(3,()=>1),masks=new ByteCache<Uint8Array>(3,()=>1),categories=new ByteCache<Uint8Array>(2,()=>1)
 // Body and inflated sizes are bounded separately; a gzip header is detected from the bytes because hosts may already have decoded them.
 async function readAsset(url:string,signal:AbortSignal,unavailable:string,encodedBytes:number,decodedBytes:number){
  const response=await fetch(url,{signal});if(!response.ok||!response.body)throw Error(unavailable)
- const bytes=new Uint8Array(await readBoundedStream(response.body,encodedBytes,signal))
- return isGzip(bytes)?new Uint8Array(await decodeGzipBytes(bytes,decodedBytes,signal)):bytes
+ return new Uint8Array(await readMaybeGzip(response.body,{maximumEncodedBytes:encodedBytes,maximumBytes:decodedBytes,signal}))
 }
 const cached=<T>(cache:ByteCache<T>,url:string,signal:AbortSignal,load:(signal:AbortSignal)=>Promise<T>)=>cache.get({resource:url,version:'',part:''},load,{signal})
 function loadCategories(url:string,signal:AbortSignal){
