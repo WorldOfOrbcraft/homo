@@ -1,3 +1,4 @@
+import{nearestIndexLinear}from'@dajiaohuang/orbcraft/data/shards'
 import type{GeographySource}from'./geography'
 export function coastEpoch(source:GeographySource|undefined,age:number){
  const d=source?.data,oldest=Number(d?.older_bp),youngest=Number(d?.younger_bp)
@@ -8,7 +9,7 @@ export function coastEpoch(source:GeographySource|undefined,age:number){
  }
  if(Array.isArray(d.epochs_bp)){
   const epochs=d.epochs_bp.filter((v):v is number=>typeof v==='number'&&Number.isFinite(v)&&v<=oldest&&v>=youngest)
-  return epochs.length?epochs.reduce((best,bp)=>Math.abs(bp-age)<Math.abs(best-age)?bp:best):null
+  return epochs.length?epochs[nearestIndexLinear(epochs,age)]:null
  }
  const step=Number(d.time_step_bp)
  if(!Number.isFinite(step)||step<=0)return null
