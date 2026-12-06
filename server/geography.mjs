@@ -1,8 +1,13 @@
-import{abortOnClose,parseBbox,parseByteRange,rangeRequestHeaders,relayValidator}from'@dajiaohuang/orbcraft/server'
+import{abortOnClose,cacheHeaders,parseBbox,parseByteRange,rangeRequestHeaders,relayValidator}from'@dajiaohuang/orbcraft/server'
 import{readBoundedStream}from'@dajiaohuang/orbcraft/data/stream'
 import{retry}from'@dajiaohuang/orbcraft/data/concurrency'
 import{fetchWithRetry}from'@dajiaohuang/orbcraft/data/verified'
 const WMS='https://wms.gebco.net/mapserv'
+// Terrain images: browsers keep an hour and may serve stale for a day; the Vercel CDN keeps a day.
+const TERRAIN_CACHE=cacheHeaders({public:true,maxAge:3600,staleWhileRevalidate:86400},{public:true,maxAge:86400})
+// DEM and relief byte ranges: only the browser keeps them, for a day; the CDN never stores them.
+const RANGE_CACHE=cacheHeaders({maxAge:86400},{noStore:true})
+const setHeaders=(res,headers)=>{for(const[name,value]of Object.entries(headers))res.setHeader(name,value)}
 const INVALID_TERRAIN='Invalid terrain bounds or image size'
 // Read a body under its attempt's signal; a body over the limit throws and is answered with 502.
 const readBody=async(response,limit,signal)=>Buffer.from(response.body?await readBoundedStream(response.body,limit,signal):new ArrayBuffer(0))
@@ -26,8 +31,7 @@ export async function serveTerrain(url,res){
   if(!response.ok||!response.headers.get('content-type')?.startsWith('image/'))throw new Error('Terrain upstream unavailable')
   const bytes=await readBody(response,8_000_000,signal)
   res.setHeader('Content-Type',response.headers.get('content-type'))
-  res.setHeader('Cache-Control','public, max-age=3600, stale-while-revalidate=86400')
-  res.setHeader('Vercel-CDN-Cache-Control','public, max-age=86400')
+  setHeaders(res,TERRAIN_CACHE)
   res.statusCode=200;res.end(bytes)
  }catch{if(!res.destroyed&&!res.writableEnded){res.statusCode=502;res.end(JSON.stringify({error:'GEBCO terrain service temporarily unavailable'}))}}finally{cancellation.dispose()}
 }
@@ -48,7 +52,7 @@ export async function serveDem(url,req,res){
   if(response.status!==206)throw new Error('DEM byte ranges unavailable')
   const bytes=await readBody(response,2_000_001,signal)
   relayValidator(response,res)
-  res.setHeader('Content-Type','image/tiff');res.setHeader('Content-Range',response.headers.get('content-range'));res.setHeader('Accept-Ranges','bytes');res.setHeader('Cache-Control','private, max-age=86400');res.setHeader('Vercel-CDN-Cache-Control','no-store');res.statusCode=206;res.end(bytes)
+  res.setHeader('Content-Type','image/tiff');res.setHeader('Content-Range',response.headers.get('content-range'));res.setHeader('Accept-Ranges','bytes');setHeaders(res,RANGE_CACHE);res.statusCode=206;res.end(bytes)
  }catch{if(!res.destroyed&&!res.writableEnded){res.statusCode=502;res.end(JSON.stringify({error:'DEM range temporarily unavailable'}))}}finally{cancellation.dispose()}
 }
 export function reliefUrl(url){
@@ -70,6 +74,6 @@ async function serveRelief(url,req,res){
   if(response.status!==206)throw Error('Relief range unavailable')
   const bytes=await readBody(response,2_000_001,signal)
   relayValidator(response,res)
-  res.setHeader('Content-Type','image/tiff');res.setHeader('Content-Range',response.headers.get('content-range'));res.setHeader('Accept-Ranges','bytes');res.setHeader('Cache-Control','private, max-age=86400');res.setHeader('Vercel-CDN-Cache-Control','no-store');res.statusCode=206;res.end(bytes)
+  res.setHeader('Content-Type','image/tiff');res.setHeader('Content-Range',response.headers.get('content-range'));res.setHeader('Accept-Ranges','bytes');setHeaders(res,RANGE_CACHE);res.statusCode=206;res.end(bytes)
  }catch{if(!res.destroyed&&!res.writableEnded){res.statusCode=502;res.end(JSON.stringify({error:'ETOPO relief temporarily unavailable'}))}}finally{cancellation.dispose()}
 }

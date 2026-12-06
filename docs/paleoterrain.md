@@ -35,7 +35,7 @@ The downloaded archive is local and ignored: `.local/paleoterrain/raw/paleomist.
 `.local/paleoterrain/receipt.json`. Published assets contain north-first Float32 LE
 surface followed by grounded ice, retaining original nodes and duplicate dateline
 endpoints. The worker averages four nodes into each output cell centre. Only the
-two required epochs are requested; its decoded cache holds at most four grids.
+two required epochs are requested; its decoded cache holds at most four grids, and a grid download that no current request still needs is cancelled.
 
 ## Fine terrain fusion
 
