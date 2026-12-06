@@ -3,8 +3,8 @@ import{revisionUrl}from'../../shared/geographyAsset'
 import{terrainPixels}from'../../shared/paleoTerrain'
 import{sampleTerrain,fusedHeight,detailPixels}from'../../shared/terrainDetail'
 import{ByteCache}from'@dajiaohuang/orbcraft/data/cache'
-import{decodeGzipBytes}from'@dajiaohuang/orbcraft/data/stream'
-import{isGzip}from'@dajiaohuang/orbcraft/data/verified'
+import{readMaybeGzip}from'@dajiaohuang/orbcraft/data/stream'
+// Bodies are capped at 32 MB as transmitted (published grids are at most 4.4 MB gzip, 8.3 MB decoded); decoded bytes must be exactly one grid.
 // At most four grids; a 0.25° grid with its ice field is about 8.3 MB, so the byte budget never evicts first.
 const cache=new ByteCache<Float32Array>(64_000_000,values=>values.byteLength,{maxEntries:4})
 let latest=0
@@ -12,7 +12,7 @@ let latest=0
 let computed:{key:string;ocean:Uint8Array;width:number;height:number;oceanCells:number}|undefined
 let detailController:AbortController|undefined
 function grid(url:string,width:number,height:number){
- return cache.get({resource:url,version:'',part:''},async()=>{const response=await fetch(url);if(!response.ok)throw Error('Paleo-terrain unavailable');let bytes=await response.arrayBuffer();if(isGzip(bytes))bytes=await decodeGzipBytes(bytes,width*height*8);if(bytes.byteLength!==width*height*8)throw Error('Invalid terrain dimensions');const values=new Float32Array(bytes);if(values.some(v=>!Number.isFinite(v)))throw Error('Invalid terrain values');return values})
+ return cache.get({resource:url,version:'',part:''},async()=>{const response=await fetch(url);if(!response.ok)throw Error('Paleo-terrain unavailable');const bytes=await readMaybeGzip(response.body,{maximumEncodedBytes:32_000_000,maximumBytes:width*height*8});if(bytes.byteLength!==width*height*8)throw Error('Invalid terrain dimensions');const values=new Float32Array(bytes);if(values.some(v=>!Number.isFinite(v)))throw Error('Invalid terrain values');return values})
 }
 self.onmessage=async(event:MessageEvent)=>{
  const m=event.data;latest=m.id;detailController?.abort()
