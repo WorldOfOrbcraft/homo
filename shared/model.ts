@@ -1,6 +1,6 @@
-import type { AgeInterval } from '@dajiaohuang/orbcraft/content'
+import type { AgeInterval, EventKind, Measure } from '@dajiaohuang/orbcraft/content'
 
-export const kinds = ['taxon', 'environment', 'migration', 'culture', 'population', 'site', 'language', 'ethnicity','geological-period','climate-event','environmental-event','environmental-series','haplogroup','ancestry','ancient-sample','admixture'] as const
+export const kinds = ['taxon', 'environment', 'migration', 'culture', 'population', 'site', 'language', 'ethnicity','geological-period','climate-event','environmental-event','environmental-series','historical-event','haplogroup','ancestry','ancient-sample','admixture'] as const
 export type Kind = typeof kinds[number]
 export interface HaplogroupRecord {
   marker: 'Y' | 'mtDNA'; treeVersion: string; parentId?: string;
@@ -8,6 +8,10 @@ export interface HaplogroupRecord {
 }
 export interface AncestryRecord { samples: string[]; method: string }
 export interface AncientSampleRecord { ageBasis: AgeInterval['basis']; siteId?: string; yDNA?: string; mtDNA?: string }
+export interface EventMeasure extends Omit<Measure,'claimId'|'scope'|'method'> {
+  scope: string; method: string; sourceId: string; locator: string;
+}
+export interface AtlasEvent { kind: EventKind; basis: AgeInterval['basis']; measures: EventMeasure[] }
 export interface Source { id: string; title: string; url: string; publisher: string; accessed: string; locator: string; citation?:string }
 export interface Place { label: string; lat: number; lon: number; coordinateType: 'modern'; sourceIds: string[]; older: number|null; younger: number|null; dated:boolean;dateNote:string }
 export interface Entity {
@@ -15,6 +19,7 @@ export interface Entity {
   older: number|null; younger: number|null; dateNote: string; regions: string[];
   sourceIds: string[]; body:string; places: Place[]; series?:EnvironmentalSeries[];updatedAt?:string;
   haplogroup?: HaplogroupRecord; ancestry?: AncestryRecord; ancientSample?: AncientSampleRecord;
+  event?: AtlasEvent;
 }
 export interface Article {entity:Entity;sources:Source[];revision:string}
 export interface EnvironmentalSeries {name:string;unit:string;time_unit?:string;reference_level?:string;method?:string;points:[number,number][];uncertainty?:[number,number,number][]}
