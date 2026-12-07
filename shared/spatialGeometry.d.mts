@@ -1,4 +1,7 @@
 import type{Geometry}from'geojson'
+export type IceScenario='optimal'|'min'|'max'
+export const iceExtentRoles:Readonly<Record<IceScenario,string>>
+export function isIceScenario(value:unknown):value is IceScenario
 export const spatialRoles:readonly string[]
 export interface PositionMessages{line:string;position:string;unclosed:string;tooLarge?:string}
 export function collectPositions(coords:unknown,points:[number,number][],options:{minimum:number;closed?:boolean;maximumPoints?:number;messages:PositionMessages}):void

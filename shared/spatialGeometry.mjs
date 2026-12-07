@@ -1,4 +1,10 @@
-export const spatialRoles=['migration-route','distribution','cultural-area','language-area','religion-area','ice-extent-area','model-activity-area']
+export const iceExtentRoles={
+ optimal:'ice-extent-area',
+ min:'minimum-ice-extent-area',
+ max:'maximum-ice-extent-area',
+}
+export const isIceScenario=value=>typeof value==='string'&&Object.hasOwn(iceExtentRoles,value)
+export const spatialRoles=['migration-route','distribution','cultural-area','language-area','religion-area','model-activity-area',...Object.values(iceExtentRoles)]
 // Shared by spatial records and political boundaries; each caller keeps its own messages and limits.
 // Check one line or ring of [longitude,latitude] positions and append them to `points`.
 export function collectPositions(coords,points,{minimum,closed=false,maximumPoints=Infinity,messages}){
