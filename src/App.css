@@ -28,3 +28,5 @@
 .sensitivity-error{position:absolute;left:12px;bottom:200px;max-width:min(440px,90vw);padding:10px;background:#302820;color:#ffdbad;z-index:4;font-size:12px}
 
 .coast-map-bar{position:absolute;top:108px;left:16px;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:min(620px,calc(100vw - 88px));padding:10px 12px;background:#0b1b21ed;border:1px solid #345058;border-radius:10px;color:#d5e5df;font-size:12px}.coast-map-bar label{display:flex;align-items:center;gap:6px;white-space:nowrap}.coast-map-bar select{min-width:0;max-width:270px;flex:1;background:#10272d;color:inherit;border:1px solid #345058;border-radius:5px;padding:6px}.coast-map-bar button{background:transparent;color:#7ed7b4;border:0;cursor:pointer}.coast-map-bar small{flex-basis:100%;color:#a7bbb5;font-size:10px}@media(max-width:700px){.coast-map-bar{top:98px;left:10px;gap:6px;padding:8px;max-width:calc(100vw - 76px)}.coast-map-bar select{max-width:180px;font-size:11px}}
+
+@media(max-width:400px){.atlas-header .atlas-nav button{min-width:34px;padding-inline:7px}.atlas-header .brand-panel{padding-right:7px;gap:2px}}

@@ -1,0 +1,73 @@
+.lineage-panel {
+  position: absolute;
+  z-index: 89;
+  top: 82px;
+  right: 68px;
+  width: min(420px, calc(100vw - 92px));
+  max-height: calc(100dvh - var(--timeline-height) - 112px);
+  overflow: auto;
+  padding: 14px 16px;
+  background: var(--color-surface);
+  font-size: 12px;
+}
+
+.lineage-panel canvas {
+  display: block;
+  width: 100%;
+  height: clamp(140px, 25vh, 250px);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  touch-action: none;
+}
+
+.lineage-panel button, .lineage-panel select {
+  min-height: 40px;
+  padding: 4px 9px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.lineage-panel button[aria-pressed=true] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.lineage-panel p, .lineage-panel small {
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.lineage-panel ul {
+  list-style: none;
+  padding: 0;
+}
+
+.lineage-panel li {
+  border-top: 1px solid var(--color-border);
+  padding-top: 8px;
+  margin-bottom: 8px;
+}
+
+.lineage-panel li small {
+  display: block;
+  margin: 3px 0 6px;
+}
+
+.lineage-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+@media (max-width: 700px) {
+  .lineage-panel {
+    top: 106px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-height: calc(100dvh - var(--timeline-height) - 136px);
+  }
+}
