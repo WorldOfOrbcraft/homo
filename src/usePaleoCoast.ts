@@ -8,7 +8,7 @@ import type{SensitivityRaster}from'./geography/SensitivityLayer'
 import{coastEpoch}from'../shared/coastEpoch'
 import{redSelection,type RedCase}from'../shared/redSeaMask'
 import{LatestFrameScheduler}from'@dajiaohuang/orbcraft/render/worker'
-import{useDebouncedCallback}from'@dajiaohuang/orbcraft/react'
+import{useDebouncedCallback}from'@dajiaohuang/orbcraft/react/hooks'
 type PaleoResult={shape?:MultiLineString;band?:MultiPolygon;bandImage?:ImageBitmap;bandRaster?:SensitivityRaster;error?:string;backgroundError?:string;bandError?:string}
 type PaleoRequest={key:string;bp:number;frameKey:string;sent:string;message:Record<string,unknown>}
 export function usePaleoCoast(sources:GeographySource[],enabled:boolean,age:number,view:Camera,projection:ProjectionId,sourceId='',viewport:{width:number;height:number}){

@@ -1,7 +1,7 @@
 import{useEffect,useMemo,useState}from'react'
 import{LatestRequest}from'@dajiaohuang/orbcraft'
 import{fetchJson}from'@dajiaohuang/orbcraft/data/verified'
-import{useDebouncedCallback}from'@dajiaohuang/orbcraft/react'
+import{useDebouncedCallback}from'@dajiaohuang/orbcraft/react/hooks'
 import type{Feature,LineString,MultiLineString,Polygon,MultiPolygon}from'geojson'
 import type{Camera,ProjectionId,Viewport}from'../shared/map'
 import{visibleBounds}from'../shared/geography'

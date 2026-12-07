@@ -4,8 +4,8 @@ import{coastView}from'../shared/coastView'
 import {lazy,Suspense,useCallback,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react'
 import {LatestRequest,resolveQuality,type QualityPreset} from '@dajiaohuang/orbcraft'
 import {ByteCache,ConditionalResource} from '@dajiaohuang/orbcraft/data/cache'
-import {frameCoalesce,singleFlight} from '@dajiaohuang/orbcraft/data/concurrency'
-import {useDebouncedCallback} from '@dajiaohuang/orbcraft/react'
+import {frameCoalesce,poll} from '@dajiaohuang/orbcraft/data/concurrency'
+import {useDebouncedCallback} from '@dajiaohuang/orbcraft/react/hooks'
 import {fetchJson} from '@dajiaohuang/orbcraft/data/verified'
 import {BookOpen,Compass,Globe2,Layers3,List,Map as MapIcon,Minus,Plus,RotateCcw,Search,SlidersHorizontal,X} from 'lucide-react'
 import type {Entity} from '../shared/model'
@@ -80,9 +80,10 @@ export default function App(){
     loadPolitical(politicalAge)
     return()=>{loadPolitical.cancel();politicalRequest.cancel()}
   },[politicalEnabled,politicalAge,politicalCache,politicalRequest,loadPolitical])
-  useEffect(()=>{const controller=new AbortController()
-    const load=singleFlight(async()=>{try{const{value}=await mapLayers.refresh(controller.signal);setGeographySources(previous=>previous.length||value.length?value:previous)}catch{if(!controller.signal.aborted)setGeographyStatus('地理数据目录暂不可用')}})
-    void load();const interval=setInterval(()=>{if(document.visibilityState==='visible')void load()},30000);return()=>{controller.abort();clearInterval(interval)}
+  // Map sources are polled every 30 s while the page is visible, and at once when it becomes visible again; overlapping runs join.
+  useEffect(()=>{
+    const poller=poll(async signal=>{const{value}=await mapLayers.refresh(signal);setGeographySources(previous=>previous.length||value.length?value:previous)},30000,{whenVisible:true,onError:()=>setGeographyStatus('地理数据目录暂不可用')})
+    return()=>poller.stop()
   },[mapLayers])
   useEffect(()=>{
     const url=new URL(location.href);url.searchParams.set('lat',view.center[0].toFixed(4));url.searchParams.set('lon',view.center[1].toFixed(4));url.searchParams.set('zoom',view.zoom.toFixed(3));url.searchParams.set('projection',projection);history.replaceState(null,'',url)
