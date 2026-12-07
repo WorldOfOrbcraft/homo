@@ -2,7 +2,7 @@ import{useSpatialScene}from'./useSpatialScene'
 import{sceneCoverage}from'../shared/sceneCoverage'
 import{coastView}from'../shared/coastView'
 import {lazy,Suspense,useCallback,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react'
-import {resolveQuality,type QualityPreset} from '@dajiaohuang/orbcraft'
+import {LatestRequest,resolveQuality,type QualityPreset} from '@dajiaohuang/orbcraft'
 import {ByteCache,ConditionalResource} from '@dajiaohuang/orbcraft/data/cache'
 import {singleFlight} from '@dajiaohuang/orbcraft/data/concurrency'
 import {BookOpen,Compass,Globe2,Layers3,List,Map as MapIcon,Minus,Plus,RotateCcw,Search,SlidersHorizontal,X} from 'lucide-react'
@@ -34,6 +34,8 @@ export default function App(){
   const [political,setPolitical]=useState<PoliticalFeature[]>([]),[politicalStatus,setPoliticalStatus]=useState('政权疆界覆盖尚不可用')
   // The four most recently used years, each fresh for 60 s; requests for a year already loading join that load, which is aborted once every request left.
   const [politicalCache]=useState(()=>ByteCache.count<{features:PoliticalFeature[];status:string},number>(4,{maxAgeMs:60_000}))
+  // Only the newest year's load is shown; a superseded one is aborted.
+  const [politicalRequest]=useState(()=>new LatestRequest<{features:PoliticalFeature[];status:string}>())
   // Map sources are polled without validators; a body equal to the previous one keeps the previous array, so consumers compare by identity.
   // An empty first reply also keeps the initial empty array.
   const [mapLayers]=useState(()=>new ConditionalResource<GeographySource[]>('/api/map-layers',{init:{cache:'no-store'},equals:(previous,next)=>JSON.stringify(previous)===JSON.stringify(next),createError:()=>new Error('Map sources unavailable'),parse:async response=>await response.json() as GeographySource[]}))
@@ -59,9 +61,8 @@ export default function App(){
     if(cached){
       setPolitical(cached.features);setPoliticalStatus(cached.status);return
     }
-    const controller=new AbortController();setPolitical([]);setPoliticalStatus('正在读取政权疆界…')
-    const timer=setTimeout(async()=>{try{
-      const {features,status}=await politicalCache.get(politicalAge,async signal=>{
+    setPolitical([]);setPoliticalStatus('正在读取政权疆界…')
+    const timer=setTimeout(()=>{politicalRequest.run(signal=>politicalCache.get(politicalAge,async signal=>{
         const features:PoliticalFeature[]=[];let skipped=0,offset:number|null=0
         while(offset!==null){
           const response=await fetch(`/api/political-geometry?bp=${politicalAge}&bbox=-180,-90,180,90&offset=${offset}`,{signal});if(!response.ok)throw new Error('unavailable')
@@ -70,12 +71,10 @@ export default function App(){
           offset=page.nextOffset??null
         }
         return {features,status:skipped?`政权疆界覆盖不完整；${skipped} 条几何无法安全显示`:features.length?'政权疆界：覆盖不完整':'该年的政权疆界尚不可用'}
-      },{signal:controller.signal})
-      if(controller.signal.aborted)return
-      setPolitical(features);setPoliticalStatus(status)
-    }catch{if(!controller.signal.aborted)setPoliticalStatus('政权疆界暂不可用')}},200)
-    return()=>{clearTimeout(timer);controller.abort()}
-  },[politicalEnabled,politicalAge,politicalCache])
+      },{signal}),({features,status})=>{setPolitical(features);setPoliticalStatus(status)})
+      .catch(()=>setPoliticalStatus('政权疆界暂不可用'))},200)
+    return()=>{clearTimeout(timer);politicalRequest.cancel()}
+  },[politicalEnabled,politicalAge,politicalCache,politicalRequest])
   useEffect(()=>{const controller=new AbortController()
     const load=singleFlight(async()=>{try{const{value}=await mapLayers.refresh(controller.signal);setGeographySources(previous=>previous.length||value.length?value:previous)}catch{if(!controller.signal.aborted)setGeographyStatus('地理数据目录暂不可用')}})
     void load();const interval=setInterval(()=>{if(document.visibilityState==='visible')void load()},30000);return()=>{controller.abort();clearInterval(interval)}

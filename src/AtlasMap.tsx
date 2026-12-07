@@ -8,7 +8,7 @@ import {mapPath,mountMapView,prepareMapCanvas,type MapViewFrame} from '@dajiaohu
 import {drawPointBubbles,pickMapPath,pickMapPoint,projectMapPoints,type OverlayOptions} from '@dajiaohuang/orbcraft/overlays'
 import {MapPopup} from '@dajiaohuang/orbcraft/react/popup'
 import {LatestFrameScheduler} from '@dajiaohuang/orbcraft/render/worker'
-import {memoLast} from '@dajiaohuang/orbcraft/data/cache'
+import {memoLast,memoWeak} from '@dajiaohuang/orbcraft/data/cache'
 import type {Entity} from '../shared/model'
 import{containsAge}from'../shared/time'
 import{frameMatches,type SundaFrame}from'../shared/sundaFrame'
@@ -66,7 +66,8 @@ export function AtlasMap(props:Props){
     const canvas=base.current!,overlay=points.current!,container=host.current!
     let frame:MapViewFrame|undefined,interacting=false,width=0,height=0
     let spatialHits:{path:Path2D;line:boolean;id:string;label:string}[]|null=[],viewKey='',hitKey=''
-    const spatialPaths=new WeakMap<object,{key:string;path:Path2D|null}>()
+    // One hit path per geometry object, rebuilt when the hit key changes; entries go away with their geometry.
+    const spatialPath=memoWeak((geometry:SpatialFeature['geometry'],_hitKey:string,hitPath:ReturnType<typeof mapPath>)=>{const svg=hitPath(geometry);return svg?new Path2D(svg):null},(previous,next)=>previous[0]===next[0])
     let pointGroups:ReturnType<typeof mapPointGroups>=[]
     // Locations and labels follow the entity data, age and selection; clusters also follow the view. A redraw with those unchanged reuses both.
     const pointLocations=memoLast((entities:Entity[],age:number,selected:string|null)=>{
@@ -88,7 +89,7 @@ export function AtlasMap(props:Props){
     }
     function buildHits(next:MapViewFrame){
       const hitPath=mapPath(next),hits:NonNullable<typeof spatialHits>=[]
-      for(const feature of latest.current.spatial){const line=feature.geometry.type==='LineString'||feature.geometry.type==='MultiLineString';let cached=spatialPaths.get(feature.geometry);if(cached?.key!==hitKey){const svg=hitPath(feature.geometry);cached={key:hitKey,path:svg?new Path2D(svg):null};spatialPaths.set(feature.geometry,cached)}if(cached.path)hits.push({path:cached.path,line,id:feature.properties.entityId,label:feature.properties.name+' · '+feature.properties.description})}
+      for(const feature of latest.current.spatial){const line=feature.geometry.type==='LineString'||feature.geometry.type==='MultiLineString';const path=spatialPath(feature.geometry,hitKey,hitPath);if(path)hits.push({path,line,id:feature.properties.entityId,label:feature.properties.name+' · '+feature.properties.description})}
       return hits
     }
     function draw(next:MapViewFrame){

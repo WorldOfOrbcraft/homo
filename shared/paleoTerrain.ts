@@ -1,5 +1,6 @@
 import{timeBracket}from'@dajiaohuang/orbcraft'
 import{floodFill}from'@dajiaohuang/orbcraft/terrain'
+import{antimeridianOffset}from'@dajiaohuang/orbcraft'
 export function terrainBracket(age:number,epochs:number[]):[number,number,number]|null{
  const bracket=Number.isFinite(age)?timeBracket(epochs.map(time=>({time,value:time})),age,true):null
  return bracket&&[bracket.a,bracket.b,bracket.mix]
@@ -20,7 +21,7 @@ export function terrainPixels(a:Float32Array,b:Float32Array,mix:number,width:num
   const ia=sample(a,x,y,nodes),ib=sample(b,x,y,nodes);ice[i]=Math.max(0,ia+(ib-ia)*mix)
  }
  // Explicit open-ocean coordinates avoid declaring deep inland basins ocean.
- const seedCells=seeds.map(([lon,lat])=>Math.min(rows-1,Math.max(0,Math.floor((90-lat)/180*rows)))*cols+Math.min(cols-1,Math.max(0,Math.floor((lon+180)/360*cols))))
+ const seedCells=seeds.map(([lon,lat])=>Math.min(rows-1,Math.max(0,Math.floor((90-lat)/180*rows)))*cols+Math.min(cols-1,Math.floor(antimeridianOffset(lon)/360*cols)))
  // Submerged, ice-free cells joined to a seed; the grid wraps at the dateline.
  const{filled:ocean,cells:oceanCells}=floodFill(cols,rows,i=>elevations[i]<0&&ice[i]<1,seedCells,{wrapX:true})
  const pixels=new Uint8Array(count*4)

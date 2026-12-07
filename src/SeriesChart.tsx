@@ -2,6 +2,7 @@ import{useMemo,useState}from'react'
 import type{EnvironmentalSeries}from'../shared/model'
 import{prepareSeries}from'../shared/series'
 import{formatAge}from'../shared/time'
+import{lowerBound}from'@dajiaohuang/orbcraft/data/shards'
 export function SeriesChart({series}:{series:EnvironmentalSeries}){
  const[recent,setRecent]=useState(false),[selected,setSelected]=useState<number|null>(null)
  const layout=useMemo(()=>prepareSeries(series.points,recent),[series,recent])
@@ -12,7 +13,7 @@ export function SeriesChart({series}:{series:EnvironmentalSeries}){
  return <figure className="series-chart"><figcaption><strong>{series.name}</strong><label>范围 <select value={recent?'recent':'all'} onChange={e=>{setRecent(e.target.value==='recent');setSelected(null)}}><option value="all">完整序列</option><option value="recent">最近 15 万年</option></select></label></figcaption>
  <svg viewBox="0 0 560 218" role="slider" tabIndex={0} aria-label={`${series.name}，浏览数据点`} aria-valuemin={youngest} aria-valuemax={oldest} aria-valuenow={active[0]} aria-valuetext={`${formatAge(active[0])}：${active[1]} ${series.unit}`}
  onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setSelected(Math.max(0,Math.min(points.length-1,(selected??0)+(e.key==='ArrowRight'?1:-1))))}}}
- onPointerMove={e=>{const bounds=e.currentTarget.getBoundingClientRect(),age=oldest-Math.max(0,Math.min(1,(560*(e.clientX-bounds.left)/bounds.width-42)/492))*(oldest-youngest);let lo=0,hi=points.length-1;while(lo<hi){const mid=Math.floor((lo+hi)/2);if(points[mid][0]>age)lo=mid+1;else hi=mid}setSelected(lo)}}>
+ onPointerMove={e=>{const bounds=e.currentTarget.getBoundingClientRect(),age=oldest-Math.max(0,Math.min(1,(560*(e.clientX-bounds.left)/bounds.width-42)/492))*(oldest-youngest);setSelected(Math.min(points.length-1,lowerBound(points,-age,point=>-point[0])))}}>
  {[0,.5,1].map(t=><g key={t}><line x1="42" x2="534" y1={18+t*160} y2={18+t*160} stroke="#2a4248"/><text x="38" y={22+t*160} textAnchor="end">{(max-t*span).toFixed(0)}</text></g>)}
  {min<0&&max>0&&<line x1="42" x2="534" y1={y(0)} y2={y(0)} stroke="#718f95" strokeDasharray="4 4"/>}
  <path d={path} fill="none" stroke="#6ddab1" strokeWidth="1.4"/>
