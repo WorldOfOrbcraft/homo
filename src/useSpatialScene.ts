@@ -34,7 +34,9 @@ export function useSpatialScene(age:number,view:Camera,projection:ProjectionId,s
   return visible.length===state.features.length?state.features:visible.length?visible:noFeatures
  },[state,key,allowed])
  const ice=features.some(feature=>feature.properties.role==='ice-extent-area')
- const other=features.some(feature=>feature.properties.role!=='ice-extent-area')
- const status=ice?(other?'浅蓝：重建冰缘 · 另有路线或分布资料':'浅蓝：重建冰缘（最近作者时间片）'):other?'路线与分布：有资料覆盖，范围不代表确定边界':state.features.length?'当前筛选无可见时空图层':state.status
+ const model=features.some(feature=>feature.properties.role==='model-activity-area')
+ const other=features.some(feature=>!['ice-extent-area','model-activity-area'].includes(feature.properties.role))
+ const legends=[ice&&'浅蓝：重建冰缘（最近作者时间片）',model&&'橙色：模拟全期累计高活动区',other&&'路线与分布：范围不代表确定边界'].filter(Boolean)
+ const status=legends.length?legends.join(' · '):state.features.length?'当前筛选无可见时空图层':state.status
  return{features,status:state.key===key?status:'正在读取时空图层…'}
 }
