@@ -6,6 +6,7 @@ import{GLOBAL_BOUNDS}from'../../shared/earth'
 import{TerrainRenderer,type TerrainRenderFrame}from'./TerrainRenderer'
 import{terrainBracket,terrainWaterOffset}from'../../shared/paleoTerrain'
 import{LatestFrameScheduler,LatestRequestGate}from'@dajiaohuang/orbcraft/render/worker'
+import{LatestRequest}from'@dajiaohuang/orbcraft'
 // Worker replies are untyped structured clones, typed like MessageEvent.data.
 type WorkerReply=any
 export interface GeographyHandle{draw:(frame:TerrainRenderFrame)=>void}
@@ -21,9 +22,9 @@ export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function Geog
  const canvas=useRef<HTMLCanvasElement>(null),renderer=useRef<TerrainRenderer|null>(null),worker=useRef<Worker|null>(null),workerSource=useRef(''),detailReady=useRef(false)
  const current=useRef<TerrainRenderFrame|null>(null),demFrames=useRef<LatestFrameScheduler<{bounds:Bounds;width:number;height:number},WorkerReply>|null>(null),readyCallback=useRef(onReady),statusCallback=useRef(onStatus)
  const[available,setAvailable]=useState(false),[indexesReady,setIndexesReady]=useState(false)
- const paleoWorker=useRef<Worker|null>(null),paleoFrames=useRef<LatestFrameScheduler<Record<string,unknown>,WorkerReply>|null>(null),paleoMessage=useRef(''),paleoDisplayed=useRef(''),paleoKey=useRef(''),paleoShown=useRef('')
+ const paleoSent=useRef(0),paleoWorker=useRef<Worker|null>(null),paleoFrames=useRef<LatestFrameScheduler<Record<string,unknown>,WorkerReply>|null>(null),paleoMessage=useRef(''),paleoDisplayed=useRef(''),paleoKey=useRef(''),paleoShown=useRef('')
  // regionalLoaded names the box whose image the renderer holds; regionalPending the box being fetched under the gate's current request.
- const regionalLoaded=useRef(''),regionalPending=useRef<{bbox:string;timer:ReturnType<typeof setTimeout>}|null>(null),[regionalRequests]=useState(()=>new LatestRequestGate())
+ const regionalLoaded=useRef(''),regionalPending=useRef<{bbox:string;timer:ReturnType<typeof setTimeout>}|null>(null),[regionalRequests]=useState(()=>new LatestRequestGate()),[overviewRequest]=useState(()=>new LatestRequest<ImageBitmap>())
  const cancelRegional=()=>{const pending=regionalPending.current;if(pending){clearTimeout(pending.timer);regionalRequests.cancel();regionalPending.current=null}}
  const paleoSource=sources.find(s=>s.data.type==='paleo-terrain'),paleoActive=enabled&&age!==undefined&&age>=0&&age<=Number(paleoSource?.data.older_bp)
  const finePaleo=view.zoom>=3.5
@@ -36,10 +37,10 @@ export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function Geog
  const gebco=sources.find(s=>s.data.type==='gebco'),dem=sources.find(s=>s.data.type==='copdem'),eligible=enabled&&!paleoActive&&detail&&view.zoom>=9
  useEffect(()=>{
   if(!available)return
-  const instance=new Worker(new URL('../workers/paleoTerrain.worker.ts',import.meta.url),{type:'module'});paleoWorker.current=instance
-  // The worker drops superseded work itself, so a newer request is sent at once. A request may answer twice:
-  // the global grid (presented as a partial reply) and then its detail patch, which completes it.
-  const frames=new LatestFrameScheduler<Record<string,unknown>,WorkerReply>({preempt:true,send:(id,message)=>instance.postMessage({id,...message}),present:result=>{
+  const instance=new Worker(new URL('../workers/paleoTerrain.worker.ts',import.meta.url),{type:'module'});paleoWorker.current=instance;paleoSent.current=0
+  // The worker serves WorkerRpc requests. A newer request is sent at once and the superseded one cancelled just after it is posted, so
+  // grid loads both need keep running. A request may answer twice: the global grid as progress, then its detail patch as the result.
+  const frames=new LatestFrameScheduler<Record<string,unknown>,WorkerReply>({preempt:true,abort:id=>queueMicrotask(()=>instance.postMessage({id,cancel:true})),send:(id,message)=>{paleoSent.current=id;instance.postMessage({id,...message})},present:result=>{
    if(result.detail){
     if(result.error){if(canvas.current)canvas.current.dataset.paleoDetailStatus='unavailable';onStatus(paleoMessage.current+' · 细地形暂不可用');return}
     renderer.current?.setPaleoDetail(result.pixels,result.width,result.height,result.bounds)
@@ -54,13 +55,13 @@ export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function Geog
    onStatus(paleoMessage.current);readyCallback.current(true);repaint()
   }})
   paleoFrames.current=frames
-  instance.onmessage=event=>{const result=event.data;if(result.detail||result.error||result.final)frames.complete(result.id,result);else frames.partial(result.id,result)}
+  instance.onmessage=event=>{const{id,data,progress,error}=event.data;if(error!==undefined)frames.complete(id,{error:true});else if(data)frames.complete(id,data);else frames.partial(id,progress)}
   return()=>{instance.terminate();frames.dispose();paleoWorker.current=null;paleoFrames.current=null}
  },[available,onStatus])
  useEffect(()=>{
   // Any change invalidates the outstanding result at once, as the next request waits for its debounce.
   paleoFrames.current?.cancel()
-  if(!available||!paleoActive||!paleoSource){paleoWorker.current?.postMessage({id:0,cancel:true});renderer.current?.clearPaleo();paleoShown.current='';paleoDisplayed.current='';if(canvas.current){delete canvas.current.dataset.paleoTerrain;canvas.current.dataset.paleoTerrainStatus='idle'}if(available)onStatus(age!==undefined?'当前年代无可用古地形 · 现代 GEBCO 参照':'GEBCO · 现代全球陆海地形');repaint();return}
+  if(!available||!paleoActive||!paleoSource){if(paleoSent.current)paleoWorker.current?.postMessage({id:paleoSent.current,cancel:true});renderer.current?.clearPaleo();paleoShown.current='';paleoDisplayed.current='';if(canvas.current){delete canvas.current.dataset.paleoTerrain;canvas.current.dataset.paleoTerrainStatus='idle'}if(available)onStatus(age!==undefined?'当前年代无可用古地形 · 现代 GEBCO 参照':'GEBCO · 现代全球陆海地形');repaint();return}
   if(age===undefined)return
   const anchor=Number(paleoSource.data.published_older_bp),published=age<=anchor,epochs=paleoSource.data.epochs_bp as number[],bracket=terrainBracket(published?age:anchor,epochs)
   if(!bracket)return
@@ -84,27 +85,29 @@ export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function Geog
  },[available,paleoActive,paleoSource,age,finePaleo,onStatus,paleoDetailView,paleoDetailView&&projection,dem])
  useEffect(()=>{
   if(!available||!gebco?.data.overviewUrl)return
-  const controller=new AbortController();let image:ImageBitmap|null=null
-  void(async()=>{try{const response=await fetch(revisionUrl(gebco.data.overviewUrl!,gebco.updatedAt),{signal:controller.signal});if(!response.ok)throw new Error('Overview failed');image=await createImageBitmap(await response.blob());if(controller.signal.aborted){image.close();return}renderer.current?.setImage(0,image,[...GLOBAL_BOUNDS]);readyCallback.current(true);if(!detailReady.current)statusCallback.current('GEBCO 2026 · 全球陆海地形');repaint();image.close();image=null}catch{if(!controller.signal.aborted){readyCallback.current(false);statusCallback.current('全球地形加载失败')}}})()
-  return()=>{controller.abort();image?.close()}
- },[available,gebco])
+  const url=revisionUrl(gebco.data.overviewUrl,gebco.updatedAt)
+  // The image is uploaded and closed at once; one that arrives superseded or cancelled is closed unseen.
+  overviewRequest.run(async signal=>{const response=await fetch(url,{signal});if(!response.ok)throw new Error('Overview failed');return createImageBitmap(await response.blob())},
+   image=>{try{renderer.current?.setImage(0,image,[...GLOBAL_BOUNDS])}finally{image.close()}readyCallback.current(true);if(!detailReady.current)statusCallback.current('GEBCO 2026 · 全球陆海地形');repaint()},
+   image=>image.close()).catch(()=>{readyCallback.current(false);statusCallback.current('全球地形加载失败')})
+  return()=>overviewRequest.cancel()
+ },[available,gebco,overviewRequest])
  useEffect(()=>{
   if(!eligible||!available||!dem?.data.public30IndexUrl||!dem.data.public90IndexUrl)return
   const key=dem.data.public30IndexUrl+'|'+dem.data.public90IndexUrl;if(worker.current&&workerSource.current===key)return
   worker.current?.terminate();demFrames.current?.dispose();setIndexesReady(false)
   const instance=new Worker(new URL('../workers/dem.worker.ts',import.meta.url),{type:'module'});worker.current=instance;workerSource.current=key
-  // Directory messages bypass the scheduler; each tile request answers once and the worker aborts superseded work itself.
-  const frames=new LatestFrameScheduler<{bounds:Bounds;width:number;height:number},WorkerReply>({preempt:true,send:(id,request)=>instance.postMessage({id,...request}),present:result=>{
+  // The worker serves WorkerRpc requests: the directory load (id -1) bypasses the scheduler; each tile request answers once, and superseded or cancelled ones are cancelled in the worker.
+  const frames=new LatestFrameScheduler<{bounds:Bounds;width:number;height:number},WorkerReply>({preempt:true,abortOnCancel:true,abort:id=>instance.postMessage({id,cancel:true}),send:(id,request)=>instance.postMessage({id,...request}),present:result=>{
    if(result.error){statusCallback.current('陆地细节加载失败');return}
    if(result.used30||result.used90){if(canvas.current){canvas.current.dataset.dem30=String(result.used30);canvas.current.dataset.dem90=String(result.used90);canvas.current.dataset.demFailed=String(result.failed)}renderer.current?.setPixels(result.pixels,result.width,result.height,result.bounds);detailReady.current=true;repaint();statusCallback.current(result.used90?`陆地 DSM · ${result.used30?'GLO-30 / ':''}GLO-90 补缺${result.failed?' · 部分瓦片不可用':''}`:`陆地 DSM · GLO-30${result.failed?' · 部分瓦片不可用':''}`)}else statusCallback.current(result.failed?'陆地细节暂不可用':'GEBCO · 当前视窗无陆地 DEM 瓦片')
   }})
   demFrames.current=frames
-  instance.onmessage=(event:MessageEvent)=>{const result=event.data
-   if(result.type==='ready'){setIndexesReady(true);return}
-   if(result.type==='index-error'){statusCallback.current('陆地 DEM 目录暂不可用');return}
-   frames.complete(result.id,result)
+  instance.onmessage=(event:MessageEvent)=>{const{id,data,error}=event.data
+   if(id===-1){if(error===undefined)setIndexesReady(true);else statusCallback.current('陆地 DEM 目录暂不可用');return}
+   frames.complete(id,error===undefined?data:{error})
   }
-  instance.postMessage({type:'indexes',url30:dem.data.public30IndexUrl,url90:dem.data.public90IndexUrl})
+  instance.postMessage({id:-1,type:'indexes',url30:dem.data.public30IndexUrl,url90:dem.data.public90IndexUrl})
  },[eligible,available,dem])
  useEffect(()=>{
   if(!available||!enabled||paleoActive||view.zoom<3.5){cancelRegional();if(canvas.current)canvas.current.dataset.regionalStatus='idle';return}
@@ -121,7 +124,7 @@ export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function Geog
   regionalPending.current={bbox,timer}
  },[available,enabled,paleoActive,view,projection])
  useEffect(()=>{
-  demFrames.current?.cancel();renderer.current?.clearDetail();detailReady.current=false;worker.current?.postMessage({type:'cancel'});if(canvas.current){delete canvas.current.dataset.dem30;delete canvas.current.dataset.dem90;delete canvas.current.dataset.demFailed}repaint()
+  demFrames.current?.cancel();renderer.current?.clearDetail();detailReady.current=false;if(canvas.current){delete canvas.current.dataset.dem30;delete canvas.current.dataset.dem90;delete canvas.current.dataset.demFailed}repaint()
   if(!eligible){if(available&&gebco)statusCallback.current('GEBCO 2026 · 全球陆海地形');return}
   if(!indexesReady)return
   const element=canvas.current!,bounds:Bounds=visibleBounds(view,projection,{width:element.clientWidth,height:element.clientHeight})

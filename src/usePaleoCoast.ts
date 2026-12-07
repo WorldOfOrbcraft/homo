@@ -27,14 +27,15 @@ export function usePaleoCoast(sources:GeographySource[],enabled:boolean,age:numb
  useEffect(()=>()=>state.bandImage?.close(),[state.bandImage])
  useEffect(()=>{if(!enabled)return;const w=new Worker(new URL('./workers/paleoCoast.worker.ts',import.meta.url),{type:'module'})
   const show=(id:number,{key,bp,frameKey}:PaleoRequest,result:PaleoResult)=>setState({id,key,displayBp:bp,frameKey,shape:result.shape,band:result.band,bandImage:result.bandImage,bandRaster:result.bandRaster,error:result.error,backgroundError:result.backgroundError,bandError:result.bandError})
-  // The worker drops superseded requests itself, so a newer request is sent at once; a request identical to the newest accepted one is not posted again unless it failed.
-  const scheduler=new LatestFrameScheduler<PaleoRequest,PaleoResult>({preempt:true,same:(a,b)=>a.sent===b.sent,
+  // The worker serves WorkerRpc requests. A newer request is sent at once and the superseded one cancelled just after it is posted, so asset loads both need keep running;
+  // a request identical to the newest accepted one is not posted again unless it failed.
+  const scheduler=new LatestFrameScheduler<PaleoRequest,PaleoResult>({preempt:true,same:(a,b)=>a.sent===b.sent,abort:id=>queueMicrotask(()=>w.postMessage({id,cancel:true})),
    send:(id,request)=>w.postMessage({id,...request.message}),
    present:(result,request,id)=>show(id,request,result),discard:result=>result.bandImage?.close()})
   frames.current=scheduler
-  w.onmessage=(event:MessageEvent<PaleoResult&{id:number}>)=>{const{id,error}=event.data
+  w.onmessage=(event:MessageEvent<{id:number;data?:PaleoResult;error?:string}>)=>{const{id,data,error}=event.data
    // A current failure is shown, then forgotten so an identical request may be posted again.
-   if(error)scheduler.fail(id,event.data);else scheduler.complete(id,event.data)}
+   if(error!==undefined)scheduler.fail(id,{error});else if(data)scheduler.complete(id,data)}
   return()=>{w.terminate();scheduler.dispose();frames.current=null}
  },[enabled])
  useEffect(()=>{if(!enabled||bp===null||typeof base!=='string')return

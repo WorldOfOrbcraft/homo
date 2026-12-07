@@ -3,18 +3,14 @@ import{demTileName,type Bounds}from'../../shared/geography'
 import{METRES_PER_DEGREE}from'../../shared/earth'
 import{mapBounded,retry}from'@dajiaohuang/orbcraft/data/concurrency'
 import{wrapLongitude}from'@dajiaohuang/orbcraft'
-import{LatestRequestGate}from'@dajiaohuang/orbcraft/render/worker'
+import{serveWorkerRpc}from'@dajiaohuang/orbcraft/render/worker'
 let index30=new Set<string>(),index90=new Set<string>()
 const files=elevationTiffs(6,32)
-// Each tile request, or a cancel message, aborts the one before it.
-const requests=new LatestRequestGate()
-self.onmessage=async(event:MessageEvent)=>{
- const message=event.data
- if(message.type==='indexes'){try{const read=async(url:string)=>{const response=await retry(async()=>{const response=await fetch(url);if(!response.ok)throw new Error('DEM directory unavailable');return response},{attempts:2});return new Set((await response.text()).split(/\s+/).filter(Boolean))};[index30,index90]=await Promise.all([read(message.url30),read(message.url90)]);self.postMessage({type:'ready'})}catch{self.postMessage({type:'index-error'})}return}
- if(message.type==='cancel'){requests.cancel();return}
- const request=requests.begin(),{signal}=request.controller
- const {id,bounds,width,height}=message as{id:number;bounds:Bounds;width:number;height:number}
- try{
+type DemRequest={type:'indexes';url30:string;url90:string}|{type?:undefined;bounds:Bounds;width:number;height:number}
+// Requests follow WorkerRpc: the directory load (id -1) answers {type:'ready'}; the page cancels a superseded or cancelled tile request.
+serveWorkerRpc<DemRequest,unknown>(async(message,{signal})=>{
+ if(message.type==='indexes'){const read=async(url:string)=>{const response=await retry(async()=>{const response=await fetch(url);if(!response.ok)throw new Error('DEM directory unavailable');return response},{attempts:2});return new Set((await response.text()).split(/\s+/).filter(Boolean))};[index30,index90]=await Promise.all([read(message.url30),read(message.url90)]);return{type:'ready'}}
+ const{bounds,width,height}=message
   const[west,south,east,north]=bounds,values=new Float32Array(width*height).fill(NaN),failureMessages:string[]=[];let used30=0,used90=0,failed=0
   const tiles:{url:string;resolution:30|90;bbox:[number,number,number,number];x0:number;y0:number;tileWidth:number;tileHeight:number}[]=[]
   for(let y=Math.floor(south);y<Math.ceil(north);y++)for(let x=Math.floor(west);x<Math.ceil(east);x++){
@@ -50,6 +46,5 @@ self.onmessage=async(event:MessageEvent)=>{
    const t=Math.max(0,Math.min(1,value/4500)),r=80+t*150,g=115+t*115,b=83+t*140
    pixels[index*4]=Math.min(255,r*shade);pixels[index*4+1]=Math.min(255,g*shade);pixels[index*4+2]=Math.min(255,b*shade);pixels[index*4+3]=255
   }
-  ;(self as unknown as{postMessage:(message:unknown,transfer:Transferable[])=>void}).postMessage({id,pixels,width,height,bounds,used30,used90,failed,failureMessages},[pixels.buffer])
- }catch(error){if(requests.isCurrent(request))self.postMessage({id,error:error instanceof Error?error.message:'DEM loading failed'})}
-}
+  return{pixels,width,height,bounds,used30,used90,failed,failureMessages}
+ },{transfer:result=>{const{pixels}=result as{pixels?:Uint8Array};return pixels?[pixels.buffer]:[]},errorMessage:error=>error instanceof Error?error.message:'DEM loading failed'})

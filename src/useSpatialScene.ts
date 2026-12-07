@@ -1,5 +1,6 @@
 import{useEffect,useMemo,useState}from'react'
 import{LatestRequest}from'@dajiaohuang/orbcraft'
+import{fetchJson}from'@dajiaohuang/orbcraft/data/verified'
 import type{Feature,LineString,MultiLineString,Polygon,MultiPolygon}from'geojson'
 import type{Camera,ProjectionId,Viewport}from'../shared/map'
 import{visibleBounds}from'../shared/geography'
@@ -15,8 +16,10 @@ export function useSpatialScene(age:number,view:Camera,projection:ProjectionId,s
  // The effect depends on primitives only, so it reruns (and refetches) exactly when the request changes.
  const box=bbox.join(','),key=JSON.stringify([year,bbox,revision]),[request]=useState(()=>new LatestRequest<SpatialFeature[]>()),[state,setState]=useState<{key:string;features:SpatialFeature[];status:string}>({key:'',features:noFeatures,status:'正在读取时空图层…'})
  useEffect(()=>{const timer=setTimeout(()=>{request.run(async signal=>{
-  const r=await fetch('/api/spatial-geometry?bp='+year+'&bbox='+box,{signal,cache:'no-store'});if(!r.ok)throw Error('空间图层暂不可用；可放大视野后重试')
-  const data=await r.json();if(data.type!=='FeatureCollection'||!Array.isArray(data.features)||data.features.length>100)throw Error('空间图层格式不可用')
+  // At most 100 features of at most 100 kB each.
+  const data=await fetchJson<{features:SpatialFeature[]}>('/api/spatial-geometry?bp='+year+'&bbox='+box,{signal,init:{cache:'no-store'},maximumBytes:12_000_000,
+   validate:value=>{const v=value as {type?:unknown;features?:unknown};if(v?.type!=='FeatureCollection'||!Array.isArray(v.features)||v.features.length>100)throw Error('空间图层格式不可用')},
+   createError:failure=>Error(failure.kind==='status'?'空间图层暂不可用；可放大视野后重试':'空间图层格式不可用')})
   const features:SpatialFeature[]=data.features.map((f:SpatialFeature)=>{if(!f.properties?.entityId||!['LineString','MultiLineString','Polygon','MultiPolygon'].includes(f.geometry?.type))throw Error('空间几何格式不可用');validateSpatialGeometry(f.geometry);return f.geometry.type==='Polygon'||f.geometry.type==='MultiPolygon'?{...f,geometry:forD3(f.geometry)}:f})
   return features
  },features=>setState({key,features,status:features.length?'路线与分布：有资料覆盖，范围不代表确定边界':'当前年代与视野暂无可用路线／分布几何'}))
