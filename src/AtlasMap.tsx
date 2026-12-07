@@ -8,6 +8,7 @@ import {mapPath,mountMapView,prepareMapCanvas,type MapViewFrame} from '@dajiaohu
 import {drawPointBubbles,pickMapPath,pickMapPoint,projectMapPoints,type OverlayOptions} from '@dajiaohuang/orbcraft/overlays'
 import {MapPopup} from '@dajiaohuang/orbcraft/react/popup'
 import {LatestFrameScheduler} from '@dajiaohuang/orbcraft/render/worker'
+import {useDebouncedCallback} from '@dajiaohuang/orbcraft/react'
 import {memoLast,memoWeak} from '@dajiaohuang/orbcraft/data/cache'
 import type {Entity} from '../shared/model'
 import{containsAge}from'../shared/time'
@@ -43,9 +44,9 @@ export function AtlasMap(props:Props){
   useLayoutEffect(()=>{api.current?.setCamera(fromLegacyView(props.view))},[props.view,props.projectionId])
   useEffect(()=>{let live=true;void import('./geography/basemap').then(module=>{if(live){basemap.current=module.basemap;api.current?.invalidate()}});return()=>{live=false}},[])
   useEffect(()=>{const worker=new Worker(new URL('./workers/coast.worker.ts',import.meta.url),{type:'module'})
-    // The worker serves WorkerRpc requests. A newer request is sent at once; the superseded one is cancelled just after it is posted, so tile loads both need keep running.
+    // The worker serves WorkerRpc requests. A newer request is sent at once; the superseded one is aborted right after it, so tile loads both need keep running.
     // A request identical to the newest accepted one is not posted again unless it failed.
-    const frames=new LatestFrameScheduler<CoastRequest,{shapes:MultiLineString[];vertices:number}>({preempt:true,abortOnCancel:true,abort:id=>queueMicrotask(()=>worker.postMessage({id,cancel:true})),
+    const frames=new LatestFrameScheduler<CoastRequest,{shapes:MultiLineString[];vertices:number}>({preempt:true,abortAfterSend:true,abortOnCancel:true,abort:id=>worker.postMessage({id,cancel:true}),
       same:(a,b)=>a.source===b.source&&a.key===b.key,
       send:(id,{source,view,size,projection})=>{worker.postMessage({id,source,bounds:visibleBounds(view,projection,size),view,size,projection})},
       present:result=>{coasts.current=result.shapes;if(base.current)base.current.dataset.coastVertices=String(result.vertices);api.current?.invalidate()}})
@@ -54,13 +55,14 @@ export function AtlasMap(props:Props){
     worker.onmessage=event=>{const{id,data,error}=event.data;if(error===undefined)return frames.complete(id,data);if(frames.fail(id))latest.current.onGeographyStatus('海岸线细节暂不可用')}
     return()=>{worker.terminate();frames.dispose();coastFrames.current=null}
   },[])
+  // Rapid camera commits coalesce into one trailing request.
+  const requestCoast=useDebouncedCallback((request:CoastRequest)=>coastFrames.current?.request(request),180)
   useEffect(()=>{
-    const source=props.sources.find(s=>s.data.type==='gshhg');if(!source||!props.coastEnabled){coastFrames.current?.cancel();coasts.current=[];api.current?.invalidate();return}
+    const source=props.sources.find(s=>s.data.type==='gshhg');if(!source||!props.coastEnabled){requestCoast.cancel();coastFrames.current?.cancel();coasts.current=[];api.current?.invalidate();return}
     const element=host.current!,size={width:element.clientWidth,height:element.clientHeight},view=props.view,projection=props.projectionId,key=JSON.stringify([view,projection,size])
-    // Rapid camera commits coalesce into one trailing request.
-    const timer=setTimeout(()=>coastFrames.current?.request({source,key,view,size,projection}),180)
-    return()=>clearTimeout(timer)
-  },[props.view,props.projectionId,props.sources,props.coastEnabled])
+    requestCoast({source,key,view,size,projection})
+    return()=>requestCoast.cancel()
+  },[props.view,props.projectionId,props.sources,props.coastEnabled,requestCoast])
   useEffect(()=>{api.current?.invalidate()},[props.terrainEnabled,props.coastEnabled])
   useEffect(()=>{
     const canvas=base.current!,overlay=points.current!,container=host.current!

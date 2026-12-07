@@ -3,6 +3,7 @@ import{ArrowUpRight,Search,X}from'lucide-react'
 import type{Category,Entity}from'../shared/model'
 import{formatAge}from'../shared/time'
 import{lowerBound}from'@dajiaohuang/orbcraft/data/shards'
+import{frameCoalesce}from'@dajiaohuang/orbcraft/data/concurrency'
 interface Props{open:boolean;entities:Entity[];groups:Category[];selected:string|null;focus:boolean;query:string;error:string;loading:boolean;searchRef:RefObject<HTMLInputElement|null>;onQuery:(value:string)=>void;onFocus:(value:boolean)=>void;onSelect:(entity:Entity)=>void;onClose:()=>void;onRetry:()=>void}
 const Card=memo(function Card({entity,category,selected,onSelect,measure}:{entity:Entity;category?:Category;selected:boolean;onSelect:Props['onSelect'];measure:(id:string,node:HTMLDivElement)=>()=>void}){
  const ref=useRef<HTMLDivElement>(null)
@@ -10,11 +11,13 @@ const Card=memo(function Card({entity,category,selected,onSelect,measure}:{entit
  return <div ref={ref} className="virtual-card"><button className={`entity-card ${selected?'selected':''}`} onClick={()=>onSelect(entity)}><div className="card-type"><i style={{background:category?.color??'#6ddab1'}}/>{category?.label}<ArrowUpRight size={14}/></div><h2>{entity.name}</h2>{entity.scientificName&&<span className="latin">{entity.scientificName}</span>}<p>{entity.summary}</p><span className="card-age">{formatAge(entity.older)} — {formatAge(entity.younger)}</span></button></div>
 })
 export const CataloguePanel=memo(function CataloguePanel(p:Props){
- const container=useRef<HTMLDivElement>(null),pendingHeights=useRef(new Map<string,number>()),resizeFrame=useRef(0),[heights,setHeights]=useState(new Map<string,number>()),[viewport,setViewport]=useState({top:0,height:600})
+ const container=useRef<HTMLDivElement>(null),pendingHeights=useRef(new Map<string,number>()),[heights,setHeights]=useState(new Map<string,number>())
+ // Card heights measured during a frame are applied together on the next one.
+ const[publishHeights]=useState(()=>frameCoalesce(()=>setHeights(new Map(pendingHeights.current)))),[viewport,setViewport]=useState({top:0,height:600})
  const categories=useMemo(()=>new Map(p.groups.flatMap(g=>g.kinds.map(kind=>[kind,g] as const))),[p.groups])
  const offsets=useMemo(()=>{const values=[0];for(const e of p.entities)values.push(values.at(-1)!+(heights.get(e.id)??210));return values},[p.entities,heights])
- const measure=useCallback((id:string,node:HTMLDivElement)=>{const observer=new ResizeObserver(([entry])=>{const height=entry.borderBoxSize?.[0]?.blockSize??entry.target.getBoundingClientRect().height;if(height>0&&Math.abs((pendingHeights.current.get(id)??0)-height)>.5){pendingHeights.current.set(id,height);if(!resizeFrame.current)resizeFrame.current=requestAnimationFrame(()=>{resizeFrame.current=0;setHeights(new Map(pendingHeights.current))})}});observer.observe(node);return()=>observer.disconnect()},[])
- useEffect(()=>{const node=container.current!;let frame=0;const update=()=>{frame=0;setViewport(previous=>{const next={top:node.scrollTop,height:node.clientHeight};return previous.top===next.top&&previous.height===next.height?previous:next})};const scroll=()=>{if(!frame)frame=requestAnimationFrame(update)};const observer=new ResizeObserver(scroll);observer.observe(node);node.addEventListener('scroll',scroll,{passive:true});update();return()=>{observer.disconnect();node.removeEventListener('scroll',scroll);cancelAnimationFrame(frame);cancelAnimationFrame(resizeFrame.current)}},[])
+ const measure=useCallback((id:string,node:HTMLDivElement)=>{const observer=new ResizeObserver(([entry])=>{const height=entry.borderBoxSize?.[0]?.blockSize??entry.target.getBoundingClientRect().height;if(height>0&&Math.abs((pendingHeights.current.get(id)??0)-height)>.5){pendingHeights.current.set(id,height);publishHeights()}});observer.observe(node);return()=>observer.disconnect()},[publishHeights])
+ useEffect(()=>{const node=container.current!;const update=()=>{setViewport(previous=>{const next={top:node.scrollTop,height:node.clientHeight};return previous.top===next.top&&previous.height===next.height?previous:next})};const scroll=frameCoalesce(update);const observer=new ResizeObserver(scroll);observer.observe(node);node.addEventListener('scroll',scroll,{passive:true});update();return()=>{observer.disconnect();node.removeEventListener('scroll',scroll);scroll.cancel();publishHeights.cancel()}},[publishHeights])
  useLayoutEffect(()=>{if(container.current){container.current.scrollTop=0;setViewport(v=>({...v,top:0}))}},[p.query,p.focus])
  // offsets are ascending card tops (plus the total height): render from the first card reaching the viewport top through the last starting above its bottom, with five cards of overscan.
  const first=Math.min(p.entities.length,lowerBound(offsets,viewport.top)),last=Math.min(p.entities.length,lowerBound(offsets,viewport.top+viewport.height))

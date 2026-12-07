@@ -3,6 +3,7 @@ import {Pause,Play,Plus,Minus,RotateCcw} from 'lucide-react'
 import type {Category,Entity} from '../shared/model'
 import {CIVILIZATION_WINDOW,formatAge,MAX_AGE,MIN_AGE,timeAt,timePosition,zoomTimeWindow,type TimeScale,type TimeWindow} from '../shared/time'
 import './TimelineFocus.css'
+import {frameCoalesce} from '@dajiaohuang/orbcraft/data/concurrency'
 const focusWindows = [
   {id:'erectus',label:'直立人聚焦',older:2_000_000,younger:100_000},
   {id:'sapiens',label:'智人聚焦',older:350_000,younger:-100},
@@ -11,9 +12,11 @@ const focusWindows = [
 interface Props {age:number;scale:TimeScale;window:TimeWindow;entities:Entity[];categories:Category[];onAgeChange:(age:number)=>void;onWindowChange:(window:TimeWindow)=>void;onSelect:(entity:Entity)=>void}
 export function Timeline(props:Props){
   const [playing,setPlaying]=useState(false),[speed,setSpeed]=useState(10000),[width,setWidth]=useState(1000)
-  const svg=useRef<SVGSVGElement>(null),latest=useRef(props),frame=useRef(0),pending=useRef<number|null>(null)
+  const svg=useRef<SVGSVGElement>(null),latest=useRef(props)
+  // Dragged ages are applied once per frame with the latest pointer position.
+  const [pickAge]=useState(()=>frameCoalesce((age:number)=>latest.current.onAgeChange(age)))
   useLayoutEffect(()=>{latest.current=props},[props])
-  useEffect(()=>{const observer=new ResizeObserver(([entry])=>setWidth(entry.contentRect.width));observer.observe(svg.current!);return()=>{observer.disconnect();cancelAnimationFrame(frame.current)}},[])
+  useEffect(()=>{const observer=new ResizeObserver(([entry])=>setWidth(entry.contentRect.width));observer.observe(svg.current!);return()=>{observer.disconnect();pickAge.cancel()}},[pickAge])
   useEffect(()=>{
     if(!playing)return
     let raf=0,previous=0,value=latest.current.age
@@ -27,8 +30,7 @@ export function Timeline(props:Props){
   },[playing,speed])
   const pick=(clientX:number)=>{
     const rect=svg.current!.getBoundingClientRect()
-    pending.current=timeAt((clientX-rect.left-12)/(rect.width-24),props.scale,props.window)
-    if(!frame.current)frame.current=requestAnimationFrame(()=>{frame.current=0;if(pending.current!==null)latest.current.onAgeChange(pending.current)})
+    pickAge(timeAt((clientX-rect.left-12)/(rect.width-24),props.scale,props.window))
   }
   const position=Math.max(0,Math.min(1,timePosition(props.age,props.scale,props.window))),inner=Math.max(1,width-24),x=12+position*inner
   const focus = focusWindows.find(({older,younger})=>older===props.window.older&&younger===props.window.younger)
@@ -40,9 +42,7 @@ export function Timeline(props:Props){
   const selectFocus = (id:string) => {
     const {older,younger} = focusWindows.find(window=>window.id===id) ?? {older:MAX_AGE,younger:MIN_AGE}
     setPlaying(false)
-    cancelAnimationFrame(frame.current)
-    frame.current=0
-    pending.current=null
+    pickAge.cancel()
     props.onAgeChange(Math.max(younger,Math.min(older,props.age)))
     props.onWindowChange({older,younger})
   }
@@ -60,8 +60,8 @@ export function Timeline(props:Props){
     <svg ref={svg} className="time-axis" viewBox={`0 0 ${width} 66`} role="slider" tabIndex={0} aria-label="浏览年代" aria-valuemin={Math.round(props.window.younger)} aria-valuemax={Math.round(props.window.older)} aria-valuenow={Math.round(props.age)} aria-valuetext={formatAge(props.age)}
       onPointerDown={e=>{if(e.button!==0)return;e.preventDefault();setPlaying(false);e.currentTarget.focus();e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.dataset.dragging='true';pick(e.clientX)}}
       onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))pick(e.clientX)}}
-      onPointerUp={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){cancelAnimationFrame(frame.current);frame.current=0;pick(e.clientX);e.currentTarget.releasePointerCapture(e.pointerId);e.currentTarget.dataset.dragging='false'}}}
-      onPointerCancel={e=>{cancelAnimationFrame(frame.current);frame.current=0;e.currentTarget.dataset.dragging='false'}}
+      onPointerUp={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){pick(e.clientX);pickAge.flush();e.currentTarget.releasePointerCapture(e.pointerId);e.currentTarget.dataset.dragging='false'}}}
+      onPointerCancel={e=>{pickAge.cancel();e.currentTarget.dataset.dragging='false'}}
       onKeyDown={e=>{let value=position;if(e.key==='ArrowRight')value+=.01;else if(e.key==='ArrowLeft')value-=.01;else if(e.key==='Home')value=0;else if(e.key==='End')value=1;else return;e.preventDefault();setPlaying(false);props.onAgeChange(timeAt(value,props.scale,props.window))}}>
       <rect width={width} height={66} fill="transparent"/>
       <line x1={12} x2={width-12} y1={40} y2={40} stroke="#2a4248"/>

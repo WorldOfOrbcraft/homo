@@ -4,7 +4,8 @@ import{coastView}from'../shared/coastView'
 import {lazy,Suspense,useCallback,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react'
 import {LatestRequest,resolveQuality,type QualityPreset} from '@dajiaohuang/orbcraft'
 import {ByteCache,ConditionalResource} from '@dajiaohuang/orbcraft/data/cache'
-import {singleFlight} from '@dajiaohuang/orbcraft/data/concurrency'
+import {frameCoalesce,singleFlight} from '@dajiaohuang/orbcraft/data/concurrency'
+import {useDebouncedCallback} from '@dajiaohuang/orbcraft/react'
 import {fetchJson} from '@dajiaohuang/orbcraft/data/verified'
 import {BookOpen,Compass,Globe2,Layers3,List,Map as MapIcon,Minus,Plus,RotateCcw,Search,SlidersHorizontal,X} from 'lucide-react'
 import type {Entity} from '../shared/model'
@@ -56,14 +57,11 @@ export default function App(){
   const politicalEnabled=politicalAvailable&&(politicalOverride??true)
   const setPoliticalEnabled=setPoliticalOverride
   const [focus,setFocus]=useState(false)
+  // The search box is focused on the next frame, once the opened catalogue has rendered.
+  const [focusSearch]=useState(()=>frameCoalesce(()=>searchInput.current?.focus()))
   const searchInput=useRef<HTMLInputElement>(null),readerTrigger=useRef<HTMLElement|null>(null)
-  useEffect(()=>{if(!politicalEnabled){setPolitical([]);return}
-    const cached=politicalCache.peek(politicalAge,{touch:true})
-    if(cached){
-      setPolitical(cached.features);setPoliticalStatus(cached.status);return
-    }
-    setPolitical([]);setPoliticalStatus('正在读取政权疆界…')
-    const timer=setTimeout(()=>{politicalRequest.run(signal=>politicalCache.get(politicalAge,async signal=>{
+  // A year is requested 200 ms after the last change; only the newest year's load is shown.
+  const loadPolitical=useDebouncedCallback((politicalAge:number)=>{politicalRequest.run(signal=>politicalCache.get(politicalAge,async signal=>{
         const features:PoliticalFeature[]=[];let skipped=0,offset:number|null=0
         while(offset!==null){
           const page:{features:PoliticalFeature[];nextOffset?:number|null}=await fetchJson(`/api/political-geometry?bp=${politicalAge}&bbox=-180,-90,180,90&offset=${offset}`,{signal,maximumBytes:12_000_000,validate:value=>{if(!Array.isArray((value as {features?:unknown})?.features))throw Error('Invalid page')}})
@@ -73,8 +71,15 @@ export default function App(){
         return {features,status:skipped?`政权疆界覆盖不完整；${skipped} 条几何无法安全显示`:features.length?'政权疆界：覆盖不完整':'该年的政权疆界尚不可用'}
       },{signal}),({features,status})=>{setPolitical(features);setPoliticalStatus(status)})
       .catch(()=>setPoliticalStatus('政权疆界暂不可用'))},200)
-    return()=>{clearTimeout(timer);politicalRequest.cancel()}
-  },[politicalEnabled,politicalAge,politicalCache,politicalRequest])
+  useEffect(()=>{if(!politicalEnabled){loadPolitical.cancel();setPolitical([]);return}
+    const cached=politicalCache.peek(politicalAge,{touch:true})
+    if(cached){
+      loadPolitical.cancel();setPolitical(cached.features);setPoliticalStatus(cached.status);return
+    }
+    setPolitical([]);setPoliticalStatus('正在读取政权疆界…')
+    loadPolitical(politicalAge)
+    return()=>{loadPolitical.cancel();politicalRequest.cancel()}
+  },[politicalEnabled,politicalAge,politicalCache,politicalRequest,loadPolitical])
   useEffect(()=>{const controller=new AbortController()
     const load=singleFlight(async()=>{try{const{value}=await mapLayers.refresh(controller.signal);setGeographySources(previous=>previous.length||value.length?value:previous)}catch{if(!controller.signal.aborted)setGeographyStatus('地理数据目录暂不可用')}})
     void load();const interval=setInterval(()=>{if(document.visibilityState==='visible')void load()},30000);return()=>{controller.abort();clearInterval(interval)}
@@ -82,14 +87,13 @@ export default function App(){
   useEffect(()=>{
     const url=new URL(location.href);url.searchParams.set('lat',view.center[0].toFixed(4));url.searchParams.set('lon',view.center[1].toFixed(4));url.searchParams.set('zoom',view.zoom.toFixed(3));url.searchParams.set('projection',projection);history.replaceState(null,'',url)
   },[view,projection])
-  useEffect(()=>{
-    const timer=setTimeout(()=>{const url=new URL(location.href);url.searchParams.set('age',String(Math.round(age)));url.searchParams.set('lat',view.center[0].toFixed(4));url.searchParams.set('lon',view.center[1].toFixed(4));url.searchParams.set('zoom',view.zoom.toFixed(3));url.searchParams.set('projection',projection);url.searchParams.set('scale',scale);for(const[key,value]of [['entity',selected??''],['q',query],['hidden',hidden.join(',')]]){if(value)url.searchParams.set(key,value);else url.searchParams.delete(key)}if(selected&&!readerOpen)url.searchParams.set('reading','0');else url.searchParams.delete('reading');history.replaceState(null,'',url)},120)
-    return()=>clearTimeout(timer)
-  },[age,view,projection,selected,readerOpen,query,hidden,scale])
+  // The full URL state is written 120 ms after the last change.
+  const syncUrl=useDebouncedCallback(()=>{const url=new URL(location.href);url.searchParams.set('age',String(Math.round(age)));url.searchParams.set('lat',view.center[0].toFixed(4));url.searchParams.set('lon',view.center[1].toFixed(4));url.searchParams.set('zoom',view.zoom.toFixed(3));url.searchParams.set('projection',projection);url.searchParams.set('scale',scale);for(const[key,value]of [['entity',selected??''],['q',query],['hidden',hidden.join(',')]]){if(value)url.searchParams.set(key,value);else url.searchParams.delete(key)}if(selected&&!readerOpen)url.searchParams.set('reading','0');else url.searchParams.delete('reading');history.replaceState(null,'',url)},120)
+  useEffect(()=>syncUrl(),[syncUrl,age,view,projection,selected,readerOpen,query,hidden,scale])
   useEffect(()=>{const url=new URL(location.href);url.searchParams.set('older',String(timeWindow.older));url.searchParams.set('younger',String(timeWindow.younger));history.replaceState(null,'',url)},[timeWindow])
   const closeReader=useCallback(()=>{setReaderOpen(false);readerTrigger.current?.focus({preventScroll:true})},[])
   useEffect(()=>{
-    const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){setSeaOpen(false);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false);if(window.innerWidth<700)setCatalogueOpen(false);readerTrigger.current?.focus({preventScroll:true})}if(e.key==='/'&&!(e.target instanceof HTMLInputElement)&&!(e.target instanceof HTMLTextAreaElement)){e.preventDefault();setCatalogueOpen(true);requestAnimationFrame(()=>searchInput.current?.focus())}}
+    const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){setSeaOpen(false);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false);if(window.innerWidth<700)setCatalogueOpen(false);readerTrigger.current?.focus({preventScroll:true})}if(e.key==='/'&&!(e.target instanceof HTMLInputElement)&&!(e.target instanceof HTMLTextAreaElement)){e.preventDefault();setCatalogueOpen(true);focusSearch()}}
     window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)
   },[])
   const groups=data?.categories??[]
@@ -114,7 +118,7 @@ export default function App(){
   const count=current.reduce((n,e)=>n+e.places.filter(p=>p.dated?containsAge(p,age):selected===e.id).length,0)
   return <main className="atlas-app" aria-label="homo 人类图谱">
     <AtlasMap quality={quality} paleoTerrainEnabled={paleoEnabled} spatial={spatial.features} paleoRaster={paleo.bandRaster} paleoBand={paleo.band} paleoBandFrame={paleo.bandFrame} paleoCoast={paleo.shape} entities={current} political={political} age={age} selected={selected} view={view} projectionId={projection} onViewChange={setView} onMapSize={onMapSize} onSelect={mapSelect} sources={geographySources} terrainEnabled={terrainEnabled} coastEnabled={coastEnabled} detailEnabled={detailEnabled} onGeographyStatus={setGeographyStatus}/>
-    <header className="atlas-header"><div className="brand-panel"><button className="menu-button" aria-label="打开资料目录" aria-expanded={catalogueOpen} onClick={()=>{setCatalogueOpen(v=>!v);if(window.innerWidth<700)setReaderOpen(false)}}><List size={18}/></button><a href="/" className="brand">homo <span>人类图谱</span></a></div><nav className="atlas-nav" aria-label="图谱导航"><button title="地图" aria-label="回到地图" onClick={()=>{setCatalogueOpen(false);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false);setSeaOpen(false)}}><MapIcon size={17}/><span>地图</span></button><button aria-label="搜索资料" onClick={()=>{setCatalogueOpen(true);requestAnimationFrame(()=>searchInput.current?.focus())}}><Search size={17}/><span>搜索</span></button><button aria-label="图层" aria-expanded={layersOpen} onClick={()=>{setLayersOpen(v=>!v);setControlsOpen(false);setReaderOpen(false);if(window.innerWidth<700)setCatalogueOpen(false)}}><Layers3 size={17}/><span>图层</span></button><button aria-label="海平面与海岸线" aria-expanded={seaOpen} onClick={()=>{setSeaOpen(v=>!v);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false)}}><Globe2 size={17}/><span>海平面</span></button><button aria-label="关于图谱" onClick={()=>{readerTrigger.current=document.activeElement as HTMLElement;setSelected(null);setReaderOpen(true);if(window.innerWidth<700)setCatalogueOpen(false)}}><BookOpen size={17}/><span>关于</span></button></nav></header>
+    <header className="atlas-header"><div className="brand-panel"><button className="menu-button" aria-label="打开资料目录" aria-expanded={catalogueOpen} onClick={()=>{setCatalogueOpen(v=>!v);if(window.innerWidth<700)setReaderOpen(false)}}><List size={18}/></button><a href="/" className="brand">homo <span>人类图谱</span></a></div><nav className="atlas-nav" aria-label="图谱导航"><button title="地图" aria-label="回到地图" onClick={()=>{setCatalogueOpen(false);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false);setSeaOpen(false)}}><MapIcon size={17}/><span>地图</span></button><button aria-label="搜索资料" onClick={()=>{setCatalogueOpen(true);focusSearch()}}><Search size={17}/><span>搜索</span></button><button aria-label="图层" aria-expanded={layersOpen} onClick={()=>{setLayersOpen(v=>!v);setControlsOpen(false);setReaderOpen(false);if(window.innerWidth<700)setCatalogueOpen(false)}}><Layers3 size={17}/><span>图层</span></button><button aria-label="海平面与海岸线" aria-expanded={seaOpen} onClick={()=>{setSeaOpen(v=>!v);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false)}}><Globe2 size={17}/><span>海平面</span></button><button aria-label="关于图谱" onClick={()=>{readerTrigger.current=document.activeElement as HTMLElement;setSelected(null);setReaderOpen(true);if(window.innerWidth<700)setCatalogueOpen(false)}}><BookOpen size={17}/><span>关于</span></button></nav></header>
     <div className="map-label"><Globe2 size={13}/><span>WGS84 现代坐标 · {terrainEnabled?geographyStatus:'地形已隐藏'} · {coastEnabled?'GSHHG 海岸线':''}</span></div>
     <section className="coast-map-bar" aria-label="主地图海岸控制"><label><input type="checkbox" checked={paleoEnabled} onChange={e=>setPaleoEnabled(e.target.checked)}/>古海岸</label><select aria-label="主地图岸线区域" value={coastSourceId} onChange={e=>{setCoastSourceId(e.target.value);setPaleoEnabled(true);const source=paleo.choices.find(s=>s.id===e.target.value),fitted=coastView(source?.data.bbox,mapSize,projection);if(fitted)setView(fitted)}}><option value="">随地图视野</option>{paleo.choices.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select><button onClick={()=>{setSeaOpen(true);setReaderOpen(false);setCatalogueOpen(false)}}>水位与方法</button><small>{paleo.status}</small></section>
     <div className="map-controls"><button aria-label="放大地图" onClick={()=>setView(v=>normalizeCamera({...v,zoom:v.zoom+.5},projection))}><Plus size={17}/></button><button aria-label="缩小地图" onClick={()=>setView(v=>normalizeCamera({...v,zoom:v.zoom-.5},projection))}><Minus size={17}/></button><button aria-label="地图设置" aria-expanded={controlsOpen} onClick={()=>{setControlsOpen(v=>!v);setLayersOpen(false)}}><SlidersHorizontal size={17}/></button></div>

@@ -2,15 +2,13 @@ import{elevationTiffs}from'../geography/openElevationTiff'
 import{demTileName,type Bounds}from'../../shared/geography'
 import{METRES_PER_DEGREE}from'../../shared/earth'
 import{mapBounded,retry}from'@dajiaohuang/orbcraft/data/concurrency'
+import{demDirectory}from'../geography/demDirectory'
 import{wrapLongitude}from'@dajiaohuang/orbcraft'
 import{serveWorkerRpc}from'@dajiaohuang/orbcraft/render/worker'
-let index30=new Set<string>(),index90=new Set<string>()
 const files=elevationTiffs(6,32)
-type DemRequest={type:'indexes';url30:string;url90:string}|{type?:undefined;bounds:Bounds;width:number;height:number}
-// Requests follow WorkerRpc: the directory load (id -1) answers {type:'ready'}; the page cancels a superseded or cancelled tile request.
-serveWorkerRpc<DemRequest,unknown>(async(message,{signal})=>{
- if(message.type==='indexes'){const read=async(url:string)=>{const response=await retry(async()=>{const response=await fetch(url);if(!response.ok)throw new Error('DEM directory unavailable');return response},{attempts:2});return new Set((await response.text()).split(/\s+/).filter(Boolean))};[index30,index90]=await Promise.all([read(message.url30),read(message.url90)]);return{type:'ready'}}
- const{bounds,width,height}=message
+// Requests follow WorkerRpc; the page cancels a superseded or cancelled tile request. The tile directories load once per URL and are shared.
+serveWorkerRpc<{bounds:Bounds;width:number;height:number;url30:string;url90:string},unknown>(async({bounds,width,height,url30,url90},{signal})=>{
+ const[index30,index90]=await Promise.all([demDirectory(url30,signal),demDirectory(url90,signal)])
   const[west,south,east,north]=bounds,values=new Float32Array(width*height).fill(NaN),failureMessages:string[]=[];let used30=0,used90=0,failed=0
   const tiles:{url:string;resolution:30|90;bbox:[number,number,number,number];x0:number;y0:number;tileWidth:number;tileHeight:number}[]=[]
   for(let y=Math.floor(south);y<Math.ceil(north);y++)for(let x=Math.floor(west);x<Math.ceil(east);x++){

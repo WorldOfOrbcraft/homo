@@ -8,6 +8,7 @@ import type{SensitivityRaster}from'./geography/SensitivityLayer'
 import{coastEpoch}from'../shared/coastEpoch'
 import{redSelection,type RedCase}from'../shared/redSeaMask'
 import{LatestFrameScheduler}from'@dajiaohuang/orbcraft/render/worker'
+import{useDebouncedCallback}from'@dajiaohuang/orbcraft/react'
 type PaleoResult={shape?:MultiLineString;band?:MultiPolygon;bandImage?:ImageBitmap;bandRaster?:SensitivityRaster;error?:string;backgroundError?:string;bandError?:string}
 type PaleoRequest={key:string;bp:number;frameKey:string;sent:string;message:Record<string,unknown>}
 export function usePaleoCoast(sources:GeographySource[],enabled:boolean,age:number,view:Camera,projection:ProjectionId,sourceId='',viewport:{width:number;height:number}){
@@ -27,9 +28,9 @@ export function usePaleoCoast(sources:GeographySource[],enabled:boolean,age:numb
  useEffect(()=>()=>state.bandImage?.close(),[state.bandImage])
  useEffect(()=>{if(!enabled)return;const w=new Worker(new URL('./workers/paleoCoast.worker.ts',import.meta.url),{type:'module'})
   const show=(id:number,{key,bp,frameKey}:PaleoRequest,result:PaleoResult)=>setState({id,key,displayBp:bp,frameKey,shape:result.shape,band:result.band,bandImage:result.bandImage,bandRaster:result.bandRaster,error:result.error,backgroundError:result.backgroundError,bandError:result.bandError})
-  // The worker serves WorkerRpc requests. A newer request is sent at once and the superseded one cancelled just after it is posted, so asset loads both need keep running;
+  // The worker serves WorkerRpc requests. A newer request is sent at once and the superseded one aborted right after it, so asset loads both need keep running;
   // a request identical to the newest accepted one is not posted again unless it failed.
-  const scheduler=new LatestFrameScheduler<PaleoRequest,PaleoResult>({preempt:true,same:(a,b)=>a.sent===b.sent,abort:id=>queueMicrotask(()=>w.postMessage({id,cancel:true})),
+  const scheduler=new LatestFrameScheduler<PaleoRequest,PaleoResult>({preempt:true,same:(a,b)=>a.sent===b.sent,abortAfterSend:true,abort:id=>w.postMessage({id,cancel:true}),
    send:(id,request)=>w.postMessage({id,...request.message}),
    present:(result,request,id)=>show(id,request,result),discard:result=>result.bandImage?.close()})
   frames.current=scheduler
@@ -38,15 +39,16 @@ export function usePaleoCoast(sources:GeographySource[],enabled:boolean,age:numb
    if(error!==undefined)scheduler.fail(id,{error});else if(data)scheduler.complete(id,data)}
   return()=>{w.terminate();scheduler.dispose();frames.current=null}
  },[enabled])
+ // Rapid camera commits coalesce into one trailing request.
+ const requestCoast=useDebouncedCallback((request:PaleoRequest)=>frames.current?.request(request),180)
  useEffect(()=>{if(!enabled||bp===null||typeof base!=='string')return
   const sunda=(source?.data.epoch_scheme==='sunda-expanded-v1'||source?.data.epoch_scheme==='regional-coast-v1')
   const categoryUrl=selection?geographyAsset(String(base),'ambiguity/'+bp+'-'+selection.suffix+'.category.bin.gz',source?.updatedAt):undefined
   const geometry=selection?.geometry??String(bp),bandUrl=selection?(selection.global?geographyAsset(String(base),selection.band+'.band.bin.gz',source?.updatedAt):undefined):sunda?(bp>=27000?geographyAsset(String(base),bp+'.band.bin.gz',source?.updatedAt):undefined):source?.data.sensitivity_band?geographyAsset(String(base),bp+'.band.json.gz',source?.updatedAt):undefined
   const message={backgroundUrl,regionBounds:source?.data.bbox,url:geographyAsset(base,geometry+'.json.gz',source?.updatedAt),bandUrl,categoryUrl,bandFormat:sunda?'sunda-bitmask-v1':undefined,bandGrid:source?.data.band_grid,view,projection,size:viewport},sent=JSON.stringify([key,frameKey,message])
-  // Rapid camera commits coalesce into one trailing request.
-  const timer=setTimeout(()=>frames.current?.request({key,bp,frameKey,sent,message}),180)
-  return()=>clearTimeout(timer)
- },[enabled,base,bp,key,source?.updatedAt,backgroundUrl,source?.data.bbox,frameKey,source?.data.sensitivity_band,source?.data.epoch_scheme,source?.data.band_grid,source?.data.topology_schema,selection,view,projection,viewport])
+  requestCoast({key,bp,frameKey,sent,message})
+  return()=>requestCoast.cancel()
+ },[requestCoast,enabled,base,bp,key,source?.updatedAt,backgroundUrl,source?.data.bbox,frameKey,source?.data.sensitivity_band,source?.data.epoch_scheme,source?.data.band_grid,source?.data.topology_schema,selection,view,projection,viewport])
  const valid=enabled&&bp!==null&&state.key===key
  const retaining=enabled&&bp!==null&&!!state.shape&&!valid
  const shape=enabled&&bp!==null?state.shape:undefined

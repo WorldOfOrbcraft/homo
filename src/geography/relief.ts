@@ -1,16 +1,13 @@
 import{elevationTiffs}from'./openElevationTiff'
+import{demDirectory}from'./demDirectory'
 import{ByteCache}from'@dajiaohuang/orbcraft/data/cache'
 import type{Bounds}from'../../shared/geography'
 import{wrapLongitude}from'@dajiaohuang/orbcraft'
 const demFiles=elevationTiffs(12,64),reliefFiles=elevationTiffs(6,64,'ETOPO_2022_v1')
 // Three fused rasters; at the 1536-pixel detail limit each is about 9.4 MB, so the byte budget never evicts first.
 const rasters=new ByteCache<Float32Array>(48_000_000,values=>values.byteLength,{maxEntries:3})
-// One shared directory load per URL (GLO-30 and GLO-90, so four entries never evict a live one); a failed load is retried by the next caller.
-// A caller that aborts leaves at once ('detach'), while the directory load continues and is kept for the next caller.
-const indexes=ByteCache.count<Set<string>>(4)
 export async function refineLand(values:Float32Array,bounds:Bounds,width:number,height:number,config:{url30:string;url90:string},signal:AbortSignal){
- const index=(url:string)=>indexes.get(url,async()=>{const r=await fetch(url);if(!r.ok)throw Error('DEM index unavailable');return new Set((await r.text()).split(/\s+/))},{signal,abandon:'detach'})
- const[i30,i90]=await Promise.all([index(config.url30),index(config.url90)]),output=values.slice(),[west,south,east,north]=bounds;let used30=0,used90=0,failed=0
+ const[i30,i90]=await Promise.all([demDirectory(config.url30,signal),demDirectory(config.url90,signal)]),output=values.slice(),[west,south,east,north]=bounds;let used30=0,used90=0,failed=0
  for(let lat=Math.floor(south);lat<Math.ceil(north);lat++)for(let lon=Math.floor(west);lon<Math.ceil(east);lon++){
   signal.throwIfAborted();const normalized=wrapLongitude(lon)
   const name=(resolution:number)=>`Copernicus_DSM_COG_${resolution===30?'10':'30'}_${lat>=0?'N':'S'}${String(Math.abs(lat)).padStart(2,'0')}_00_${normalized>=0?'E':'W'}${String(Math.abs(normalized)).padStart(3,'0')}_00_DEM`
