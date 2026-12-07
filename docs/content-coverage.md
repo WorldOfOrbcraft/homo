@@ -14,6 +14,8 @@
 
 萨胡尔累计高活动区使用作者 CC BY 4.0 数据 `Fig6_S6.zip`（MD5 `c59849789c2069cddc4c9ca66261cce4`）。沿用图 6 笔记本的地形和南北计数掩膜，矢量化 10,509 个平滑累计计数之和达到色标上限 5,000 的 0.05° 网格。区内颜色表示阈值分区，无法用于推断人口或单个时期的活动。作者另公开了 `south_path331.rData` 的 500 万个位置，文件缺少逐点年代，仍未纳入按年播放的路线。[Salles 等，2024](https://doi.org/10.1038/s41467-024-47662-1) · [作者公开数据](https://zenodo.org/records/10889086)
 
+WHOI 发布的 Borreggine 等（2026）图 A–E 给出了可供复算比对的单季结果。45 ka 和 50 ka 的南半球夏季与冬季，以及 55 ka 的夏季，共五种情景在单一季节内模拟出从巽他至萨胡尔的完整路径。图文没有报告各航段的用时或成本。逐段航时和几何仍需独立验证。 [WHOI 公开图与图注](https://www.whoi.edu/combining-paleocurrents-and-sea-level-in-a-least-cost-pathway-model-of-human-dispersal-from-sunda-to-sahul-65-45000-years-ago/)
+
 欧洲农业扩散采用 dispeRse 1.1 的作者 C 实现和欧洲示例参数，包括每代 30 年、迁移距离 50 km、增长率 0.025 和走廊加速倍数 3。复算在 588 个可匹配的遗址上得到约 515 年的平均绝对误差，作者示例约为 516 年。WGS84 输出按 500 年间隔和首末边界生成 13 个累计时片，每个多边形经回栅格核对，与对应的阈值网格一致。填色显示截至所选时片的模拟首到范围，模型使用现代岸线输入。复算栅格 SHA256 为 `9ca09df4590553b29bb2fe24184a8f4092c898c4b153c730376f2c66eee79589`。[模型与参数](https://cran.r-project.org/web/packages/dispeRse/index.html) · [古气候输入许可记录](https://api.datacite.org/dois/10.6084/m9.figshare.12293345.v4)
 
 ## 文明史疆界与投影
