@@ -1,7 +1,7 @@
 import { createStore } from './store.mjs'
 import {serveTerrain,serveDem}from'./geography.mjs'
 import {politicalParameters} from './political.mjs'
-import {HttpError,cacheControl,cacheHeaders,readOnlyHandler,sendCached,sendJson} from '@dajiaohuang/orbcraft/server'
+import {HttpError,cacheControl,cacheHeaders,readOnlyHandler,sendCached,sendJson,setHeaders} from '@dajiaohuang/orbcraft/server'
 // API replies are never stored: Cache-Control 'no-store, max-age=0' and Vercel-CDN-Cache-Control 'no-store'.
 const NO_STORE=cacheControl({noStore:true,maxAge:0}),API_CACHE=cacheHeaders({noStore:true,maxAge:0},{noStore:true}),UNAVAILABLE='数据库暂不可用，请稍后重试'
 // Public error bodies stay {error:message}; only GET is accepted and a failed database read answers 503.
@@ -40,7 +40,7 @@ export function createHandler({store}={}){
   // Proxied terrain and DEM replies, 304s and wrapper errors rely on these defaults, so they are set before every route.
   return(req,res)=>{
     res.setHeader('Content-Type','application/json; charset=utf-8')
-    for(const[name,value]of Object.entries(API_CACHE))res.setHeader(name,value)
+    setHeaders(res,API_CACHE)
     res.setHeader('X-Content-Type-Options','nosniff')
     return handle(req,res)
   }

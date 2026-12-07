@@ -3,11 +3,11 @@ import type{Bounds}from'../../shared/geography'
 import{loadCoast}from'../geography/coastlines'
 import{simplifyCoast}from'../../shared/coast'
 import{createProjection,type Camera,type ProjectionId,type Viewport}from'../../shared/map'
-import type{MultiPolygon}from'geojson'
+import type{MultiLineString,MultiPolygon}from'geojson'
 import{maskPixels,sundaGrid,type CoastGrid}from'../../shared/coastMask'
 import{redPixels,RED_WIDTH,RED_HEIGHT}from'../../shared/redSeaMask'
-import{ByteCache,memoLast}from'@dajiaohuang/orbcraft/data/cache'
-import{Generation,LatestRequestGate}from'@dajiaohuang/orbcraft/render/worker'
+import{ByteCache}from'@dajiaohuang/orbcraft/data/cache'
+import{serveWorkerRpc}from'@dajiaohuang/orbcraft/render/worker'
 import{readMaybeGzip}from'@dajiaohuang/orbcraft/data/stream'
 // Count-bounded by revisioned asset URL: three sensitivity bands, three masks and two Red Sea category grids.
 const bands=ByteCache.count<MultiPolygon,string>(3),masks=ByteCache.count<Uint8Array,string>(3),categories=ByteCache.count<Uint8Array,string>(2)
@@ -25,14 +25,12 @@ function loadMask(url:string,signal:AbortSignal){return cached(masks,url,signal,
 function loadBand(url:string,signal:AbortSignal){
  return cached(bands,url,signal,async signal=>{const band=JSON.parse(new TextDecoder().decode(await readAsset(url,signal,'Sensitivity range unavailable',5_000_000,5_000_000))) as MultiPolygon;if(band.type!=='MultiPolygon')throw Error('Invalid sensitivity range');return band})
 }
-// Loads run under one request per resource set: a message for the same assets keeps the loads in flight, new assets abort them.
-const resources=new LatestRequestGate(),resourceRequest=memoLast((_resource:string)=>resources.begin())
-// Only the newest message may reply.
-const messages=new Generation()
-self.onmessage=async(event:MessageEvent<{id:number;url:string;backgroundUrl?:string;regionBounds?:Bounds;bandUrl?:string;categoryUrl?:string;bandFormat?:string;bandGrid?:CoastGrid;view:Camera;projection:ProjectionId;size:Viewport}>)=>{
- const{id,url,backgroundUrl,regionBounds,bandUrl,categoryUrl,bandFormat,bandGrid,view,projection,size}=event.data,message=messages.bump(),stale=()=>!messages.isCurrent(message)
- const{signal}=resourceRequest(JSON.stringify([url,backgroundUrl,bandUrl,categoryUrl])).controller
- try{const raw=await loadCoast(url,signal);if(stale())return
+type PaleoCoastReply={shape:MultiLineString;band?:MultiPolygon;bandRaster?:ReturnType<typeof maskPixels>|ReturnType<typeof redPixels>;bandError?:string;backgroundError?:string}
+type PaleoCoastRequest={url:string;backgroundUrl?:string;regionBounds?:Bounds;bandUrl?:string;categoryUrl?:string;bandFormat?:string;bandGrid?:CoastGrid;view:Camera;projection:ProjectionId;size:Viewport}
+// Requests follow WorkerRpc. The page cancels a superseded request only after posting the newer one, which has by then joined the
+// asset loads it shares (the caches abort a load once no request needs it), so unchanged assets keep loading.
+serveWorkerRpc<PaleoCoastRequest,PaleoCoastReply>(async({url,backgroundUrl,regionBounds,bandUrl,categoryUrl,bandFormat,bandGrid,view,projection,size},{signal})=>{
+ const raw=await loadCoast(url,signal);signal.throwIfAborted()
   let band:MultiPolygon|undefined,bandRaster:ReturnType<typeof maskPixels>|ReturnType<typeof redPixels>|undefined,bandError:string|undefined
   if(categoryUrl){
     if(!bandGrid||bandGrid.width!==RED_WIDTH||bandGrid.height!==RED_HEIGHT||![bandGrid.originX,bandGrid.originY,bandGrid.step].every(Number.isFinite)||Math.abs(bandGrid.originX-(34+1/480))>1e-8||Math.abs(bandGrid.originY-(8+1/480))>1e-8||Math.abs(bandGrid.step-1/60)>1e-10)throw Error('Unexpected Red Sea grid')
@@ -41,17 +39,15 @@ self.onmessage=async(event:MessageEvent<{id:number;url:string;backgroundUrl?:str
   }else try{if(bandUrl&&bandFormat==='sunda-bitmask-v1'){
     bandRaster=maskPixels(await loadMask(bandUrl,signal),bandGrid??sundaGrid)
    }else if(bandUrl)band=await loadBand(bandUrl,signal)}catch(error){bandError=error instanceof Error?error.message:'Unavailable'}
-  if(stale())return
+  signal.throwIfAborted()
   let backgroundError:string|undefined
   let combined=raw
   if(backgroundUrl&&Array.isArray(regionBounds)&&regionBounds.length===4&&regionBounds.every(Number.isFinite)){
-   try{const global=await loadCoast(backgroundUrl,signal);if(stale())return
+   try{const global=await loadCoast(backgroundUrl,signal);signal.throwIfAborted()
     const outside=outsideRegion(global,regionBounds)
     combined={type:'MultiLineString',coordinates:[...outside.coordinates,...raw.coordinates]}
-   }catch{if(stale())return;backgroundError='区外全球岸线背景不可用'}
+   }catch{signal.throwIfAborted();backgroundError='区外全球岸线背景不可用'}
   }
   const shape=simplifyCoast(combined,.45,createProjection(projection,view,size))
-  if(bandRaster)self.postMessage({id,shape,bandRaster,bandError,backgroundError},{transfer:[bandRaster.pixels.buffer]})
-  else self.postMessage({id,shape,band,bandError,backgroundError})
- }catch(error){if(!stale())self.postMessage({id,error:error instanceof Error?error.message:'Unavailable'})}
-}
+  return bandRaster?{shape,bandRaster,bandError,backgroundError}:{shape,band,bandError,backgroundError}
+},{transfer:result=>{const reply=result as PaleoCoastReply;return reply.bandRaster?[reply.bandRaster.pixels.buffer]:[]},errorMessage:error=>error instanceof Error?error.message:'Unavailable'})

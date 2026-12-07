@@ -5,6 +5,7 @@ import {lazy,Suspense,useCallback,useDeferredValue,useEffect,useMemo,useRef,useS
 import {LatestRequest,resolveQuality,type QualityPreset} from '@dajiaohuang/orbcraft'
 import {ByteCache,ConditionalResource} from '@dajiaohuang/orbcraft/data/cache'
 import {singleFlight} from '@dajiaohuang/orbcraft/data/concurrency'
+import {fetchJson} from '@dajiaohuang/orbcraft/data/verified'
 import {BookOpen,Compass,Globe2,Layers3,List,Map as MapIcon,Minus,Plus,RotateCcw,Search,SlidersHorizontal,X} from 'lucide-react'
 import type {Entity} from '../shared/model'
 import {formatAge,containsAge,MAX_AGE,MIN_AGE,type TimeScale,type TimeWindow} from '../shared/time'
@@ -65,8 +66,7 @@ export default function App(){
     const timer=setTimeout(()=>{politicalRequest.run(signal=>politicalCache.get(politicalAge,async signal=>{
         const features:PoliticalFeature[]=[];let skipped=0,offset:number|null=0
         while(offset!==null){
-          const response=await fetch(`/api/political-geometry?bp=${politicalAge}&bbox=-180,-90,180,90&offset=${offset}`,{signal});if(!response.ok)throw new Error('unavailable')
-          const page=await response.json() as {features:PoliticalFeature[];nextOffset?:number|null}
+          const page:{features:PoliticalFeature[];nextOffset?:number|null}=await fetchJson(`/api/political-geometry?bp=${politicalAge}&bbox=-180,-90,180,90&offset=${offset}`,{signal,maximumBytes:12_000_000,validate:value=>{if(!Array.isArray((value as {features?:unknown})?.features))throw Error('Invalid page')}})
           for(const feature of page.features){try{features.push({...feature,geometry:forD3(feature.geometry)})}catch{skipped++}}
           offset=page.nextOffset??null
         }
