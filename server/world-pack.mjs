@@ -60,7 +60,7 @@ function timeOf(record, basis = 'editorial-window') {
 function relationType(relation, from, to) {
   if (relation.type === 'associated_with') return 'related-to'
   if (relation.type === 'found-at' && from.kind === 'ancient-sample') return 'sample-found-at'
-  if (['assigned-to', 'mt-haplogroup-assignment'].includes(relation.type) && from.kind === 'ancient-sample' && to.kind === 'haplogroup') return 'carries'
+  if (['assigned-to', 'mt-haplogroup-assignment', 'y-haplogroup-assignment'].includes(relation.type) && from.kind === 'ancient-sample' && to.kind === 'haplogroup') return 'carries'
   return relation.type
 }
 
