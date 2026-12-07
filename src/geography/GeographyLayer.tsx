@@ -5,7 +5,7 @@ import{visibleBounds,type Bounds,type GeographySource}from'../../shared/geograph
 import{GLOBAL_BOUNDS}from'../../shared/earth'
 import{TerrainRenderer,type TerrainRenderFrame}from'./TerrainRenderer'
 import{terrainBracket,terrainWaterOffset}from'../../shared/paleoTerrain'
-import{LatestFrameScheduler}from'@dajiaohuang/orbcraft/render/worker'
+import{LatestFrameScheduler,LatestRequestGate}from'@dajiaohuang/orbcraft/render/worker'
 // Worker replies are untyped structured clones, typed like MessageEvent.data.
 type WorkerReply=any
 export interface GeographyHandle{draw:(frame:TerrainRenderFrame)=>void}
@@ -22,8 +22,9 @@ export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function Geog
  const current=useRef<TerrainRenderFrame|null>(null),demFrames=useRef<LatestFrameScheduler<{bounds:Bounds;width:number;height:number},WorkerReply>|null>(null),readyCallback=useRef(onReady),statusCallback=useRef(onStatus)
  const[available,setAvailable]=useState(false),[indexesReady,setIndexesReady]=useState(false)
  const paleoWorker=useRef<Worker|null>(null),paleoFrames=useRef<LatestFrameScheduler<Record<string,unknown>,WorkerReply>|null>(null),paleoMessage=useRef(''),paleoDisplayed=useRef(''),paleoKey=useRef(''),paleoShown=useRef('')
- const regionalLoaded=useRef(''),regionalPending=useRef<{bbox:string;controller:AbortController;timer:ReturnType<typeof setTimeout>}|null>(null)
- const cancelRegional=()=>{const pending=regionalPending.current;if(pending){clearTimeout(pending.timer);pending.controller.abort();regionalPending.current=null}}
+ // regionalLoaded names the box whose image the renderer holds; regionalPending the box being fetched under the gate's current request.
+ const regionalLoaded=useRef(''),regionalPending=useRef<{bbox:string;timer:ReturnType<typeof setTimeout>}|null>(null),[regionalRequests]=useState(()=>new LatestRequestGate())
+ const cancelRegional=()=>{const pending=regionalPending.current;if(pending){clearTimeout(pending.timer);regionalRequests.cancel();regionalPending.current=null}}
  const paleoSource=sources.find(s=>s.data.type==='paleo-terrain'),paleoActive=enabled&&age!==undefined&&age>=0&&age<=Number(paleoSource?.data.older_bp)
  const finePaleo=view.zoom>=3.5
  // The global paleo grid is camera-independent; only the fine patch follows the view, and only from zoom 5 with detail on.
@@ -114,10 +115,10 @@ export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function Geog
   if(regionalLoaded.current===bbox){cancelRegional();element.dataset.regionalStatus='ready';return}
   if(regionalPending.current?.bbox===bbox)return
   cancelRegional()
-  const controller=new AbortController()
+  const request=regionalRequests.begin(),{signal}=request.controller
   element.dataset.regionalStatus='loading'
-  const timer=setTimeout(()=>{void(async()=>{try{const response=await fetch('/api/terrain?'+new URLSearchParams({bbox,width:'1024',height:'768'}),{signal:controller.signal});if(!response.ok)throw new Error('Regional terrain failed');const image=await createImageBitmap(await response.blob());if(controller.signal.aborted||!renderer.current){image.close();return}regionalLoaded.current='';try{renderer.current.setImage(1,image,bounds)}finally{image.close()}regionalLoaded.current=bbox;regionalPending.current=null;element.dataset.regionalStatus='ready';repaint()}catch{if(!controller.signal.aborted){regionalPending.current=null;element.dataset.regionalStatus='unavailable';if(!detailReady.current)statusCallback.current('GEBCO 全球底图 · 区域细节暂不可用')}}})()},250)
-  regionalPending.current={bbox,controller,timer}
+  const timer=setTimeout(()=>{void(async()=>{try{const response=await fetch('/api/terrain?'+new URLSearchParams({bbox,width:'1024',height:'768'}),{signal});if(!response.ok)throw new Error('Regional terrain failed');const image=await createImageBitmap(await response.blob());if(!regionalRequests.isCurrent(request)||!renderer.current){image.close();return}regionalLoaded.current='';try{renderer.current.setImage(1,image,bounds)}finally{image.close()}regionalLoaded.current=bbox;regionalPending.current=null;element.dataset.regionalStatus='ready';repaint()}catch{if(regionalRequests.isCurrent(request)){regionalPending.current=null;element.dataset.regionalStatus='unavailable';if(!detailReady.current)statusCallback.current('GEBCO 全球底图 · 区域细节暂不可用')}}})()},250)
+  regionalPending.current={bbox,timer}
  },[available,enabled,paleoActive,view,projection])
  useEffect(()=>{
   demFrames.current?.cancel();renderer.current?.clearDetail();detailReady.current=false;worker.current?.postMessage({type:'cancel'});if(canvas.current){delete canvas.current.dataset.dem30;delete canvas.current.dataset.dem90;delete canvas.current.dataset.demFailed}repaint()
