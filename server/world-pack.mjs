@@ -20,6 +20,11 @@ const profile = {
     definition('religious-event', 'Religious event', '宗教事件', {extends: 'event-topic'}),
     definition('admixture', 'Admixture event', '基因混合事件', {extends: 'event-topic'}),
     definition('language-family', 'Language family', '语系'),
+    definition('haplogroup-survey', 'Modern haplogroup survey', '现代单倍群调查', {attributes: {
+      system: {kind: 'enum', values: ['Y-DNA', 'mtDNA'], required: true},
+      sampleSize: {kind: 'number', min: 1, required: true}, coverage: {kind: 'string', required: true},
+      method: {kind: 'string', required: true}, frequencies: {kind: 'list', unit: '%', required: true},
+    }}),
     definition('research-dossier', 'Research dossier', '专题阅读', {extends: 'work'}),
   ],
   relationTypes: [
@@ -109,6 +114,11 @@ export function makeWorldPack(catalogue, {dispersalsOnly = false} = {}) {
       attributes.system = entity.haplogroup.marker === 'Y' ? 'Y-DNA' : 'mtDNA'
       attributes.treeVersion = entity.haplogroup.treeVersion
       attributes.parent = refsById.get(entity.haplogroup.parentId)
+    }
+    if (entity.haplogroupSurvey) {
+      const {marker, sampleSize, coverage, method, frequencies} = entity.haplogroupSurvey
+      Object.assign(attributes, {system: marker === 'Y' ? 'Y-DNA' : 'mtDNA', sampleSize, coverage, method,
+        frequencies: frequencies.map(({haplogroup, percent}) => [haplogroup, percent])})
     }
     if (entity.ancientSample?.siteId) attributes.site = refsById.get(entity.ancientSample.siteId)
     if (entity.ancestry) {
