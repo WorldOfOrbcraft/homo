@@ -1,4 +1,4 @@
-import type { AgeInterval, EventKind, Measure } from '@dajiaohuang/orbcraft/content'
+import type { AgeInterval, DispersalLeg, DispersalSubjectKind, EventKind, Measure, PlaceRef } from '@dajiaohuang/orbcraft/content'
 
 export const kinds = ['taxon', 'environment', 'migration', 'culture', 'population', 'site', 'language', 'ethnicity','geological-period','climate-event','environmental-event','environmental-series','historical-event','haplogroup','ancestry','ancient-sample','admixture'] as const
 export type Kind = typeof kinds[number]
@@ -12,6 +12,10 @@ export interface EventMeasure extends Omit<Measure,'claimId'|'scope'|'method'> {
   scope: string; method: string; sourceId: string; locator: string;
 }
 export interface AtlasEvent { kind: EventKind; basis: AgeInterval['basis']; measures: EventMeasure[] }
+export interface MigrationLeg extends Omit<DispersalLeg,'claims'|'from'|'to'|'frame'> {
+  from: PlaceRef; to: PlaceRef; frame: 'present-day'; sourceId: string; locator: string;
+}
+export interface MigrationDispersal { subjectId: string; subjectKind: DispersalSubjectKind; legs: MigrationLeg[] }
 export interface Source { id: string; title: string; url: string; publisher: string; accessed: string; locator: string; citation?:string }
 export interface Place { label: string; lat: number; lon: number; coordinateType: 'modern'; sourceIds: string[]; older: number|null; younger: number|null; dated:boolean;dateNote:string }
 export interface Entity {
@@ -20,6 +24,7 @@ export interface Entity {
   sourceIds: string[]; body:string; places: Place[]; series?:EnvironmentalSeries[];updatedAt?:string;
   haplogroup?: HaplogroupRecord; ancestry?: AncestryRecord; ancientSample?: AncientSampleRecord;
   event?: AtlasEvent;
+  dispersal?: MigrationDispersal;
 }
 export interface Article {entity:Entity;sources:Source[];revision:string}
 export interface EnvironmentalSeries {name:string;unit:string;time_unit?:string;reference_level?:string;method?:string;points:[number,number][];uncertainty?:[number,number,number][]}

@@ -2,15 +2,16 @@ import type{SpatialFeature}from'./useSpatialScene'
 import{mapPointGroups}from'../shared/mapPoints'
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {geoGraticule10} from 'd3-geo'
-import type {LonLat,Pixel,QualitySettings} from '@dajiaohuang/orbcraft'
+import type {Pixel,QualitySettings} from '@dajiaohuang/orbcraft'
 import {fromLegacyView,toLegacyView} from '@dajiaohuang/orbcraft/adapters'
 import {mapPath,mountMapView,prepareMapCanvas,type MapViewFrame} from '@dajiaohuang/orbcraft/view'
-import {drawPointBubbles,pickMapPath,pickMapPoint,projectMapPoints,type OverlayOptions} from '@dajiaohuang/orbcraft/overlays'
+import {drawDispersals,drawPointBubbles,pickMapPath,pickMapPoint,projectMapPoints,type OverlayOptions} from '@dajiaohuang/orbcraft/overlays'
+import {dispersalFrames,type Dispersal} from '@dajiaohuang/orbcraft/content'
 import {MapPopup} from '@dajiaohuang/orbcraft/react/popup'
 import {LatestFrameScheduler} from '@dajiaohuang/orbcraft/render/worker'
 import {useDebouncedCallback} from '@dajiaohuang/orbcraft/react/hooks'
 import {memoLast,memoWeak} from '@dajiaohuang/orbcraft/data/cache'
-import type {Entity} from '../shared/model'
+import {dispersalColor,type MapLocation} from '../shared/dispersals'
 import{containsAge}from'../shared/time'
 import{frameMatches,type SundaFrame}from'../shared/sundaFrame'
 import type{MultiLineString,Feature,Polygon,MultiPolygon}from'geojson'
@@ -29,7 +30,7 @@ const politicalStyles = {
   vassal: {fill:'#8e8cdb55',stroke:'#aaa8ee',dash:[2,3]},
   reconstruction: {fill:'#52bebd3d',stroke:'#72d5d2',dash:[8,4,2,4]},
 }
-interface Props {quality:QualitySettings;paleoTerrainEnabled?:boolean;spatial:SpatialFeature[];paleoRaster?:SensitivityRaster;paleoBand?:MultiPolygon;paleoBandFrame?:SundaFrame;paleoCoast?:MultiLineString;entities:Entity[];political:PoliticalFeature[];age:number;selected:string|null;view:Camera;projectionId:ProjectionId;onViewChange:(view:Camera)=>void;onMapSize:(width:number,height:number)=>void;onSelect:(id:string)=>void;sources:GeographySource[];terrainEnabled:boolean;coastEnabled:boolean;detailEnabled:boolean;onGeographyStatus:(status:string)=>void}
+interface Props {quality:QualitySettings;paleoTerrainEnabled?:boolean;spatial:SpatialFeature[];paleoRaster?:SensitivityRaster;paleoBand?:MultiPolygon;paleoBandFrame?:SundaFrame;paleoCoast?:MultiLineString;locations:MapLocation[];dispersals:Dispersal[];political:PoliticalFeature[];age:number;selected:string|null;view:Camera;projectionId:ProjectionId;onViewChange:(view:Camera)=>void;onMapSize:(width:number,height:number)=>void;onSelect:(id:string)=>void;sources:GeographySource[];terrainEnabled:boolean;coastEnabled:boolean;detailEnabled:boolean;onGeographyStatus:(status:string)=>void}
 export function AtlasMap(props:Props){
   const host=useRef<HTMLDivElement>(null),base=useRef<HTMLCanvasElement>(null),points=useRef<HTMLCanvasElement>(null)
   const latest=useRef(props),api=useRef<(ReturnType<typeof mountMapView>&{drawPoints:()=>void})|null>(null)
@@ -39,7 +40,7 @@ export function AtlasMap(props:Props){
   const basemap=useRef<typeof import('./geography/basemap').basemap|null>(null)
   const [hover,setHover]=useState<MapHover|null>(null)
   useLayoutEffect(()=>{latest.current=props},[props])
-  useLayoutEffect(()=>{api.current?.drawPoints()},[props.entities,props.age,props.selected])
+  useLayoutEffect(()=>{api.current?.drawPoints()},[props.locations,props.dispersals,props.age,props.selected])
   useLayoutEffect(()=>{api.current?.invalidate()},[props.spatial,props.political,props.paleoCoast,props.paleoBand,props.paleoBandFrame,props.quality])
   useLayoutEffect(()=>{api.current?.setCamera(fromLegacyView(props.view))},[props.view,props.projectionId])
   useEffect(()=>{let live=true;void import('./geography/basemap').then(module=>{if(live){basemap.current=module.basemap;api.current?.invalidate()}});return()=>{live=false}},[])
@@ -71,22 +72,17 @@ export function AtlasMap(props:Props){
     // One hit path per geometry object, rebuilt when the hit key changes; entries go away with their geometry.
     const spatialPath=memoWeak((geometry:SpatialFeature['geometry'],_hitKey:string,hitPath:ReturnType<typeof mapPath>)=>{const svg=hitPath(geometry);return svg?new Path2D(svg):null},(previous,next)=>previous[0]===next[0])
     let pointGroups:ReturnType<typeof mapPointGroups>=[]
-    // Locations and labels follow the entity data, age and selection; clusters also follow the view. A redraw with those unchanged reuses both.
-    const pointLocations=memoLast((entities:Entity[],age:number,selected:string|null)=>{
-      const locations:{position:LonLat;id:string;label:string}[]=[]
-      for(const e of entities)for(const place of e.places){
-        if(place.dated?!containsAge(place,age):selected!==e.id)continue
-        locations.push({position:[place.lon,place.lat],id:e.id,label:`${e.name} · ${place.label}${place.dated?' · 材料年代窗口，非连续占据':' · 仅定位，年代未定'}`})
-      }
-      return locations
-    })
     // Keyed by the locations and the view key only; the projection, zoom and selection are fixed by those two.
-    const groupPoints=memoLast((locations:{position:LonLat;id:string;label:string}[],_viewKey:string,current:MapViewFrame,selected:string|null)=>mapPointGroups(projectMapPoints(current.projection,locations),current.camera.zoom,selected),
+    const groupPoints=memoLast((locations:MapLocation[],_viewKey:string,current:MapViewFrame,selected:string|null)=>mapPointGroups(projectMapPoints(current.projection,locations),current.camera.zoom,selected),
       (previous,next)=>previous[0]===next[0]&&previous[1]===next[1])
+    const routeFrames=memoLast((dispersals:Dispersal[],age:number)=>dispersalFrames(dispersals,age).filter(frame=>containsAge(frame.leg.time,age)))
     function drawPoints(){
       if(!frame)return
       const ctx=prepareMapCanvas(overlay,frame),p=latest.current
-      pointGroups=groupPoints(pointLocations(p.entities,p.age,p.selected),viewKey,frame,p.selected)
+      drawDispersals(ctx,frame.projection,routeFrames(p.dispersals,p.age),{
+        color:()=>dispersalColor,selected:p.selected,pixelsPerKm:frame.projection.scale()/6371,showRemainder:true,
+      })
+      pointGroups=groupPoints(p.locations,viewKey,frame,p.selected)
       drawPointBubbles(ctx,pointGroups,{selected:p.selected,radius:5,selectedRadius:8,clusterRadius:9,fill:'#6ddab1',stroke:'#d5f7e8',countColor:'#071c18',font:'10px sans-serif'})
     }
     function buildHits(next:MapViewFrame){
