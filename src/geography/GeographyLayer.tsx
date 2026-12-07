@@ -7,7 +7,7 @@ import{TerrainRenderer,type TerrainRenderFrame}from'./TerrainRenderer'
 import{terrainBracket,terrainWaterOffset}from'../../shared/paleoTerrain'
 import{LatestFrameScheduler}from'@dajiaohuang/orbcraft/render/worker'
 import{memoLastAsync}from'@dajiaohuang/orbcraft/data/cache'
-import{useDebouncedCallback}from'@dajiaohuang/orbcraft/react'
+import{useDebouncedCallback}from'@dajiaohuang/orbcraft/react/hooks'
 import{LatestRequest}from'@dajiaohuang/orbcraft'
 // Worker replies are untyped structured clones, typed like MessageEvent.data.
 type WorkerReply=any

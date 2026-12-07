@@ -8,7 +8,7 @@ import {mapPath,mountMapView,prepareMapCanvas,type MapViewFrame} from '@dajiaohu
 import {drawPointBubbles,pickMapPath,pickMapPoint,projectMapPoints,type OverlayOptions} from '@dajiaohuang/orbcraft/overlays'
 import {MapPopup} from '@dajiaohuang/orbcraft/react/popup'
 import {LatestFrameScheduler} from '@dajiaohuang/orbcraft/render/worker'
-import {useDebouncedCallback} from '@dajiaohuang/orbcraft/react'
+import {useDebouncedCallback} from '@dajiaohuang/orbcraft/react/hooks'
 import {memoLast,memoWeak} from '@dajiaohuang/orbcraft/data/cache'
 import type {Entity} from '../shared/model'
 import{containsAge}from'../shared/time'

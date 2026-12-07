@@ -1,7 +1,7 @@
 import{useEffect,useState}from'react'
 import type{Article,Catalogue,Entity}from'../shared/model'
 import{ByteCache,ConditionalResource}from'@dajiaohuang/orbcraft/data/cache'
-import{singleFlight}from'@dajiaohuang/orbcraft/data/concurrency'
+import{poll}from'@dajiaohuang/orbcraft/data/concurrency'
 import{LatestRequest}from'@dajiaohuang/orbcraft'
 import{fetchJson}from'@dajiaohuang/orbcraft/data/verified'
 export function useCatalogue(retry:number){
@@ -9,10 +9,10 @@ export function useCatalogue(retry:number){
  // Revalidated with the last accepted ETag; a 304 or a body of the same revision keeps the catalogue object, so consumers compare by identity.
  const[catalogue]=useState(()=>new ConditionalResource<Catalogue>('/api/catalogue?view=index',{init:{cache:'no-store'},equals:(previous,next)=>previous.revision===next.revision,createError:()=>new Error('数据库暂不可用，请重试。'),
   parse:async response=>{const result=await response.json() as Catalogue;if(result.version!==1||!Array.isArray(result.entities)||!Array.isArray(result.categories))throw new Error('资料格式不匹配');return result}}))
- useEffect(()=>{const controller=new AbortController()
-  const load=singleFlight(async()=>{try{const{value}=await catalogue.refresh(controller.signal);setData(value);setError('')}catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'读取失败')}})
-  void load();const refresh=()=>{if(document.visibilityState==='visible')void load()},interval=setInterval(refresh,15000);window.addEventListener('focus',refresh)
-  return()=>{controller.abort();clearInterval(interval);window.removeEventListener('focus',refresh)}
+ // Polled every 15 s while the page is visible, and at once on window focus or when the page becomes visible again; overlapping runs join.
+ useEffect(()=>{
+  const poller=poll(async signal=>{const{value}=await catalogue.refresh(signal);setData(value);setError('')},15000,{whenVisible:true,refreshOn:[[window,'focus']],onError:e=>setError(e instanceof Error?e.message:'读取失败')})
+  return()=>poller.stop()
  },[retry,catalogue])
  return{data,error}
 }

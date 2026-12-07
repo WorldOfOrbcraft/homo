@@ -3,7 +3,7 @@ import {Pause,Play,Plus,Minus,RotateCcw} from 'lucide-react'
 import type {Category,Entity} from '../shared/model'
 import {CIVILIZATION_WINDOW,formatAge,MAX_AGE,MIN_AGE,timeAt,timePosition,zoomTimeWindow,type TimeScale,type TimeWindow} from '../shared/time'
 import './TimelineFocus.css'
-import {frameCoalesce} from '@dajiaohuang/orbcraft/data/concurrency'
+import {frameCoalesce,frameLoop} from '@dajiaohuang/orbcraft/data/concurrency'
 const focusWindows = [
   {id:'erectus',label:'直立人聚焦',older:2_000_000,younger:100_000},
   {id:'sapiens',label:'智人聚焦',older:350_000,younger:-100},
@@ -19,14 +19,13 @@ export function Timeline(props:Props){
   useEffect(()=>{const observer=new ResizeObserver(([entry])=>setWidth(entry.contentRect.width));observer.observe(svg.current!);return()=>{observer.disconnect();pickAge.cancel()}},[pickAge])
   useEffect(()=>{
     if(!playing)return
-    let raf=0,previous=0,value=latest.current.age
-    const tick=(now:number)=>{
-      if(previous){value=Math.max(latest.current.window.younger,value-speed*Math.min((now-previous)/1000,.1));latest.current.onAgeChange(value)}
-      previous=now
-      if(value<=latest.current.window.younger){setPlaying(false);return}
-      raf=requestAnimationFrame(tick)
-    }
-    raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)
+    // Each frame moves the age by the elapsed time (at most 0.1 s per frame) and stops at the window's youngest edge.
+    let value=latest.current.age
+    const loop=frameLoop(elapsed=>{
+      if(elapsed>0){value=Math.max(latest.current.window.younger,value-speed*Math.min(elapsed/1000,.1));latest.current.onAgeChange(value)}
+      if(value<=latest.current.window.younger){setPlaying(false);return false}
+    })
+    return()=>loop.stop()
   },[playing,speed])
   const pick=(clientX:number)=>{
     const rect=svg.current!.getBoundingClientRect()

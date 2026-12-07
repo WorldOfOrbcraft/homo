@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {bpToCalendar,calendarToBP} from '../shared/calendar'
 import {MIN_AGE} from '../shared/time'
-import {useDebouncedCallback} from '@dajiaohuang/orbcraft/react'
+import {useDebouncedCallback} from '@dajiaohuang/orbcraft/react/hooks'
 
 export function PoliticalControls({age,onAgeChange}:{age:number;onAgeChange:(bp:number)=>void}){
  const [playing,setPlaying]=useState(false)
