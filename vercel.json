@@ -22,6 +22,10 @@
   ],
   "rewrites": [
     {
+      "source": "/packs/hominin-dispersals.json",
+      "destination": "/api/packs/hominin-dispersals.json"
+    },
+    {
       "source": "/geography/:path*",
       "destination": "https://homo-atlas-data.vercel.app/geography/:path*"
     }

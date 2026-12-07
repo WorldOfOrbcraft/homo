@@ -46,6 +46,10 @@ Equal Earth、墨卡托和正射地球共用 Orbcraft 地图视图、手势及�
 仓库中的 `vendor/dajiaohuang-orbcraft-0.12.0.tgz` 是 [Orbcraft v0.12.0](https://github.com/WorldOfOrbcraft/orbcraft/releases/tag/v0.12.0) 的原始发布包，`npm ci` 按锁文件校验完整性。
 发布包的 SHA-256 为 `d79ea6d93f769376f9070c63d6cbadb0783025573d729503de4b6360ff2006e8`。
 
+`/api/catalogue?view=world-pack` 以 `orbcraft.content/v1` 返回当前世界模型的实体、关系、事件和书目。
+`/packs/hominin-dispersals.json` 提供迁徙主题、相关遗址和已核验的结构化路线段。缺少路线段时仍可读取独立材料地点。
+两个地址按请求从 Neon 生成。可读取 `X-Content-Pack-Digest` 校验内容，`ETag` 支持条件请求。摘要随数据变化。
+
 ```powershell
 rtk npm ci
 rtk proxy vercel env pull .env.local --yes --scope dajiaohuangdjh
