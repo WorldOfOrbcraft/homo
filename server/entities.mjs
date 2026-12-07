@@ -4,6 +4,26 @@ const POLITICAL_MESSAGES={line:'Invalid political geometry',position:'Invalid po
 const dateString=value=>value instanceof Date?value.toISOString():String(value??'')
 const hasText=value=>typeof value==='string'&&value.trim().length>0
 const ageBases=new Set(['radiometric','calibrated-14c','stratigraphic','astrochronologic','molecular-clock','modelled','historical','editorial-window'])
+const eventKinds=new Set(['extinction','bottleneck','radiation','origin','climate','volcanic','impact','sea-level','admixture','cultural-transition','epidemic','dispersal','anoxia'])
+const refKey=ref=>ref.doi??ref.url??ref.citation
+
+function validMeasure(measure){
+ if(!measure||![measure.metric,measure.scope,measure.unit,measure.method,measure.reference,measure.locator].every(hasText))return false
+ const {value,low,high}=measure,numbers=[value,low,high].filter(n=>n!==undefined)
+ return numbers.length>0&&numbers.every(Number.isFinite)&&!(low>high||value<low||value>high)
+}
+
+function resolveEvent(event,refs,sourceIds){
+ if(!eventKinds.has(event?.kind)||!ageBases.has(event.basis))return undefined
+ const measures=[]
+ for(const measure of Array.isArray(event.measures)?event.measures:[]){
+  if(!validMeasure(measure))continue
+  const {reference,...fields}=measure
+  const index=refs.findIndex(ref=>refKey(ref)===reference)
+  if(index>=0)measures.push({...fields,sourceId:sourceIds[index]})
+ }
+ return{kind:event.kind,basis:event.basis,measures}
+}
 
 function validateGeneticData({id,kind,older_bp:older,younger_bp:younger},data){
  if(!['haplogroup','ancestry','ancient-sample','admixture'].includes(kind))return
@@ -35,6 +55,12 @@ export function validateEntity(entity){
  for(const field of ['aliases','phases','geometries','media','series','references'])if(data[field]!==undefined&&!Array.isArray(data[field]))throw new Error(field+' must be an array')
  for(const reference of data.references??[])if(typeof reference.citation!=='string'||!reference.citation.trim())throw new Error('Reference citation required')
  validateGeneticData(entity,data)
+ if(data.event!==undefined){
+  const event=resolveEvent(data.event,data.references??[],[])
+  if(!event||!Number.isFinite(entity.older_bp)||!Number.isFinite(entity.younger_bp)||!data.references?.length)throw new Error('Invalid event metadata')
+  const measures=data.event.measures
+  if(measures!==undefined&&(!Array.isArray(measures)||event.measures.length!==measures.length))throw new Error('Event measures require a scope, method and located bibliography entry')
+ }
  for(const item of data.geometries??[]){
   if(spatialRoles.includes(item.role))validateSpatialItem(item)
   if(!item.geometry||typeof item.geometry.type!=='string')throw new Error('Invalid geometry')
@@ -64,13 +90,14 @@ export function asCatalogue(rows,edges){
  const sources=new Map()
  const entities=rows.filter(e=>!['category','dataset'].includes(e.kind)).sort((a,b)=>(b.older_bp??-Infinity)-(a.older_bp??-Infinity)||a.name.localeCompare(b.name)).map(e=>{
   const refs=e.data.references??[],sourceIds=refs.map(ref=>{
-   const id='ref-'+createHash('sha256').update(ref.doi??ref.url??ref.citation).digest('hex').slice(0,16)
+   const id='ref-'+createHash('sha256').update(refKey(ref)).digest('hex').slice(0,16)
    sources.set(id,{id,title:ref.title??ref.citation,publisher:ref.citation,url:ref.url??(ref.doi?'https://doi.org/'+ref.doi:''),accessed:'',locator:'',citation:ref.citation})
    return id
   })
   const older=e.older_bp??null,younger=e.younger_bp??null
   return{id:e.id,kind:e.kind,name:e.name,scientificName:e.scientific_name??undefined,summary:e.summary??'',body:e.body??'',older,younger,dateNote:e.data.date_text??'',regions:e.data.regions??[],sourceIds,series:e.data.series??[],updatedAt:dateString(e.updated_at),
    haplogroup:e.data.haplogroup??undefined,ancestry:e.data.ancestry??undefined,ancientSample:e.data.ancient_sample??undefined,
+   event:resolveEvent(e.data.event,refs,sourceIds),
    places:(e.data.geometries??[]).filter(p=>p.geometry?.type==='Point'&&p.role==='location').map(p=>{const hasDates=Object.hasOwn(p,'older_bp')||Object.hasOwn(p,'younger_bp'),inheritsDate=['site','ancient-sample'].includes(e.kind),placeOlder=hasDates?p.older_bp??null:inheritsDate?older:null,placeYounger=hasDates?p.younger_bp??null:inheritsDate?younger:null;return{label:p.name??e.name,lat:p.geometry.coordinates[1],lon:p.geometry.coordinates[0],coordinateType:'modern',older:placeOlder,younger:placeYounger,dated:placeOlder!==null||placeYounger!==null,dateNote:p.date_note??p.description??'',sourceIds:[]}}),
   }
  })
