@@ -1,6 +1,6 @@
 import type { AgeInterval, DispersalLeg, DispersalSubjectKind, EventKind, Measure, PlaceRef } from '@dajiaohuang/orbcraft/content'
 
-export const kinds = ['taxon', 'environment', 'migration', 'culture', 'population', 'site', 'language', 'ethnicity','geological-period','climate-event','environmental-event','environmental-series','historical-event','haplogroup','ancestry','ancient-sample','admixture'] as const
+export const kinds = ['taxon', 'environment', 'migration', 'culture', 'population', 'site', 'specimen', 'language', 'ethnicity','geological-period','climate-event','environmental-event','environmental-series','historical-event','haplogroup','ancestry','ancient-sample','admixture'] as const
 export type Kind = typeof kinds[number]
 export interface HaplogroupRecord {
   marker: 'Y' | 'mtDNA'; treeVersion: string; parentId?: string;

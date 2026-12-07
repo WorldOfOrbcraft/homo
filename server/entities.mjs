@@ -79,6 +79,7 @@ export function validateEntity(entity){
  for(const field of ['aliases','phases','geometries','media','series','references'])if(data[field]!==undefined&&!Array.isArray(data[field]))throw new Error(field+' must be an array')
  for(const reference of data.references??[])if(typeof reference.citation!=='string'||!reference.citation.trim())throw new Error('Reference citation required')
  validateGeneticData(entity,data)
+ if(entity.kind==='specimen'&&(!data.references?.length||!hasText(data.date_text)))throw new Error('Specimens require a bibliography and a date note')
  if(data.legs!==undefined){
   const dispersal=resolveDispersal(data,data.references??[],[])
   if(entity.kind!=='migration'||!Array.isArray(data.legs)||data.legs.length&&dispersal?.legs.length!==data.legs.length)throw new Error('Invalid migration legs or missing bibliography locator')
