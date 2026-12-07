@@ -10,9 +10,12 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
  // Each read gets one immediate second attempt after any error.
  const retryRead=read=>retry(()=>read(),{attempts:2})
  return{
-  async read(){const[rows,edges]=await retryRead(()=>sql.transaction([sql`SELECT id,kind,category_id,name,scientific_name,summary,body,older_bp,younger_bp,created_at,updated_at,
-    (data - 'geometries') || jsonb_build_object('geometries',${locations}) AS data
-    FROM entities WHERE kind<>'dataset' ORDER BY id`,sql`SELECT * FROM relations ORDER BY id`]));return asCatalogue(rows,edges)},
+  async read({pack=false}={}){const[rows,edges]=await retryRead(()=>sql.transaction([sql`SELECT id,kind,category_id,name,scientific_name,summary,
+    CASE WHEN ${pack} THEN NULL ELSE body END AS body,older_bp,younger_bp,created_at,updated_at,
+    (CASE WHEN ${pack} THEN data - 'geometries' - 'series' ELSE data - 'geometries' END)
+      || jsonb_build_object('geometries',${locations}) AS data
+    FROM entities WHERE kind<>'dataset' ORDER BY id`,sql`SELECT * FROM relations ORDER BY id`],
+    {isolationLevel:'RepeatableRead',readOnly:true}));return asCatalogue(rows,edges)},
   async index(){
    // Project in Postgres: large curves, polygons and article bodies never travel
    // through the index query. A repeatable snapshot keeps rows and edges aligned.

@@ -1,6 +1,7 @@
 import { createStore } from './store.mjs'
 import {serveTerrain,serveDem}from'./geography.mjs'
 import {politicalParameters} from './political.mjs'
+import {worldPackResponse} from './world-pack.mjs'
 import {HttpError,cacheControl,cacheHeaders,readOnlyHandler,sendCached,sendJson,setHeaders} from '@dajiaohuang/orbcraft/server'
 // API replies are never stored: Cache-Control 'no-store, max-age=0' and Vercel-CDN-Cache-Control 'no-store'.
 const NO_STORE=cacheControl({noStore:true,maxAge:0}),API_CACHE=cacheHeaders({noStore:true,maxAge:0},{noStore:true}),UNAVAILABLE='数据库暂不可用，请稍后重试'
@@ -14,11 +15,18 @@ export function createHandler({store}={}){
     if(path==='/api/dem')return serveDem(url,req,res)
     const queryId=path==='/api/entity'?url.searchParams.get('id'):null
     const entityId=/^\/api\/entities\/([a-z0-9-]+)$/.exec(path)?.[1]??(queryId&&/^[a-z0-9-]+$/.test(queryId)?queryId:undefined)
-    if(!entityId&&!['/api/health','/api/catalogue','/api/categories','/api/entities','/api/map-layers','/api/political-geometry','/api/spatial-geometry'].includes(path))return send(404,{error:'Not found'})
+    const dispersalsPack=path==='/api/packs/hominin-dispersals.json'||path==='/packs/hominin-dispersals.json'
+    const worldPack=path==='/api/catalogue'&&url.searchParams.get('view')==='world-pack'
+    if(!entityId&&!dispersalsPack&&!['/api/health','/api/catalogue','/api/categories','/api/entities','/api/map-layers','/api/political-geometry','/api/spatial-geometry'].includes(path))return send(404,{error:'Not found'})
     let political
     if(path==='/api/political-geometry'||path==='/api/spatial-geometry'){try{political=politicalParameters(url)}catch(error){return send(400,{error:error.message})}}
     try {
       const database=store??createStore()
+      if(worldPack||dispersalsPack){
+        const {body,digest}=await worldPackResponse(await database.read({pack:true}),{dispersalsOnly:dispersalsPack})
+        res.setHeader('X-Content-Pack-Digest',digest)
+        return sendCached(req,res,{etag:digest,body,cacheControl:NO_STORE})
+      }
       if(political){const features=await (path==='/api/spatial-geometry'?database.spatialGeometry(political):database.politicalGeometry(political))
         if(path==='/api/political-geometry'){const page=features.filter(Boolean);return send(200,{type:'FeatureCollection',features:page,nextOffset:political.page.nextOffset(features,page.length),coverage:'incomplete'})}
         if(features.length>100)return send(413,{error:'Too many boundaries; narrow the viewport'})
