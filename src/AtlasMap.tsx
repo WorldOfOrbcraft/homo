@@ -132,7 +132,15 @@ export function AtlasMap(props:Props){
       // Hit paths follow the camera and only serve picking and hover, so frames drawn while interacting leave them to the first hit test or settled frame; redraws of an unchanged view reuse them.
       viewKey=[kind,next.camera.longitude,next.camera.latitude,next.camera.zoom,size.width,size.height].join(',');hitKey=viewKey+','+precision
       spatialHits=interacting?null:buildHits(next)
-      for(const feature of latest.current.spatial){const line=feature.geometry.type==='LineString'||feature.geometry.type==='MultiLineString';ctx.beginPath();path(feature.geometry);ctx.strokeStyle=line?'#f2cf83':'#93a9e0';ctx.lineWidth=latest.current.selected===feature.properties.entityId?3:1.5;if(!line){ctx.fillStyle='#93a9e025';ctx.fill()}ctx.setLineDash(line?[6,4]:[]);ctx.stroke();ctx.setLineDash([])}
+      for(const feature of latest.current.spatial){
+        const line=feature.geometry.type==='LineString'||feature.geometry.type==='MultiLineString'
+        const ice=feature.properties.role==='ice-extent-area'
+        ctx.beginPath();path(feature.geometry)
+        ctx.strokeStyle=ice?'#b4e6ff':line?'#f2cf83':'#93a9e0'
+        ctx.lineWidth=latest.current.selected===feature.properties.entityId?3:1.5
+        if(!line){ctx.fillStyle=ice?'#b4e6ff48':'#93a9e025';ctx.fill()}
+        ctx.setLineDash(line?[6,4]:[]);ctx.stroke();ctx.setLineDash([])
+      }
       // LOD is measured in projected pixels. Draw its chords directly rather
       // than introducing new great-circle bows between the retained samples.
       if(latest.current.coastEnabled){projection.precision(0);ctx.beginPath();for(const shape of coasts.current)path(shape);ctx.strokeStyle='#c8dcc280';ctx.lineWidth=.75;ctx.stroke()}
