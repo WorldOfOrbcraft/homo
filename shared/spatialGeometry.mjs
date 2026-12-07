@@ -1,4 +1,4 @@
-export const spatialRoles=['migration-route','distribution','cultural-area','language-area','religion-area','ice-extent-area']
+export const spatialRoles=['migration-route','distribution','cultural-area','language-area','religion-area','ice-extent-area','model-activity-area']
 // Shared by spatial records and political boundaries; each caller keeps its own messages and limits.
 // Check one line or ring of [longitude,latitude] positions and append them to `points`.
 export function collectPositions(coords,points,{minimum,closed=false,maximumPoints=Infinity,messages}){

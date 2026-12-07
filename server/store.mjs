@@ -65,7 +65,7 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
     'geometry',g.item->'geometry','properties',jsonb_build_object('entityId',e.id,'name',e.name,'kind',e.kind,
     'role',g.item->>'role','description',g.item->>'description','older',g.item->'older_bp','younger',g.item->'younger_bp')) AS feature
     FROM entities e CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(e.data->'geometries')='array' THEN e.data->'geometries' ELSE '[]'::jsonb END) WITH ORDINALITY AS g(item,ordinality)
-    WHERE g.item->>'role' IN ('migration-route','distribution','cultural-area','language-area','religion-area','ice-extent-area')
+    WHERE g.item->>'role' IN ('migration-route','distribution','cultural-area','language-area','religion-area','ice-extent-area','model-activity-area')
     AND g.item->>'coordinate_type'='modern' AND g.item->>'crs'='EPSG:4326'
     AND g.item->'geometry'->>'type' IN ('LineString','MultiLineString','Polygon','MultiPolygon')
     AND CASE WHEN jsonb_typeof(g.item->'older_bp')='number' AND jsonb_typeof(g.item->'younger_bp')='number'
@@ -73,7 +73,7 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
     AND CASE WHEN jsonb_typeof(g.item->'bbox')='array' THEN jsonb_array_length(g.item->'bbox')=4 ELSE false END
     AND g.item->'bbox'->0 <= to_jsonb(${east}::numeric) AND g.item->'bbox'->2 >= to_jsonb(${west}::numeric)
     AND g.item->'bbox'->1 <= to_jsonb(${north}::numeric) AND g.item->'bbox'->3 >= to_jsonb(${south}::numeric)
-    AND CASE WHEN g.item->>'role'='ice-extent-area' THEN octet_length(g.item::text) ELSE pg_column_size(g.item) END<=100000
+    AND CASE WHEN g.item->>'role' IN ('ice-extent-area','model-activity-area') THEN octet_length(g.item::text) ELSE pg_column_size(g.item) END<=100000
     ORDER BY e.id,g.ordinality LIMIT 101`).then(rows=>rows.map(row=>row.feature))
   },
   async health(){await retryRead(()=>sql`SELECT 1`);return true},
