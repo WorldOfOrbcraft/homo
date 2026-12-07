@@ -2,6 +2,7 @@ import { createStore } from './store.mjs'
 import {serveTerrain,serveDem}from'./geography.mjs'
 import {politicalParameters} from './political.mjs'
 import {worldPackResponse} from './world-pack.mjs'
+import {isIceScenario} from '../shared/spatialGeometry.mjs'
 import {HttpError,cacheControl,cacheHeaders,readOnlyHandler,sendCached,sendJson,setHeaders} from '@dajiaohuang/orbcraft/server'
 // API replies are never stored: Cache-Control 'no-store, max-age=0' and Vercel-CDN-Cache-Control 'no-store'.
 const NO_STORE=cacheControl({noStore:true,maxAge:0}),API_CACHE=cacheHeaders({noStore:true,maxAge:0},{noStore:true}),UNAVAILABLE='数据库暂不可用，请稍后重试'
@@ -21,6 +22,11 @@ export function createHandler({store}={}){
     if(!entityId&&!dispersalsPack&&!['/api/health','/api/catalogue','/api/categories','/api/entities','/api/map-layers','/api/political-geometry','/api/spatial-geometry'].includes(path))return send(404,{error:'Not found'})
     let political
     if(path==='/api/political-geometry'||path==='/api/spatial-geometry'){try{political=politicalParameters(url)}catch(error){return send(400,{error:error.message})}}
+    if(path==='/api/spatial-geometry'){
+      const iceScenario=url.searchParams.get('iceScenario')??'optimal'
+      if(!isIceScenario(iceScenario))return send(400,{error:'iceScenario must be optimal, min, or max'})
+      political={...political,iceScenario}
+    }
     try {
       const database=store??createStore()
       if(worldPack||dispersalsPack){

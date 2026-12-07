@@ -1,4 +1,4 @@
-import type{SpatialFeature}from'./useSpatialScene'
+import{iceStyles,type SpatialFeature}from'./useSpatialScene'
 import{mapPointGroups}from'../shared/mapPoints'
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {geoGraticule10} from 'd3-geo'
@@ -138,12 +138,12 @@ export function AtlasMap(props:Props){
       spatialHits=interacting?null:buildHits(next)
       for(const feature of latest.current.spatial){
         const line=feature.geometry.type==='LineString'||feature.geometry.type==='MultiLineString'
-        const ice=feature.properties.role==='ice-extent-area'
+        const ice=feature.properties.role==='ice-extent-area'?iceStyles[feature.properties.iceScenario??'optimal']:null
         const activity=feature.properties.role==='model-activity-area'
         ctx.beginPath();path(feature.geometry)
-        ctx.strokeStyle=ice?'#b4e6ff':activity?'#efaa69':line?'#f2cf83':'#93a9e0'
+        ctx.strokeStyle=ice?ice.color:activity?'#efaa69':line?'#f2cf83':'#93a9e0'
         ctx.lineWidth=latest.current.selected===feature.properties.entityId?3:1.5
-        if(!line){ctx.fillStyle=ice?'#b4e6ff48':activity?'#efaa6955':'#93a9e025';ctx.fill()}
+        if(!line){ctx.fillStyle=ice?ice.fill:activity?'#efaa6955':'#93a9e025';ctx.fill()}
         ctx.setLineDash(line?[6,4]:[]);ctx.stroke();ctx.setLineDash([])
       }
       // LOD is measured in projected pixels. Draw its chords directly rather
