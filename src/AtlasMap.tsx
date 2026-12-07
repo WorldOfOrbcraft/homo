@@ -21,6 +21,7 @@ import {zoomLimits,type Camera,type ProjectionId,type Viewport} from '../shared/
 import{SensitivityLayer,type SensitivityRaster,type SensitivityHandle}from'./geography/SensitivityLayer'
 const grid=geoGraticule10()
 const tooltipOptions:OverlayOptions={offset:[12,-35],padding:8}
+export const surveyColor='#f4a7dc'
 interface MapHover {anchor:Pixel;viewport:Viewport;label:string}
 interface CoastRequest {source:GeographySource;key:string;view:Camera;size:Viewport;projection:ProjectionId}
 export type PoliticalFeature=Feature<Polygon|MultiPolygon,{entityId:string;name:string;boundaryType:'control'|'claim'|'vassal'|'reconstruction';description:string}>
@@ -30,7 +31,7 @@ const politicalStyles = {
   vassal: {fill:'#8e8cdb55',stroke:'#aaa8ee',dash:[2,3]},
   reconstruction: {fill:'#52bebd3d',stroke:'#72d5d2',dash:[8,4,2,4]},
 }
-interface Props {quality:QualitySettings;paleoTerrainEnabled?:boolean;spatial:SpatialFeature[];paleoRaster?:SensitivityRaster;paleoBand?:MultiPolygon;paleoBandFrame?:SundaFrame;paleoCoast?:MultiLineString;locations:MapLocation[];dispersals:Dispersal[];political:PoliticalFeature[];age:number;selected:string|null;view:Camera;projectionId:ProjectionId;onViewChange:(view:Camera)=>void;onMapSize:(width:number,height:number)=>void;onSelect:(id:string)=>void;sources:GeographySource[];terrainEnabled:boolean;coastEnabled:boolean;detailEnabled:boolean;onGeographyStatus:(status:string)=>void}
+interface Props {quality:QualitySettings;paleoTerrainEnabled?:boolean;spatial:SpatialFeature[];paleoRaster?:SensitivityRaster;paleoBand?:MultiPolygon;paleoBandFrame?:SundaFrame;paleoCoast?:MultiLineString;locations:MapLocation[];modernSurveyLocations:MapLocation[];dispersals:Dispersal[];political:PoliticalFeature[];age:number;selected:string|null;view:Camera;projectionId:ProjectionId;onViewChange:(view:Camera)=>void;onMapSize:(width:number,height:number)=>void;onSelect:(id:string)=>void;sources:GeographySource[];terrainEnabled:boolean;coastEnabled:boolean;detailEnabled:boolean;onGeographyStatus:(status:string)=>void}
 export function AtlasMap(props:Props){
   const host=useRef<HTMLDivElement>(null),base=useRef<HTMLCanvasElement>(null),points=useRef<HTMLCanvasElement>(null)
   const latest=useRef(props),api=useRef<(ReturnType<typeof mountMapView>&{drawPoints:()=>void})|null>(null)
@@ -40,7 +41,7 @@ export function AtlasMap(props:Props){
   const basemap=useRef<typeof import('./geography/basemap').basemap|null>(null)
   const [hover,setHover]=useState<MapHover|null>(null)
   useLayoutEffect(()=>{latest.current=props},[props])
-  useLayoutEffect(()=>{api.current?.drawPoints()},[props.locations,props.dispersals,props.age,props.selected])
+  useLayoutEffect(()=>{api.current?.drawPoints()},[props.locations,props.modernSurveyLocations,props.dispersals,props.age,props.selected])
   useLayoutEffect(()=>{api.current?.invalidate()},[props.spatial,props.political,props.paleoCoast,props.paleoBand,props.paleoBandFrame,props.quality])
   useLayoutEffect(()=>{api.current?.setCamera(fromLegacyView(props.view))},[props.view,props.projectionId])
   useEffect(()=>{let live=true;void import('./geography/basemap').then(module=>{if(live){basemap.current=module.basemap;api.current?.invalidate()}});return()=>{live=false}},[])
@@ -72,6 +73,7 @@ export function AtlasMap(props:Props){
     // One hit path per geometry object, rebuilt when the hit key changes; entries go away with their geometry.
     const spatialPath=memoWeak((geometry:SpatialFeature['geometry'],_hitKey:string,hitPath:ReturnType<typeof mapPath>)=>{const svg=hitPath(geometry);return svg?new Path2D(svg):null},(previous,next)=>previous[0]===next[0])
     let pointGroups:ReturnType<typeof mapPointGroups>=[]
+    let surveyGroups:ReturnType<typeof mapPointGroups>=[]
     // Keyed by the locations and the view key only; the projection, zoom and selection are fixed by those two.
     const groupPoints=memoLast((locations:MapLocation[],_viewKey:string,current:MapViewFrame,selected:string|null)=>mapPointGroups(projectMapPoints(current.projection,locations),current.camera.zoom,selected),
       (previous,next)=>previous[0]===next[0]&&previous[1]===next[1])
@@ -84,6 +86,8 @@ export function AtlasMap(props:Props){
       })
       pointGroups=groupPoints(p.locations,viewKey,frame,p.selected)
       drawPointBubbles(ctx,pointGroups,{selected:p.selected,radius:5,selectedRadius:8,clusterRadius:9,fill:'#6ddab1',stroke:'#d5f7e8',countColor:'#071c18',font:'10px sans-serif'})
+      surveyGroups=mapPointGroups(projectMapPoints(frame.projection,p.modernSurveyLocations),frame.camera.zoom,p.selected)
+      drawPointBubbles(ctx,surveyGroups,{selected:p.selected,radius:6,selectedRadius:8,clusterRadius:9,fill:surveyColor,stroke:'#fff0fa',countColor:'#231421',font:'10px sans-serif'})
     }
     function buildHits(next:MapViewFrame){
       const hitPath=mapPath(next),hits:NonNullable<typeof spatialHits>=[]
@@ -153,7 +157,7 @@ export function AtlasMap(props:Props){
       drawPoints()
     }
     const hit=(x:number,y:number)=>{
-      const group=pickMapPoint(pointGroups,[x,y],12)
+      const group=pickMapPoint(surveyGroups,[x,y],12)??pickMapPoint(pointGroups,[x,y],12)
       if(group){
         const {point,count}=group
         return {...point,count,label:count>1?count+' 个地点记录 · 点击放大':point.label}

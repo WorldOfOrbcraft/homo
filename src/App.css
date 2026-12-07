@@ -30,3 +30,11 @@
 .coast-map-bar{position:absolute;top:108px;left:16px;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:min(620px,calc(100vw - 88px));padding:10px 12px;background:#0b1b21ed;border:1px solid #345058;border-radius:10px;color:#d5e5df;font-size:12px}.coast-map-bar label{display:flex;align-items:center;gap:6px;white-space:nowrap}.coast-map-bar select{min-width:0;max-width:270px;flex:1;background:#10272d;color:inherit;border:1px solid #345058;border-radius:5px;padding:6px}.coast-map-bar button{background:transparent;color:#7ed7b4;border:0;cursor:pointer}.coast-map-bar small{flex-basis:100%;color:#a7bbb5;font-size:10px}@media(max-width:700px){.coast-map-bar{top:98px;left:10px;gap:6px;padding:8px;max-width:calc(100vw - 76px)}.coast-map-bar select{max-width:180px;font-size:11px}}
 
 @media(max-width:400px){.atlas-header .atlas-nav button{min-width:34px;padding-inline:7px}.atlas-header .brand-panel{padding-right:7px;gap:2px}}
+
+.modern-survey-control{border-block:1px solid var(--color-border);padding-block:4px}
+.modern-survey-control p{margin-top:2px}.modern-survey-control ul{margin:9px 0 5px;padding:0;list-style:none}
+.modern-survey-control button{min-height:36px;padding:6px 9px;text-align:left;background:var(--color-surface-raised);border:1px solid var(--color-border);font-size:12px}
+.scene-status:has(.modern-survey-legend){flex-wrap:wrap;max-width:calc(100% - 45px)}
+.survey-frequencies{width:100%;border-collapse:collapse;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}
+.survey-frequencies caption{text-align:left;color:var(--color-muted);padding-bottom:6px}
+.survey-frequencies th,.survey-frequencies td{padding:6px 10px;border-bottom:1px solid var(--color-border)}

@@ -1,6 +1,6 @@
 import type { AgeInterval, DispersalLeg, DispersalSubjectKind, EventKind, Measure, PlaceRef } from '@dajiaohuang/orbcraft/content'
 
-export const kinds = ['taxon', 'environment', 'migration', 'culture', 'population', 'site', 'specimen', 'language', 'ethnicity','geological-period','climate-event','environmental-event','environmental-series','historical-event','haplogroup','ancestry','ancient-sample','admixture'] as const
+export const kinds = ['taxon', 'environment', 'migration', 'culture', 'population', 'site', 'specimen', 'language', 'ethnicity','geological-period','climate-event','environmental-event','environmental-series','historical-event','haplogroup','haplogroup-survey','ancestry','ancient-sample','admixture'] as const
 export type Kind = typeof kinds[number]
 export interface HaplogroupRecord {
   marker: 'Y' | 'mtDNA'; treeVersion: string; parentId?: string;
@@ -8,6 +8,10 @@ export interface HaplogroupRecord {
 }
 export interface AncestryRecord { samples: string[]; method: string }
 export interface AncientSampleRecord { ageBasis: AgeInterval['basis']; siteId?: string; yDNA?: string; mtDNA?: string }
+export interface HaplogroupSurvey {
+  marker: 'Y' | 'mtDNA'; sampleSize: number; coverage: string; method: string;
+  frequencies: {haplogroup: string; percent: number}[];
+}
 export interface EventMeasure extends Omit<Measure,'claimId'|'scope'|'method'> {
   scope: string; method: string; sourceId: string; locator: string;
 }
@@ -22,7 +26,7 @@ export interface Entity {
   id: string; kind: Kind; name: string; scientificName?: string; summary: string;
   older: number|null; younger: number|null; dateNote: string; regions: string[];
   sourceIds: string[]; body:string; places: Place[]; series?:EnvironmentalSeries[];updatedAt?:string;
-  haplogroup?: HaplogroupRecord; ancestry?: AncestryRecord; ancientSample?: AncientSampleRecord;
+  haplogroup?: HaplogroupRecord; haplogroupSurvey?: HaplogroupSurvey; ancestry?: AncestryRecord; ancientSample?: AncientSampleRecord;
   event?: AtlasEvent;
   dispersal?: MigrationDispersal;
 }

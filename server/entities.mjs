@@ -50,7 +50,7 @@ function resolveEvent(event,refs,sourceIds){
 }
 
 function validateGeneticData({id,kind,older_bp:older,younger_bp:younger},data){
- if(!['haplogroup','ancestry','ancient-sample','admixture'].includes(kind))return
+ if(!['haplogroup','haplogroup-survey','ancestry','ancient-sample','admixture'].includes(kind))return
  if(!data.references?.length)throw new Error('Genetic records require a bibliography')
  if(kind==='haplogroup'){
   const {marker,treeVersion,parentId,tmrca,formed}=data.haplogroup??{}
@@ -63,6 +63,12 @@ function validateGeneticData({id,kind,older_bp:older,younger_bp:younger},data){
  if(kind==='ancestry'){
   const {samples,method}=data.ancestry??{}
   if(!Array.isArray(samples)||!samples.length||!samples.every(hasText)||!hasText(method))throw new Error('Ancestry requires a defining sample set and method')
+ }
+ if(kind==='haplogroup-survey'){
+  const {marker,sampleSize,coverage,method,frequencies}=data.haplogroup_survey??{}
+  if(older!=null||younger!=null||!['Y','mtDNA'].includes(marker)||!Number.isSafeInteger(sampleSize)||sampleSize<1||!hasText(coverage)||!hasText(method)||!Array.isArray(frequencies)||!frequencies.length)throw new Error('Invalid modern haplogroup survey')
+  if(frequencies.some(row=>!hasText(row?.haplogroup)||!Number.isFinite(row.percent)||row.percent<0||row.percent>100)||new Set(frequencies.map(row=>row.haplogroup)).size!==frequencies.length)throw new Error('Invalid haplogroup survey frequencies')
+  if((data.geometries??[]).some(place=>place.role==='location'&&(place.older_bp!=null||place.younger_bp!=null)))throw new Error('Modern survey locations cannot be placed on the historical timeline')
  }
  if(kind==='ancient-sample'){
   const {ageBasis,siteId,yDNA,mtDNA}=data.ancient_sample??{}
@@ -125,7 +131,7 @@ export function asCatalogue(rows,edges){
   })
   const older=e.older_bp??null,younger=e.younger_bp??null
   return{id:e.id,kind:e.kind,name:e.name,scientificName:e.scientific_name??undefined,summary:e.summary??'',body:e.body??'',older,younger,dateNote:e.data.date_text??'',regions:e.data.regions??[],sourceIds,series:e.data.series??[],updatedAt:dateString(e.updated_at),
-   haplogroup:e.data.haplogroup??undefined,ancestry:e.data.ancestry??undefined,ancientSample:e.data.ancient_sample??undefined,
+   haplogroup:e.data.haplogroup??undefined,haplogroupSurvey:e.data.haplogroup_survey??undefined,ancestry:e.data.ancestry??undefined,ancientSample:e.data.ancient_sample??undefined,
    event:resolveEvent(e.data.event,refs,sourceIds),
    dispersal:e.kind==='migration'?resolveDispersal(e.data,refs,sourceIds):undefined,
    places:(e.data.geometries??[]).filter(p=>p.geometry?.type==='Point'&&p.role==='location').map(p=>{const hasDates=Object.hasOwn(p,'older_bp')||Object.hasOwn(p,'younger_bp'),inheritsDate=['site','ancient-sample'].includes(e.kind),placeOlder=hasDates?p.older_bp??null:inheritsDate?older:null,placeYounger=hasDates?p.younger_bp??null:inheritsDate?younger:null;return{label:p.name??e.name,lat:p.geometry.coordinates[1],lon:p.geometry.coordinates[0],coordinateType:'modern',older:placeOlder,younger:placeYounger,dated:placeOlder!==null||placeYounger!==null,dateNote:p.date_note??p.description??'',sourceIds:[]}}),

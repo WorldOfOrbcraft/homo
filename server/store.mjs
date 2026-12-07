@@ -24,6 +24,7 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
       CASE WHEN kind='category' THEN data ELSE jsonb_build_object(
        'date_text',data->'date_text','regions',coalesce(data->'regions','[]'::jsonb),
        'geometries',${locations},'haplogroup',data->'haplogroup','ancient_sample',data->'ancient_sample',
+       'haplogroup_survey',data->'haplogroup_survey',
        'legs',data->'legs','dispersal_subject',data->'dispersal_subject',
        'references',CASE WHEN kind='migration' AND data ? 'legs' THEN data->'references' END) END AS data
       FROM entities WHERE kind<>'dataset' ORDER BY id`,
@@ -33,6 +34,7 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
   async entity(id){const rows=await retryRead(()=>sql`SELECT id,kind,category_id,name,scientific_name,summary,body,older_bp,younger_bp,updated_at::text AS updated_at,
     jsonb_build_object('date_text',data->'date_text','regions',coalesce(data->'regions','[]'::jsonb),'references',coalesce(data->'references','[]'::jsonb),'series',coalesce(data->'series','[]'::jsonb),
       'geometries',${locations},'haplogroup',data->'haplogroup','ancestry',data->'ancestry','ancient_sample',data->'ancient_sample','event',data->'event',
+      'haplogroup_survey',data->'haplogroup_survey',
       'legs',data->'legs','dispersal_subject',data->'dispersal_subject') AS data
     FROM entities WHERE id=${id} AND kind NOT IN ('category','dataset')`);if(!rows.length)return null;const data=asCatalogue(rows,[]);return{entity:data.entities[0],sources:data.sources,revision:data.revision}},
   async layers(){return retryRead(()=>sql`SELECT id,name,summary,updated_at::text AS "updatedAt",data - 'geometries' - 'series' AS data FROM entities WHERE kind='dataset' ORDER BY data->>'sort_order',id`)},
