@@ -23,7 +23,7 @@
   "rewrites": [
     {
       "source": "/packs/hominin-dispersals.json",
-      "destination": "/api/packs/hominin-dispersals.json"
+      "destination": "/api/catalogue?view=hominin-dispersals"
     },
     {
       "source": "/geography/:path*",

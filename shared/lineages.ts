@@ -35,5 +35,5 @@ export function sampleLineageRelations(relations: Relation[], entities: Entity[]
   const samples=new Set(entities.filter(entity=>entity.kind==='ancient-sample').map(entity=>entity.id))
   const nodes=new Set(entities.filter(entity=>entity.kind==='haplogroup').map(entity=>entity.id))
   return relations.filter(relation=>samples.has(relation.from)&&nodes.has(relation.to)&&
-    ['mt-haplogroup-assignment','mt-haplogroup-affinity','y-haplogroup-assignment'].includes(relation.type))
+    ['assigned-to','mt-haplogroup-assignment','mt-haplogroup-affinity','y-haplogroup-assignment'].includes(relation.type))
 }

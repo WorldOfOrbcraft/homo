@@ -15,8 +15,9 @@ export function createHandler({store}={}){
     if(path==='/api/dem')return serveDem(url,req,res)
     const queryId=path==='/api/entity'?url.searchParams.get('id'):null
     const entityId=/^\/api\/entities\/([a-z0-9-]+)$/.exec(path)?.[1]??(queryId&&/^[a-z0-9-]+$/.test(queryId)?queryId:undefined)
-    const dispersalsPack=path==='/api/packs/hominin-dispersals.json'||path==='/packs/hominin-dispersals.json'
-    const worldPack=path==='/api/catalogue'&&url.searchParams.get('view')==='world-pack'
+    const catalogueView=path==='/api/catalogue'?url.searchParams.get('view'):null
+    const dispersalsPack=path==='/packs/hominin-dispersals.json'||catalogueView==='hominin-dispersals'
+    const worldPack=catalogueView==='world-pack'
     if(!entityId&&!dispersalsPack&&!['/api/health','/api/catalogue','/api/categories','/api/entities','/api/map-layers','/api/political-geometry','/api/spatial-geometry'].includes(path))return send(404,{error:'Not found'})
     let political
     if(path==='/api/political-geometry'||path==='/api/spatial-geometry'){try{political=politicalParameters(url)}catch(error){return send(400,{error:error.message})}}
