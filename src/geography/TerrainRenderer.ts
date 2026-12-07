@@ -68,6 +68,8 @@ export class TerrainRenderer{
  private paleoDetailReady=0
  private paleoDetailBounds:Bounds=[-180,-90,180,90]
  private paleoReady=0
+ // Identifies the global paleo grid now uploaded (empty when none), so a request for the same grid can reuse it.
+ paleoKey=''
  private maskOnly=0
  private gl:WebGL2RenderingContext;private program:WebGLProgram;private textures:WebGLTexture[]=[];private ready=[0,0,0];private bounds:Bounds[]=[[-180,-90,180,90],[-180,-90,180,90],[-180,-90,180,90]]
  private canvas:HTMLCanvasElement;private buffer:WebGLBuffer|null=null;private uniforms:Record<string,WebGLUniformLocation|null>={}
@@ -83,10 +85,10 @@ export class TerrainRenderer{
  }
  setImage(index:number,image:TexImageSource,bounds:Bounds){const gl=this.gl;gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,this.textures[index]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);this.bounds[index]=bounds;this.ready[index]=1}
  setPixels(pixels:Uint8Array,width:number,height:number,bounds:Bounds){const gl=this.gl;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.textures[2]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);this.bounds[2]=bounds;this.ready[2]=1}
- setPaleoPixels(pixels:Uint8Array,width:number,height:number){const gl=this.gl;gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.textures[3]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);this.paleoReady=1}
+ setPaleoPixels(pixels:Uint8Array,width:number,height:number,key=''){this.paleoKey=key;const gl=this.gl;gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.textures[3]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);this.paleoReady=1}
  setPaleoDetail(pixels:Uint8Array,width:number,height:number,bounds:Bounds){const gl=this.gl;gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,this.textures[4]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);this.paleoDetailBounds=bounds;this.paleoDetailReady=1}
  clearPaleoDetail(){this.paleoDetailReady=0}
- clearPaleo(){this.paleoReady=0;this.paleoDetailReady=0}
+ clearPaleo(){this.paleoReady=0;this.paleoDetailReady=0;this.paleoKey=''}
  clearDetail(){this.ready[2]=0}
  setMask(pixels:Uint8Array,width:number,height:number,bounds:Bounds,mode:'sensitivity'|'red-topology'='sensitivity'){
   const gl=this.gl;this.ready[2]=0;if(pixels.length!==width*height||width>gl.getParameter(gl.MAX_TEXTURE_SIZE)||height>gl.getParameter(gl.MAX_TEXTURE_SIZE)||gl.isContextLost())throw Error('Sensitivity mask texture unsupported')
