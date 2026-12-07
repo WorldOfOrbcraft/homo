@@ -33,5 +33,8 @@ export function useSpatialScene(age:number,view:Camera,projection:ProjectionId,s
   const visible=state.features.filter(f=>allowed.has(f.properties.entityId))
   return visible.length===state.features.length?state.features:visible.length?visible:noFeatures
  },[state,key,allowed])
- return{features,status:state.key===key?state.status:'正在读取时空图层…'}
+ const ice=features.some(feature=>feature.properties.role==='ice-extent-area')
+ const other=features.some(feature=>feature.properties.role!=='ice-extent-area')
+ const status=ice?(other?'浅蓝：重建冰缘 · 另有路线或分布资料':'浅蓝：重建冰缘（最近作者时间片）'):other?'路线与分布：有资料覆盖，范围不代表确定边界':state.features.length?'当前筛选无可见时空图层':state.status
+ return{features,status:state.key===key?status:'正在读取时空图层…'}
 }
