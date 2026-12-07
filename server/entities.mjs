@@ -6,6 +6,30 @@ const hasText=value=>typeof value==='string'&&value.trim().length>0
 const ageBases=new Set(['radiometric','calibrated-14c','stratigraphic','astrochronologic','molecular-clock','modelled','historical','editorial-window'])
 const eventKinds=new Set(['extinction','bottleneck','radiation','origin','climate','volcanic','impact','sea-level','admixture','cultural-transition','epidemic','dispersal','anoxia'])
 const refKey=ref=>ref.doi??ref.url??ref.citation
+const dispersalSubjects=new Set(['taxon','population','ancestry','haplogroup','language','culture','technology'])
+const routeStatuses=new Set(['evidenced-waypoints','inferred','schematic'])
+const validPosition=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90
+const validAnchor=p=>p?.kind==='place'&&validPosition(p.position)
+
+function resolveDispersal(data,refs,sourceIds){
+ const {legs,dispersal_subject:subject}=data
+ if(!Array.isArray(legs)||!legs.length||!hasText(subject?.id)||!dispersalSubjects.has(subject.kind))return
+ const resolved=[],ids=new Set()
+ for(const leg of legs){
+  if(!leg)continue
+  const {id,reference,locator,from,to,via,time,route,routeStatus,frame,mode,corridorKm}=leg
+  if(!hasText(id)||ids.has(id)||!hasText(reference)||!hasText(locator)||frame!=='present-day'||!routeStatuses.has(routeStatus))continue
+  if(!validAnchor(from)||!validAnchor(to)||via!==undefined&&(!Array.isArray(via)||!via.every(validAnchor)))continue
+  if(!Number.isFinite(time?.older)||!Number.isFinite(time?.younger)||time.older<time.younger||!ageBases.has(time.basis))continue
+  if(route!==undefined&&(route?.type!=='LineString'||!Array.isArray(route.coordinates)||route.coordinates.length<2||!route.coordinates.every(validPosition)))continue
+  if(routeStatus==='evidenced-waypoints'&&!via?.length&&!route||corridorKm!==undefined&&(!Number.isFinite(corridorKm)||corridorKm<=0)||mode!==undefined&&!['overland','coastal','maritime','unknown'].includes(mode))continue
+  const index=refs.findIndex(ref=>refKey(ref)===reference)
+  if(index<0)continue
+  ids.add(id)
+  resolved.push({id,from,to,via,time,route,routeStatus,frame,mode,corridorKm,sourceId:sourceIds[index],locator})
+ }
+ return{subjectId:subject.id,subjectKind:subject.kind,legs:resolved}
+}
 
 function validMeasure(measure){
  if(!measure||![measure.metric,measure.scope,measure.unit,measure.method,measure.reference,measure.locator].every(hasText))return false
@@ -55,6 +79,10 @@ export function validateEntity(entity){
  for(const field of ['aliases','phases','geometries','media','series','references'])if(data[field]!==undefined&&!Array.isArray(data[field]))throw new Error(field+' must be an array')
  for(const reference of data.references??[])if(typeof reference.citation!=='string'||!reference.citation.trim())throw new Error('Reference citation required')
  validateGeneticData(entity,data)
+ if(data.legs!==undefined){
+  const dispersal=resolveDispersal(data,data.references??[],[])
+  if(entity.kind!=='migration'||!Array.isArray(data.legs)||data.legs.length&&dispersal?.legs.length!==data.legs.length)throw new Error('Invalid migration legs or missing bibliography locator')
+ }
  if(data.event!==undefined){
   const event=resolveEvent(data.event,data.references??[],[])
   if(!event||!Number.isFinite(entity.older_bp)||!Number.isFinite(entity.younger_bp)||!data.references?.length)throw new Error('Invalid event metadata')
@@ -98,6 +126,7 @@ export function asCatalogue(rows,edges){
   return{id:e.id,kind:e.kind,name:e.name,scientificName:e.scientific_name??undefined,summary:e.summary??'',body:e.body??'',older,younger,dateNote:e.data.date_text??'',regions:e.data.regions??[],sourceIds,series:e.data.series??[],updatedAt:dateString(e.updated_at),
    haplogroup:e.data.haplogroup??undefined,ancestry:e.data.ancestry??undefined,ancientSample:e.data.ancient_sample??undefined,
    event:resolveEvent(e.data.event,refs,sourceIds),
+   dispersal:e.kind==='migration'?resolveDispersal(e.data,refs,sourceIds):undefined,
    places:(e.data.geometries??[]).filter(p=>p.geometry?.type==='Point'&&p.role==='location').map(p=>{const hasDates=Object.hasOwn(p,'older_bp')||Object.hasOwn(p,'younger_bp'),inheritsDate=['site','ancient-sample'].includes(e.kind),placeOlder=hasDates?p.older_bp??null:inheritsDate?older:null,placeYounger=hasDates?p.younger_bp??null:inheritsDate?younger:null;return{label:p.name??e.name,lat:p.geometry.coordinates[1],lon:p.geometry.coordinates[0],coordinateType:'modern',older:placeOlder,younger:placeYounger,dated:placeOlder!==null||placeYounger!==null,dateNote:p.date_note??p.description??'',sourceIds:[]}}),
   }
  })
