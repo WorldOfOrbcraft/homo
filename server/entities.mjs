@@ -2,6 +2,29 @@ import{createHash}from'node:crypto'
 import{bboxMatches,collectPositions,positionsBbox,spatialRoles,validateSpatialItem}from'../shared/spatialGeometry.mjs'
 const POLITICAL_MESSAGES={line:'Invalid political geometry',position:'Invalid political geometry',unclosed:'Unclosed political geometry'}
 const dateString=value=>value instanceof Date?value.toISOString():String(value??'')
+const hasText=value=>typeof value==='string'&&value.trim().length>0
+const ageBases=new Set(['radiometric','calibrated-14c','stratigraphic','astrochronologic','molecular-clock','modelled','historical','editorial-window'])
+
+function validateGeneticData({id,kind,older_bp:older,younger_bp:younger},data){
+ if(!['haplogroup','ancestry','ancient-sample','admixture'].includes(kind))return
+ if(!data.references?.length)throw new Error('Genetic records require a bibliography')
+ if(kind==='haplogroup'){
+  const {marker,treeVersion,parentId,tmrca,formed}=data.haplogroup??{}
+  if(!['Y','mtDNA'].includes(marker)||!hasText(treeVersion)||parentId!==undefined&&(!hasText(parentId)||parentId===id))throw new Error('Invalid haplogroup metadata')
+  for(const interval of [tmrca,formed]){
+   if(interval===undefined)continue
+   if(!Number.isFinite(interval?.older)||!Number.isFinite(interval?.younger)||interval.older<interval.younger||interval.basis!=='molecular-clock')throw new Error('Invalid haplogroup age')
+  }
+ }
+ if(kind==='ancestry'){
+  const {samples,method}=data.ancestry??{}
+  if(!Array.isArray(samples)||!samples.length||!samples.every(hasText)||!hasText(method))throw new Error('Ancestry requires a defining sample set and method')
+ }
+ if(kind==='ancient-sample'){
+  const {ageBasis,siteId,yDNA,mtDNA}=data.ancient_sample??{}
+  if(!ageBases.has(ageBasis)||older==null&&younger==null||[siteId,yDNA,mtDNA].some(value=>value!==undefined&&!hasText(value)))throw new Error('Invalid ancient sample metadata')
+ }
+}
 export function validateEntity(entity){
  if(!entity||typeof entity.id!=='string'||!/^[a-z0-9-]+$/.test(entity.id))throw new Error('Invalid entity ID')
  if(typeof entity.name!=='string'||!entity.name.trim()||typeof entity.kind!=='string'||!entity.kind)throw new Error('Name and kind required')
@@ -11,6 +34,7 @@ export function validateEntity(entity){
  if(typeof data!=='object'||Array.isArray(data))throw new Error('Invalid entity data')
  for(const field of ['aliases','phases','geometries','media','series','references'])if(data[field]!==undefined&&!Array.isArray(data[field]))throw new Error(field+' must be an array')
  for(const reference of data.references??[])if(typeof reference.citation!=='string'||!reference.citation.trim())throw new Error('Reference citation required')
+ validateGeneticData(entity,data)
  for(const item of data.geometries??[]){
   if(spatialRoles.includes(item.role))validateSpatialItem(item)
   if(!item.geometry||typeof item.geometry.type!=='string')throw new Error('Invalid geometry')
@@ -46,7 +70,8 @@ export function asCatalogue(rows,edges){
   })
   const older=e.older_bp??null,younger=e.younger_bp??null
   return{id:e.id,kind:e.kind,name:e.name,scientificName:e.scientific_name??undefined,summary:e.summary??'',body:e.body??'',older,younger,dateNote:e.data.date_text??'',regions:e.data.regions??[],sourceIds,series:e.data.series??[],updatedAt:dateString(e.updated_at),
-   places:(e.data.geometries??[]).filter(p=>p.geometry?.type==='Point'&&p.role==='location').map(p=>{const hasDates=Object.hasOwn(p,'older_bp')||Object.hasOwn(p,'younger_bp'),placeOlder=hasDates?p.older_bp??null:e.kind==='site'?older:null,placeYounger=hasDates?p.younger_bp??null:e.kind==='site'?younger:null;return{label:p.name??e.name,lat:p.geometry.coordinates[1],lon:p.geometry.coordinates[0],coordinateType:'modern',older:placeOlder,younger:placeYounger,dated:placeOlder!==null||placeYounger!==null,dateNote:p.date_note??p.description??'',sourceIds:[]}}),
+   haplogroup:e.data.haplogroup??undefined,ancestry:e.data.ancestry??undefined,ancientSample:e.data.ancient_sample??undefined,
+   places:(e.data.geometries??[]).filter(p=>p.geometry?.type==='Point'&&p.role==='location').map(p=>{const hasDates=Object.hasOwn(p,'older_bp')||Object.hasOwn(p,'younger_bp'),inheritsDate=['site','ancient-sample'].includes(e.kind),placeOlder=hasDates?p.older_bp??null:inheritsDate?older:null,placeYounger=hasDates?p.younger_bp??null:inheritsDate?younger:null;return{label:p.name??e.name,lat:p.geometry.coordinates[1],lon:p.geometry.coordinates[0],coordinateType:'modern',older:placeOlder,younger:placeYounger,dated:placeOlder!==null||placeYounger!==null,dateNote:p.date_note??p.description??'',sourceIds:[]}}),
   }
  })
  const relations=edges.map(r=>({id:String(r.id),from:r.from_id,to:r.to_id,type:r.kind,explanation:r.description??'',older:r.older_bp??null,younger:r.younger_bp??null,sourceIds:[]}))
