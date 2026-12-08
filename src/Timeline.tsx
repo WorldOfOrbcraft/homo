@@ -9,7 +9,7 @@ const focusWindows = [
   {id:'sapiens',label:'智人聚焦',older:350_000,younger:-100},
   {id:'civilization',label:'文明史聚焦',...CIVILIZATION_WINDOW},
 ] as const
-interface Props {age:number;scale:TimeScale;window:TimeWindow;entities:Entity[];categories:Category[];onAgeChange:(age:number)=>void;onWindowChange:(window:TimeWindow)=>void;onSelect:(entity:Entity)=>void}
+interface Props {age:number;scale:TimeScale;window:TimeWindow;entities:Entity[];categories:Category[];onAgeChange:(age:number)=>void;onWindowChange:(window:TimeWindow)=>void;onSelect:(entity:Entity)=>void;selected?:string|null}
 export function Timeline(props:Props){
   const [playing,setPlaying]=useState(false),[speed,setSpeed]=useState(10000),[width,setWidth]=useState(1000)
   const svg=useRef<SVGSVGElement>(null),latest=useRef(props)
@@ -24,6 +24,7 @@ export function Timeline(props:Props){
     const loop=frameLoop(elapsed=>{
       if(elapsed>0){value=Math.max(latest.current.window.younger,value-speed*Math.min(elapsed/1000,.1));latest.current.onAgeChange(value)}
       if(value<=latest.current.window.younger){setPlaying(false);return false}
+      return true
     })
     return()=>loop.stop()
   },[playing,speed])
@@ -67,9 +68,9 @@ export function Timeline(props:Props){
       {Array.from({length:width<500?4:7},(_,i)=>{const length=width<500?4:7,p=i/(length-1),tx=12+p*inner;return <g key={i}><line x1={tx} x2={tx} y1={34} y2={48} stroke="#3b6265"/><text x={tx} y={20} textAnchor={i===0?'start':i===length-1?'end':'middle'}>{formatAge(timeAt(p,props.scale,props.window))}</text></g>})}
       <line x1={x} x2={x} y1={28} y2={61} stroke="#6ddab1" strokeWidth={2}/><circle cx={x} cy={40} r={6} fill="#6ddab1" stroke="#d5f7e8" strokeWidth={1.5}/>
     </svg>
-    <TimeRanges entities={props.entities} categories={props.categories} scale={props.scale} window={props.window} onSelect={props.onSelect}/>
+    <TimeRanges entities={props.entities} categories={props.categories} scale={props.scale} window={props.window} onSelect={props.onSelect} selected={props.selected}/>
     <div className="timeline-caption"><span>{focus?`当前筛选 · ${datedPlaces} 条带年代位置`:'拖动选择年代'}</span><span>区间表示已有材料的年代范围</span></div>
   </section>
 }
 
-const TimeRanges=memo(function TimeRanges(props:Pick<Props,'entities'|'categories'|'scale'|'window'|'onSelect'>){return (<div className="time-ranges">{props.entities.map(entity=>{if(entity.older===null&&entity.younger===null)return null;const start=timePosition(entity.older??props.window.older,props.scale,props.window),end=timePosition(entity.younger??props.window.younger,props.scale,props.window);if(end<0||start>1)return null;const color=props.categories.find(c=>c.kinds.includes(entity.kind))?.color??'#6ddab1';return <button key={entity.id} className="time-range" title={`${entity.name}：${formatAge(entity.older)}—${formatAge(entity.younger)}`} aria-label={`阅读${entity.name}年代范围`} style={{left:`${Math.max(0,start)*100}%`,width:`${Math.max(.4,(Math.min(1,end)-Math.max(0,start))*100)}%`,background:color}} onClick={()=>props.onSelect(entity)}><span>{entity.name}</span></button>})}</div>)})
+const TimeRanges=memo(function TimeRanges(props:Pick<Props,'entities'|'categories'|'scale'|'window'|'onSelect'|'selected'>){return (<div className="time-ranges">{props.entities.map(entity=>{if(entity.older===null&&entity.younger===null)return null;const start=timePosition(entity.older??props.window.older,props.scale,props.window),end=timePosition(entity.younger??props.window.younger,props.scale,props.window);if(end<0||start>1)return null;const color=props.categories.find(c=>c.kinds.includes(entity.kind))?.color??'#6ddab1';const selected=entity.id===props.selected;return <button key={entity.id} className={selected?"time-range selected":"time-range"} aria-current={selected?"true":undefined} title={`${entity.name}：${formatAge(entity.older)}—${formatAge(entity.younger)}`} aria-label={`阅读${entity.name}年代范围`} style={{left:`${Math.max(0,start)*100}%`,width:`${Math.max(.4,(Math.min(1,end)-Math.max(0,start))*100)}%`,background:color}} onClick={()=>props.onSelect(entity)}><span>{entity.name}</span></button>})}</div>)})

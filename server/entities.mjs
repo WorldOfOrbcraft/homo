@@ -130,7 +130,7 @@ export function asCatalogue(rows,edges){
    return id
   })
   const older=e.older_bp??null,younger=e.younger_bp??null
-  return{id:e.id,kind:e.kind,name:e.name,scientificName:e.scientific_name??undefined,summary:e.summary??'',body:e.body??'',older,younger,dateNote:e.data.date_text??'',regions:e.data.regions??[],sourceIds,series:e.data.series??[],updatedAt:dateString(e.updated_at),
+  return{id:e.id,kind:e.kind,name:e.name,scientificName:e.scientific_name??undefined,summary:e.summary??'',body:e.body??'',older,younger,dateNote:e.data.date_text??'',regions:e.data.regions??[],aliases:Array.isArray(e.data.aliases)?e.data.aliases.filter(a=>typeof a==='string'):[],sourceIds,series:e.data.series??[],updatedAt:dateString(e.updated_at),
    haplogroup:e.data.haplogroup??undefined,haplogroupSurvey:e.data.haplogroup_survey??undefined,ancestry:e.data.ancestry??undefined,ancientSample:e.data.ancient_sample??undefined,
    event:resolveEvent(e.data.event,refs,sourceIds),
    dispersal:e.kind==='migration'?resolveDispersal(e.data,refs,sourceIds):undefined,
