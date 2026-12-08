@@ -1,0 +1,260 @@
+{
+ "generated": "2026-12-09",
+ "method": "Alternating before/after, 4 rounds of 3 runs each (12 page loads and 4 interaction runs per side); medians over all runs. before = a7e3fc9 (Orbcraft 0.14.0), after = this round. Fixture server with the production-scale catalogue (--polities).",
+ "before": {
+  "desktop · 默认 70 ka": {
+   "fcp": 116,
+   "lcp": 300,
+   "cls": 0,
+   "tbt": 0,
+   "longTasks": 1,
+   "interactive": 116,
+   "requests": 15,
+   "bytes": 797116,
+   "apiRequests": 3,
+   "apiBytes": 63597,
+   "heapMB": 10.187,
+   "catalogueResponse": 93.3,
+   "catalogueReady": 184.9,
+   "wallMs": 2403
+  },
+  "desktop · 打开条目阅读窗": {
+   "fcp": 124,
+   "lcp": 372,
+   "cls": 0.002,
+   "tbt": 0,
+   "longTasks": 2,
+   "interactive": 171,
+   "requests": 16,
+   "bytes": 798485,
+   "apiRequests": 4,
+   "apiBytes": 64966,
+   "heapMB": 10.023,
+   "catalogueResponse": 97.4,
+   "catalogueReady": 194.6,
+   "wallMs": 2399
+  },
+  "desktop · 文明史年代（公元前 500 年）": {
+   "fcp": 140,
+   "lcp": 140,
+   "cls": 0.001,
+   "tbt": 0,
+   "longTasks": 1,
+   "interactive": 140,
+   "requests": 16,
+   "bytes": 825550,
+   "apiRequests": 4,
+   "apiBytes": 92031,
+   "heapMB": 12.07,
+   "catalogueResponse": 104.2,
+   "catalogueReady": 176.3,
+   "wallMs": 2418
+  },
+  "mobile · 默认 70 ka": {
+   "fcp": 1260,
+   "lcp": 1260,
+   "cls": 0.001,
+   "tbt": 52,
+   "longTasks": 5,
+   "interactive": 2877,
+   "requests": 17,
+   "bytes": 797920,
+   "apiRequests": 4,
+   "apiBytes": 63949,
+   "heapMB": 10.58,
+   "catalogueResponse": 2702.2,
+   "catalogueReady": 2878.9,
+   "wallMs": 9002
+  },
+  "mobile · 打开条目阅读窗": {
+   "fcp": 1300,
+   "lcp": 3112,
+   "cls": 0.002,
+   "tbt": 179,
+   "longTasks": 4,
+   "interactive": 2998,
+   "requests": 18,
+   "bytes": 799289,
+   "apiRequests": 5,
+   "apiBytes": 65318,
+   "heapMB": 9.192,
+   "catalogueResponse": 2748,
+   "catalogueReady": 3022.2,
+   "wallMs": 9062
+  },
+  "mobile · 文明史年代（公元前 500 年）": {
+   "fcp": 1352,
+   "lcp": 1352,
+   "cls": 0.002,
+   "tbt": 75,
+   "longTasks": 5,
+   "interactive": 3097.6,
+   "requests": 18,
+   "bytes": 826354,
+   "apiRequests": 5,
+   "apiBytes": 92383,
+   "heapMB": 15.366,
+   "catalogueResponse": 2917.1,
+   "catalogueReady": 3098.8,
+   "wallMs": 9255
+  },
+  "desktop · mapDrag": {
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 16.9
+  },
+  "desktop · wheelZoom": {
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 16.9
+  },
+  "desktop · timelineDrag": {
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 166.7
+  },
+  "mobile · mapDrag": {
+   "p50": 16.7,
+   "p95": 33.4,
+   "p99": 33.5
+  },
+  "mobile · wheelZoom": {
+   "p50": 16.7,
+   "p95": 33.4,
+   "p99": 33.4
+  },
+  "mobile · timelineDrag": {
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 66.7
+  }
+ },
+ "after": {
+  "desktop · 默认 70 ka": {
+   "fcp": 104,
+   "lcp": 152,
+   "cls": 0,
+   "tbt": 0,
+   "longTasks": 1,
+   "interactive": 104,
+   "requests": 15,
+   "bytes": 799292,
+   "apiRequests": 3,
+   "apiBytes": 63597,
+   "heapMB": 10.919,
+   "catalogueResponse": 31,
+   "catalogueReady": 118.8,
+   "wallMs": 2403
+  },
+  "desktop · 打开条目阅读窗": {
+   "fcp": 116,
+   "lcp": 156,
+   "cls": 0.002,
+   "tbt": 0,
+   "longTasks": 1,
+   "interactive": 116,
+   "requests": 16,
+   "bytes": 800661,
+   "apiRequests": 4,
+   "apiBytes": 64966,
+   "heapMB": 10.929,
+   "catalogueResponse": 32.1,
+   "catalogueReady": 133.6,
+   "wallMs": 2403
+  },
+  "desktop · 文明史年代（公元前 500 年）": {
+   "fcp": 120,
+   "lcp": 120,
+   "cls": 0.001,
+   "tbt": 0,
+   "longTasks": 1,
+   "interactive": 120,
+   "requests": 16,
+   "bytes": 827726,
+   "apiRequests": 4,
+   "apiBytes": 92031,
+   "heapMB": 12.239,
+   "catalogueResponse": 31.9,
+   "catalogueReady": 119.8,
+   "wallMs": 2397
+  },
+  "mobile · 默认 70 ka": {
+   "fcp": 1420,
+   "lcp": 1420,
+   "cls": 0.001,
+   "tbt": 0,
+   "longTasks": 3,
+   "interactive": 1420,
+   "requests": 18,
+   "bytes": 800196,
+   "apiRequests": 4,
+   "apiBytes": 63597,
+   "heapMB": 11.749,
+   "catalogueResponse": 1641.5,
+   "catalogueReady": 1733.7,
+   "wallMs": 8897
+  },
+  "mobile · 打开条目阅读窗": {
+   "fcp": 1348,
+   "lcp": 1884,
+   "cls": 0.002,
+   "tbt": 7,
+   "longTasks": 3,
+   "interactive": 1904.3,
+   "requests": 19,
+   "bytes": 801565,
+   "apiRequests": 5,
+   "apiBytes": 64966,
+   "heapMB": 14.075,
+   "catalogueResponse": 1652.2,
+   "catalogueReady": 1858.7,
+   "wallMs": 8879
+  },
+  "mobile · 文明史年代（公元前 500 年）": {
+   "fcp": 1324,
+   "lcp": 1324,
+   "cls": 0.002,
+   "tbt": 0,
+   "longTasks": 2,
+   "interactive": 1324,
+   "requests": 19,
+   "bytes": 828630,
+   "apiRequests": 5,
+   "apiBytes": 92031,
+   "heapMB": 13.242,
+   "catalogueResponse": 1814.1,
+   "catalogueReady": 1864.9,
+   "wallMs": 9003
+  },
+  "desktop · mapDrag": {
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 16.9
+  },
+  "desktop · wheelZoom": {
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 16.8
+  },
+  "desktop · timelineDrag": {
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 66.9
+  },
+  "mobile · mapDrag": {
+   "p50": 16.7,
+   "p95": 33.4,
+   "p99": 33.5
+  },
+  "mobile · wheelZoom": {
+   "p50": 16.7,
+   "p95": 33.4,
+   "p99": 49.9
+  },
+  "mobile · timelineDrag": {
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 83.4
+  }
+ }
+}
