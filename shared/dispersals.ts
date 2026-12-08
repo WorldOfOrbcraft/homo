@@ -26,15 +26,23 @@ export function dispersalsForMap(entities: Entity[]): Dispersal[] {
   })
 }
 
+// Entities by id and the documented-at relations, built once per catalogue array and relation array: the map recomputes
+// its sites on every timeline step.
+const entitiesById = new WeakMap<readonly Entity[], Map<string, Entity>>()
+const documentedAt = new WeakMap<readonly Relation[], Relation[]>()
+
 /** Use each documented site's own age and location. Do not connect points. */
 export function withMigrationSites(current: Entity[], catalogue: Entity[], relations: Relation[]): Entity[] {
   const migrationIds = new Set(current.filter(entity => entity.kind === 'migration').map(entity => entity.id))
   if (!migrationIds.size) return current
   const present = new Set(current.map(entity => entity.id))
-  const byId = new Map(catalogue.map(entity => [entity.id,entity]))
+  let byId = entitiesById.get(catalogue)
+  if (!byId) entitiesById.set(catalogue, byId = new Map(catalogue.map(entity => [entity.id,entity])))
+  let documented = documentedAt.get(relations)
+  if (!documented) documentedAt.set(relations, documented = relations.filter(relation => relation.type === 'documented-at'))
   const added: Entity[] = []
-  for (const relation of relations) {
-    if (relation.type !== 'documented-at' || !migrationIds.has(relation.from) || present.has(relation.to)) continue
+  for (const relation of documented) {
+    if (!migrationIds.has(relation.from) || present.has(relation.to)) continue
     const site = byId.get(relation.to)
     if (site?.kind !== 'site' || !site.places.length) continue
     present.add(site.id)

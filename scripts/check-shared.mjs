@@ -18,3 +18,16 @@ assert.equal(rank(entities[0],terms('nothing')),-1)
 for(let bp=-74;bp<=400000;bp+=137){const w=spatialWindow(bp);assert.ok(w.younger<=bp&&bp<=w.older);assert.deepEqual(spatialWindow(w.younger),w);assert.deepEqual(spatialWindow(w.older),w)}
 assert.equal(validAt(100,50,75),true);assert.equal(validAt(100,50,101),false);assert.equal(validAt(null,50,60),false)
 console.log('check-shared: ok')
+// The page lists the entities alive at an age through createTimeIndex with open ends as infinities; it must list exactly
+// those containsAge accepts, in the same order, including open-ended, inverted and undated intervals.
+{
+ const{createTimeIndex}=await import('@dajiaohuang/orbcraft/content')
+ const{containsAge}=await import('../shared/time.ts')
+ let seed=7;const random=()=>(seed=(seed*16807)%2147483647)/2147483647
+ const pick=()=>random()<.15?null:Math.round(random()*200000-10000)
+ const items=Array.from({length:3000},(_,i)=>({id:i,older:pick(),younger:pick()}))
+ const index=createTimeIndex(items,e=>({older:e.older??Infinity,younger:e.younger??-Infinity}))
+ for(const age of [-10000,-74,0,1,999,5000,70000,190000,200000,...Array.from({length:200},()=>Math.round(random()*210000-10000))])
+  assert.deepEqual(index.at(age).map(e=>e.id),items.filter(e=>containsAge(e,age)).map(e=>e.id),'time index at '+age)
+}
+console.log('check-shared: time index ok')
