@@ -1,7 +1,7 @@
 /** Years before 1950 (BP). Geological ages are approximate, not calibrated dates. */
 export const MAX_AGE = 7_000_000
 export const MIN_AGE = -10_000
-export const KNEE = 1_000
+const KNEE = 1_000
 export type TimeScale='log'|'linear'
 export interface TimeWindow {older:number;younger:number}
 export const CIVILIZATION_WINDOW: Readonly<TimeWindow> = {older:12_000,younger:-100}
@@ -25,12 +25,6 @@ export function zoomTimeWindow(window:TimeWindow,scale:TimeScale,age:number,fact
   const span=Math.max(.0001,Math.min(1,(right-left)*factor)),anchor=timePosition(age,scale,global)
   const start=Math.max(0,Math.min(1-span,anchor-span*center))
   return {older:timeAt(start,scale,global),younger:timeAt(start+span,scale,global)}
-}
-export function ageToPosition(age: number, maxAge = MAX_AGE): number {
-  return 1 - Math.log1p(Math.max(0, Math.min(maxAge, age)) / KNEE) / Math.log1p(maxAge / KNEE)
-}
-export function positionToAge(position: number, maxAge = MAX_AGE): number {
-  return KNEE * Math.expm1((1 - Math.max(0, Math.min(1, position))) * Math.log1p(maxAge / KNEE))
 }
 export function containsAge(interval:{older:number|null;younger:number|null},age:number):boolean{return(interval.older===null||interval.older>=age)&&(interval.younger===null||interval.younger<=age)}
 export function formatAge(age: number|null): string {

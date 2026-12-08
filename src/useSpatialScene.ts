@@ -16,7 +16,7 @@ export const iceStyles={
 } satisfies Record<IceScenario,{label:string;color:string;fill:string;colorName:string}>
 const noFeatures:SpatialFeature[]=[]
 // Widen a west,south,east,north box outward to multiples of 10°, inside the globe.
-export function snapBox(box:string,step=10){
+function snapBox(box:string,step=10){
  const[w,s,e,n]=box.split(',').map(Number)
  const snapped=[Math.max(-180,Math.floor(w/step)*step),Math.max(-90,Math.floor(s/step)*step),Math.min(180,Math.ceil(e/step)*step),Math.min(90,Math.ceil(n/step)*step)].join(',')
  return snapped

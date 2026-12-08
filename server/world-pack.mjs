@@ -51,7 +51,7 @@ const profile = {
 }
 
 const earth = earthWorld({id: 'homo', profiles: [coreProfile, deepTimeProfile, humanHistoryProfile]})
-export const homoWorld = {...earth, registry: extendRegistry(earth.registry, profile)}
+const homoWorld = {...earth, registry: extendRegistry(earth.registry, profile)}
 const ref = (kind, id) => makeRef('homo', kind, id)
 const entityType = kind => kind === 'site' ? 'archaeological-site' : kind
 
@@ -69,7 +69,7 @@ function relationType(relation, from, to) {
   return relation.type
 }
 
-export function makeWorldPack(catalogue, {dispersalsOnly = false} = {}) {
+function makeWorldPack(catalogue, {dispersalsOnly = false} = {}) {
   const all = new Map(catalogue.entities.map(entity => [entity.id, entity]))
   const selected = new Set(dispersalsOnly ? catalogue.entities.filter(entity => entity.kind === 'migration').map(entity => entity.id) : all.keys())
   if (dispersalsOnly) {

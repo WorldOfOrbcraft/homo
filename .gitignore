@@ -14,3 +14,4 @@ public/catalogue.json
 content-drafts/*/pack-*.json
 !content-drafts/*/pack-final-*.json
 test-results/
+snapshot.tmp/

@@ -1,1 +1,1 @@
-export {decodeCoast,encodeCoast} from '@dajiaohuang/orbcraft/terrain'
+export {decodeCoast} from '@dajiaohuang/orbcraft/terrain'

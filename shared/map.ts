@@ -1,6 +1,6 @@
 import {
   createProjection as projectCamera, normalizeCamera as normalize,
-  panCamera as pan, zoomCamera as zoomAt, type ProjectionId as OrbcraftProjectionId,
+  type ProjectionId as OrbcraftProjectionId,
 } from '@dajiaohuang/orbcraft'
 import {fromLegacyView,toLegacyView,type LegacyMapView} from '@dajiaohuang/orbcraft/adapters'
 import type {Viewport} from '@dajiaohuang/orbcraft'
@@ -20,10 +20,3 @@ export function createProjection(kind:ProjectionId,camera:Camera,size:Viewport){
     .precision(kind==='orthographic'?.3:.7)
 }
 
-export function panCamera(camera:Camera,kind:ProjectionId,size:Viewport,dx:number,dy:number):Camera{
-  return toLegacyView(pan(fromLegacyView(camera),kind,size,dx,dy,zoomLimits))
-}
-
-export function zoomCamera(camera:Camera,kind:ProjectionId,size:Viewport,zoom:number,anchor:[number,number]):Camera{
-  return toLegacyView(zoomAt(fromLegacyView(camera),kind,size,zoom,anchor,zoomLimits))
-}
