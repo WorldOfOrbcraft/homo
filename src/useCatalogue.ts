@@ -19,6 +19,8 @@ export function useCatalogue(retry:number){
   const poller=poll(async signal=>{const{value}=await catalogue.refresh(signal);setData(value);setError('')},CATALOGUE_POLL_MS,{whenVisible:true,refreshOn:[[window,'focus']],onError:e=>setError(e instanceof Error?e.message:'读取失败')})
   return()=>poller.stop()
  },[retry,catalogue])
+ // The first rendered catalogue is marked for scripts/perf/measure.mjs (the time the map and list can use it).
+ useEffect(()=>{if(data&&!performance.getEntriesByName('homo:catalogue').length)performance.mark('homo:catalogue')},[data])
  return{data,error,source}
 }
 // Article bodies keyed by entity id and update time, within about 8 MB of UTF-16 text; a request for an article already loading joins it.
