@@ -72,6 +72,10 @@ export function AtlasMap(props:Props){
     let spatialHits:{path:Path2D;line:boolean;id:string;label:string}[]|null=[],viewKey='',hitKey=''
     // One hit path per geometry object, rebuilt when the hit key changes; entries go away with their geometry.
     const spatialPath=memoWeak((geometry:SpatialFeature['geometry'],_hitKey:string,hitPath:ReturnType<typeof mapPath>)=>{const svg=hitPath(geometry);return svg?new Path2D(svg):null},(previous,next)=>previous[0]===next[0])
+    // The projected outlines of the view-only underlay (globe, graticule, land and borders), kept as Path2D objects for one
+    // view. d3 writes the same moveTo/lineTo calls into a Path2D as into the canvas, so filling and stroking them draws the same
+    // pixels, while a redraw of an unmoved view (a timeline step, a new layer) skips projecting the basemap again.
+    let underlay:{key:string;sphere:Path2D;grid:Path2D;land?:Path2D;borders?:Path2D}|null=null
     let pointGroups:ReturnType<typeof mapPointGroups>=[]
     let surveyGroups:ReturnType<typeof mapPointGroups>=[]
     // Keyed by the locations and the view key only; the projection, zoom and selection are fixed by those two.
@@ -111,12 +115,27 @@ export function AtlasMap(props:Props){
       const terrainFrame={camera,projection:kind,size,pixelRatio,scale:projection.scale()}
       geography.current?.draw(terrainFrame)
       sensitivity.current?.draw(terrainFrame)
-      const raster=latest.current.terrainEnabled&&terrainReady.current
+      const raster=latest.current.terrainEnabled&&terrainReady.current,land=basemap.current
       if(!raster){ctx.fillStyle='#081115';ctx.fillRect(0,0,size.width,size.height)}
-      ctx.beginPath();path({type:'Sphere'});if(!raster){ctx.fillStyle='#0c2129';ctx.fill()}ctx.strokeStyle='#28434b';ctx.lineWidth=1;ctx.stroke()
-      ctx.beginPath();path(grid);ctx.strokeStyle='#28414b';ctx.lineWidth=.5;ctx.stroke()
-      if(!raster&&basemap.current){ctx.beginPath();path(basemap.current.land);ctx.fillStyle='#1a3c3d';ctx.fill();ctx.strokeStyle='#3a6260';ctx.lineWidth=.65;ctx.stroke()}
-      if(basemap.current){ctx.beginPath();path(basemap.current.borders);ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke()}
+      if(interacting){
+        // A moving camera changes every frame, and building fresh Path2D objects costs more than drawing directly.
+        underlay=null
+        ctx.beginPath();path({type:'Sphere'});if(!raster){ctx.fillStyle='#0c2129';ctx.fill()}ctx.strokeStyle='#28434b';ctx.lineWidth=1;ctx.stroke()
+        ctx.beginPath();path(grid);ctx.strokeStyle='#28414b';ctx.lineWidth=.5;ctx.stroke()
+        if(!raster&&land){ctx.beginPath();path(land.land);ctx.fillStyle='#1a3c3d';ctx.fill();ctx.strokeStyle='#3a6260';ctx.lineWidth=.65;ctx.stroke()}
+        if(land){ctx.beginPath();path(land.borders);ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke()}
+      }else{
+        const underlayKey=[kind,next.camera.longitude,next.camera.latitude,next.camera.zoom,size.width,size.height,projection.precision(),land?'basemap':''].join()
+        let shapes=underlay
+        if(shapes?.key!==underlayKey){
+          const record=(object:Parameters<typeof path>[0])=>{const target=new Path2D();mapPath(next,target as unknown as CanvasRenderingContext2D)(object);return target}
+          underlay=shapes={key:underlayKey,sphere:record({type:'Sphere'}),grid:record(grid),land:land?record(land.land):undefined,borders:land?record(land.borders):undefined}
+        }
+        if(!raster){ctx.fillStyle='#0c2129';ctx.fill(shapes.sphere)}ctx.strokeStyle='#28434b';ctx.lineWidth=1;ctx.stroke(shapes.sphere)
+        ctx.strokeStyle='#28414b';ctx.lineWidth=.5;ctx.stroke(shapes.grid)
+        if(!raster&&shapes.land){ctx.fillStyle='#1a3c3d';ctx.fill(shapes.land);ctx.strokeStyle='#3a6260';ctx.lineWidth=.65;ctx.stroke(shapes.land)}
+        if(shapes.borders){ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke(shapes.borders)}
+      }
       const precision=projection.precision()
       try{
       if(reduced)projection.precision(2)
