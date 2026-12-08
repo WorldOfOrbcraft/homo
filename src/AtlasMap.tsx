@@ -11,6 +11,7 @@ import {MapPopup} from '@dajiaohuang/orbcraft/react/popup'
 import {LatestFrameScheduler} from '@dajiaohuang/orbcraft/render/worker'
 import {useDebouncedCallback} from '@dajiaohuang/orbcraft/react/hooks'
 import {memoLast,memoWeak} from '@dajiaohuang/orbcraft/data/cache'
+import {eachInSlices} from '@dajiaohuang/orbcraft/data/concurrency'
 import {dispersalColor,type MapLocation} from '../shared/dispersals'
 import{containsAge}from'../shared/time'
 import{frameMatches,type SundaFrame}from'../shared/sundaFrame'
@@ -76,6 +77,19 @@ export function AtlasMap(props:Props){
     // view. d3 writes the same moveTo/lineTo calls into a Path2D as into the canvas, so filling and stroking them draws the same
     // pixels, while a redraw of an unmoved view (a timeline step, a new layer) skips projecting the basemap again.
     let underlay:{key:string;sphere:Path2D;grid:Path2D;land?:Path2D;borders?:Path2D}|null=null
+    // Whether land outlines have been drawn yet, and the sliced projection of the first ones. Countries are streamed one by
+    // one into one Path2D for land and the border mesh line by line into one for borders: d3 clips every polygon and line on
+    // its own, so the paths hold the same commands as projecting the collections whole, and the picture is the same.
+    let landShown=false,landBuild:AbortController|null=null
+    function buildLandInSlices(view:MapViewFrame,key:string,land:NonNullable<typeof basemap.current>){
+      const build=landBuild=new AbortController(),landPath=new Path2D(),borderPath=new Path2D()
+      const into=(target:Path2D)=>mapPath(view,target as unknown as CanvasRenderingContext2D)
+      const units:[Path2D,Parameters<ReturnType<typeof mapPath>>[0]][]=[...land.land.features.map(feature=>[landPath,feature] as [Path2D,typeof feature]),...land.borders.coordinates.map(line=>[borderPath,{type:'LineString',coordinates:line}] as [Path2D,Parameters<ReturnType<typeof mapPath>>[0]])]
+      void eachInSlices(units,([target,object])=>{if(underlay?.key!==key)build.abort();else into(target)(object)},{signal:build.signal}).then(()=>{
+        if(landBuild!==build||underlay?.key!==key)return
+        landBuild=null;underlay={...underlay,land:landPath,borders:borderPath};api.current?.invalidate()
+      },()=>{})
+    }
     let pointGroups:ReturnType<typeof mapPointGroups>=[]
     let surveyGroups:ReturnType<typeof mapPointGroups>=[]
     // Keyed by the locations and the view key only; the projection, zoom and selection are fixed by those two.
@@ -123,18 +137,23 @@ export function AtlasMap(props:Props){
         ctx.beginPath();path({type:'Sphere'});if(!raster){ctx.fillStyle='#0c2129';ctx.fill()}ctx.strokeStyle='#28434b';ctx.lineWidth=1;ctx.stroke()
         ctx.beginPath();path(grid);ctx.strokeStyle='#28414b';ctx.lineWidth=.5;ctx.stroke()
         if(!raster&&land){ctx.beginPath();path(land.land);ctx.fillStyle='#1a3c3d';ctx.fill();ctx.strokeStyle='#3a6260';ctx.lineWidth=.65;ctx.stroke()}
-        if(land){ctx.beginPath();path(land.borders);ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke()}
+        if(land){ctx.beginPath();path(land.borders);ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke();landShown=true}
       }else{
         const underlayKey=[kind,next.camera.longitude,next.camera.latitude,next.camera.zoom,size.width,size.height,projection.precision(),land?'basemap':''].join()
         let shapes=underlay
         if(shapes?.key!==underlayKey){
           const record=(object:Parameters<typeof path>[0])=>{const target=new Path2D();mapPath(next,target as unknown as CanvasRenderingContext2D)(object);return target}
-          underlay=shapes={key:underlayKey,sphere:record({type:'Sphere'}),grid:record(grid),land:land?record(land.land):undefined,borders:land?record(land.borders):undefined}
+          landBuild?.abort();landBuild=null
+          // Until land has been on screen once (the basemap module has just arrived), its outlines are projected in time
+          // slices while the picture without land stays up, instead of in one long task; then the view is drawn again.
+          const sliced=land&&!landShown
+          underlay=shapes={key:underlayKey,sphere:record({type:'Sphere'}),grid:record(grid),land:land&&!sliced?record(land.land):undefined,borders:land&&!sliced?record(land.borders):undefined}
+          if(land&&sliced)buildLandInSlices(next,underlayKey,land)
         }
         if(!raster){ctx.fillStyle='#0c2129';ctx.fill(shapes.sphere)}ctx.strokeStyle='#28434b';ctx.lineWidth=1;ctx.stroke(shapes.sphere)
         ctx.strokeStyle='#28414b';ctx.lineWidth=.5;ctx.stroke(shapes.grid)
         if(!raster&&shapes.land){ctx.fillStyle='#1a3c3d';ctx.fill(shapes.land);ctx.strokeStyle='#3a6260';ctx.lineWidth=.65;ctx.stroke(shapes.land)}
-        if(shapes.borders){ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke(shapes.borders)}
+        if(shapes.borders){ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke(shapes.borders);landShown=true}
       }
       const precision=projection.precision()
       try{
@@ -224,7 +243,7 @@ export function AtlasMap(props:Props){
       },
     })
     api.current={...view,drawPoints}
-    return()=>{view.dispose();api.current=null}
+    return()=>{landBuild?.abort();view.dispose();api.current=null}
   },[])
   const onReady=useCallback((ready:boolean)=>{terrainReady.current=ready;api.current?.invalidate()},[])
   return <div ref={host} className="world-map"><GeographyLayer ref={geography} age={props.paleoTerrainEnabled?props.age:undefined} view={props.view} projection={props.projectionId} sources={props.sources} enabled={props.terrainEnabled} detail={props.detailEnabled} onReady={onReady} onStatus={props.onGeographyStatus}/><canvas ref={base} className="map-canvas" tabIndex={0} role="application" aria-label="世界地图：拖动平移，双指或滚轮缩放；方向键移动，加减号缩放，Home 复位"/><SensitivityLayer ref={sensitivity} raster={props.paleoRaster}/><canvas ref={points} className="map-points" aria-hidden="true"/>{hover&&<MapPopup className="map-tooltip" anchor={hover.anchor} viewport={hover.viewport} options={tooltipOptions}>{hover.label}</MapPopup>}</div>
