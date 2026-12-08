@@ -113,7 +113,9 @@ export default function App(){
   },[])
   const groups=data?.categories??[]
   const deferredQuery=useDeferredValue(query)
-  const visible=useMemo(()=>{const enabled=(data?.categories??[]).filter(c=>!hidden.includes(c.id)).flatMap(c=>c.kinds);return search(data?.entities.filter(e=>enabled.includes(e.kind))??[],deferredQuery)},[data,hidden,deferredQuery])
+  // The filtered list keeps its identity while only the query changes, so search folds its text once per filter.
+  const enabledEntities=useMemo(()=>{const enabled=(data?.categories??[]).filter(c=>!hidden.includes(c.id)).flatMap(c=>c.kinds);return data?.entities.filter(e=>enabled.includes(e.kind))??[]},[data,hidden])
+  const visible=useMemo(()=>search(enabledEntities,deferredQuery),[enabledEntities,deferredQuery])
   // Entities by time, rebuilt when the filtered list changes; each timeline step then asks the index instead of scanning. Open ends
   // are infinite, so an entity is listed exactly when containsAge holds, in catalogue order.
   const timed=useMemo(()=>createTimeIndex(visible.filter(e=>e.kind!=='haplogroup-survey'),e=>({older:e.older??Infinity,younger:e.younger??-Infinity})),[visible])
