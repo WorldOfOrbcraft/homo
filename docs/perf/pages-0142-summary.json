@@ -1,0 +1,229 @@
+{
+ "method": "alternating before (9ef6e43, Orbcraft 0.14.1) and after (b3180c1, 0.14.2) on the production-scale fixture; pages 8 pairs x 3 runs (24 loads a side); mobile interactions 3+6+10 pairs, desktop 3",
+ "pages": {
+  "desktop · 默认 70 ka": {
+   "fcp": {
+    "before": 100,
+    "after": 96,
+    "n": 24
+   },
+   "lcp": {
+    "before": 136,
+    "after": 144,
+    "n": 24
+   },
+   "tbt": {
+    "before": 0,
+    "after": 0,
+    "n": 24
+   },
+   "longTasks": {
+    "before": 0,
+    "after": 0,
+    "n": 24
+   },
+   "catalogueReady": {
+    "before": 115.40000000596046,
+    "after": 105.70000000298023,
+    "n": 24
+   }
+  },
+  "desktop · 打开条目阅读窗": {
+   "fcp": {
+    "before": 108,
+    "after": 100,
+    "n": 24
+   },
+   "lcp": {
+    "before": 152,
+    "after": 152,
+    "n": 24
+   },
+   "tbt": {
+    "before": 0,
+    "after": 0,
+    "n": 24
+   },
+   "longTasks": {
+    "before": 0,
+    "after": 0,
+    "n": 24
+   },
+   "catalogueReady": {
+    "before": 129.39999999850988,
+    "after": 119.10000000149012,
+    "n": 24
+   }
+  },
+  "desktop · 文明史年代（公元前 500 年）": {
+   "fcp": {
+    "before": 120,
+    "after": 116,
+    "n": 24
+   },
+   "lcp": {
+    "before": 120,
+    "after": 116,
+    "n": 24
+   },
+   "tbt": {
+    "before": 0,
+    "after": 0,
+    "n": 24
+   },
+   "longTasks": {
+    "before": 1,
+    "after": 1,
+    "n": 24
+   },
+   "catalogueReady": {
+    "before": 124.89999999850988,
+    "after": 112.80000000447035,
+    "n": 24
+   }
+  },
+  "mobile · 默认 70 ka": {
+   "fcp": {
+    "before": 1260,
+    "after": 1276,
+    "n": 24
+   },
+   "lcp": {
+    "before": 1260,
+    "after": 1276,
+    "n": 24
+   },
+   "tbt": {
+    "before": 0,
+    "after": 0,
+    "n": 24
+   },
+   "longTasks": {
+    "before": 2,
+    "after": 2,
+    "n": 24
+   },
+   "catalogueReady": {
+    "before": 2043.3999999985099,
+    "after": 2018.5,
+    "n": 24
+   }
+  },
+  "mobile · 打开条目阅读窗": {
+   "fcp": {
+    "before": 1288,
+    "after": 1292,
+    "n": 24
+   },
+   "lcp": {
+    "before": 2040,
+    "after": 2060,
+    "n": 24
+   },
+   "tbt": {
+    "before": 11,
+    "after": 7,
+    "n": 24
+   },
+   "longTasks": {
+    "before": 3,
+    "after": 2,
+    "n": 24
+   },
+   "catalogueReady": {
+    "before": 2024.2999999970198,
+    "after": 2042.4000000059605,
+    "n": 24
+   }
+  },
+  "mobile · 文明史年代（公元前 500 年）": {
+   "fcp": {
+    "before": 1292,
+    "after": 1308,
+    "n": 24
+   },
+   "lcp": {
+    "before": 1292,
+    "after": 1308,
+    "n": 24
+   },
+   "tbt": {
+    "before": 0,
+    "after": 0,
+    "n": 24
+   },
+   "longTasks": {
+    "before": 2,
+    "after": 2,
+    "n": 24
+   },
+   "catalogueReady": {
+    "before": 1927.3000000044703,
+    "after": 1910.5,
+    "n": 24
+   }
+  }
+ },
+ "interactions": {
+  "desktop · mapDrag · p95": {
+   "before": 16.8,
+   "after": 16.8,
+   "n": 3
+  },
+  "desktop · mapDrag · p99": {
+   "before": 16.9,
+   "after": 16.8,
+   "n": 3
+  },
+  "desktop · wheelZoom · p95": {
+   "before": 16.8,
+   "after": 16.8,
+   "n": 3
+  },
+  "desktop · wheelZoom · p99": {
+   "before": 16.9,
+   "after": 16.8,
+   "n": 3
+  },
+  "desktop · timelineDrag · p95": {
+   "before": 16.8,
+   "after": 16.8,
+   "n": 3
+  },
+  "desktop · timelineDrag · p99": {
+   "before": 83.3,
+   "after": 83.3,
+   "n": 3
+  },
+  "mobile · mapDrag · p95": {
+   "before": 16.8,
+   "after": 17,
+   "n": 19
+  },
+  "mobile · mapDrag · p99": {
+   "before": 33.3,
+   "after": 33.4,
+   "n": 19
+  },
+  "mobile · wheelZoom · p95": {
+   "before": 33.3,
+   "after": 33.4,
+   "n": 19
+  },
+  "mobile · wheelZoom · p99": {
+   "before": 33.5,
+   "after": 33.5,
+   "n": 19
+  },
+  "mobile · timelineDrag · p95": {
+   "before": 16.8,
+   "after": 16.8,
+   "n": 19
+  },
+  "mobile · timelineDrag · p99": {
+   "before": 100,
+   "after": 83.4,
+   "n": 19
+  }
+ }
+}
