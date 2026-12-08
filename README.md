@@ -57,7 +57,25 @@ rtk npm run dev
 rtk npm run build
 ```
 
-Node.js 24；空库初始化用现有 `db:init`，不会覆盖已有内容。构建不访问或重置数据库。
+Node.js 24；空库初始化用现有 `db:init`，不会覆盖已有内容。构建不访问或重置数据库。注意 `npm run dev` 的本地接口读取 `.env.local` 里的生产库，会唤醒 Neon 计算；只看界面或测性能时改用下面的离线夹具。
+
+### 检查与性能
+
+一条命令跑完全部检查：`npm run check`（类型检查、构建、性能预算、接口与共享逻辑检查、内容草稿校验）。都不连数据库。
+
+| 脚本 | 作用 |
+| --- | --- |
+| `typecheck` | `tsc -b`，严格模式 |
+| `check:api` | 用内存 store 检查各接口的缓存头、304、断路器与停库兜底顺序 |
+| `check:shared` | 搜索排序与空间时间桶 |
+| `perf:check` | 产物体积、首屏请求、Neon 负载模型的预算，超出即失败 |
+| `perf:bundle` | 每个文件的原始、gzip、brotli 体积与首屏清单 |
+| `perf:neon` | 改动前后每日库查询与计算唤醒时间的模型 |
+| `perf:serve` / `perf:measure` | 离线夹具服务器（`--catalogue` `--layers` 指向本地 JSON）与桌面／移动端页面和交互测量（需本机 Chrome） |
+| `content:check` | 校验 `content-drafts/*/pack-final-*.json`（`validateEntity`、双语、出处证据、查重） |
+| `db:snapshot` | 数据库健康时只读生成停库快照，见 `snapshot/README.md` |
+
+测量方法与结果见[性能](docs/performance.md)和 [Neon 计算配额](docs/neon-compute.md)。
 
 地图设置中的绘制质量可切换性能优先、平衡和画质优先。选项控制画布像素比上限、拖动时的自适应精度与滚轮操作后的重绘延时，历史地形的来源、时片和分辨率仍由数据和当前缩放决定。
 
