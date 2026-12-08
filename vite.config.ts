@@ -2,21 +2,16 @@ import { copyFile } from 'node:fs/promises'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
-// First-screen requests that otherwise wait for the entry script to run: the basemap module the map imports at once,
-// and the two API reads the page always makes. `crossorigin` (anonymous) gives the same-origin credentials mode of
-// the page's own fetch() calls, so the browser reuses the preloaded responses instead of fetching twice.
+// The small map-sources read starts with the HTML instead of waiting for the entry script. `crossorigin` (anonymous)
+// gives the same-origin credentials mode of the page's own fetch() calls, so the browser reuses the preloaded
+// response instead of fetching twice. The catalogue index (~180 KB) and the basemap module (~33 KB brotli) are not
+// preloaded: measured on a slow mobile link, both competed with the entry script and delayed first paint.
 function firstScreenPreloads(): Plugin {
   return {
     name: 'first-screen-preloads',
     transformIndexHtml: {
       order: 'post',
-      handler(_html, context) {
-        const basemap = Object.values(context.bundle ?? {}).find(chunk => chunk.type === 'chunk' && chunk.facadeModuleId?.endsWith('/src/geography/basemap.ts'))
-        return [
-          ...(basemap ? [{ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: '', href: '/' + basemap.fileName }, injectTo: 'head' as const }] : []),
-          ...['/api/catalogue?view=index', '/api/map-layers'].map(href => ({ tag: 'link', attrs: { rel: 'preload', as: 'fetch', crossorigin: 'anonymous', href }, injectTo: 'head' as const })),
-        ]
-      },
+      handler: () => [{ tag: 'link', attrs: { rel: 'preload', as: 'fetch', crossorigin: 'anonymous', href: '/api/map-layers' }, injectTo: 'head' as const }],
     },
   }
 }

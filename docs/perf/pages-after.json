@@ -1,0 +1,135 @@
+{
+ "generatedAt": "2026-12-08T11:20:53.467Z",
+ "base": "http://127.0.0.1:4399",
+ "runs": 5,
+ "pages": {
+  "desktop · 默认 70 ka": {
+   "fcp": 112,
+   "lcp": 160,
+   "cls": 0,
+   "tbt": 0,
+   "longTasks": 1,
+   "interactive": 112,
+   "requests": 15,
+   "bytes": 917806,
+   "apiRequests": 3,
+   "apiBytes": 186157,
+   "heapMB": 8.5,
+   "wallMs": 2370
+  },
+  "desktop · 打开条目阅读窗": {
+   "fcp": 124,
+   "lcp": 0,
+   "cls": 0,
+   "tbt": 0,
+   "longTasks": 1,
+   "interactive": 124,
+   "requests": 13,
+   "bytes": 451475,
+   "apiRequests": 2,
+   "apiBytes": 185791,
+   "heapMB": 6.1,
+   "wallMs": 2157
+  },
+  "desktop · 文明史年代（公元前 500 年）": {
+   "fcp": 144,
+   "lcp": 144,
+   "cls": 0.001,
+   "tbt": 0,
+   "longTasks": 1,
+   "interactive": 144,
+   "requests": 16,
+   "bytes": 918190,
+   "apiRequests": 4,
+   "apiBytes": 186541,
+   "heapMB": 7.4,
+   "wallMs": 2453
+  },
+  "mobile · 默认 70 ka": {
+   "fcp": 1516,
+   "lcp": 1516,
+   "cls": 0.001,
+   "tbt": 69,
+   "longTasks": 4,
+   "interactive": 7770.5,
+   "requests": 18,
+   "bytes": 919076,
+   "apiRequests": 4,
+   "apiBytes": 186523,
+   "heapMB": 9.1,
+   "wallMs": 9830
+  },
+  "mobile · 打开条目阅读窗": {
+   "fcp": 1388,
+   "lcp": 1388,
+   "cls": 0.001,
+   "tbt": 49,
+   "longTasks": 3,
+   "interactive": 2343.3,
+   "requests": 16,
+   "bytes": 453045,
+   "apiRequests": 3,
+   "apiBytes": 186157,
+   "heapMB": 8.4,
+   "wallMs": 22569
+  },
+  "mobile · 文明史年代（公元前 500 年）": {
+   "fcp": 1368,
+   "lcp": 1368,
+   "cls": 0.002,
+   "tbt": 24,
+   "longTasks": 4,
+   "interactive": 7689.1,
+   "requests": 18,
+   "bytes": 919008,
+   "apiRequests": 5,
+   "apiBytes": 186907,
+   "heapMB": 9.4,
+   "wallMs": 9724
+  }
+ },
+ "interactions": {
+  "desktop": {
+   "mapDrag": {
+    "frames": 61,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8
+   },
+   "wheelZoom": {
+    "frames": 60,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 17
+   },
+   "timelineDrag": {
+    "frames": 123,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.9
+   },
+   "spatialRequestsAfterInteraction": 1
+  },
+  "mobile": {
+   "mapDrag": {
+    "frames": 152,
+    "p50": 16.7,
+    "p95": 33.4,
+    "p99": 33.6
+   },
+   "wheelZoom": {
+    "frames": 89,
+    "p50": 16.7,
+    "p95": 33.3,
+    "p99": 33.5
+   },
+   "timelineDrag": {
+    "frames": 141,
+    "p50": 16.7,
+    "p95": 33.4,
+    "p99": 33.5
+   },
+   "spatialRequestsAfterInteraction": 2
+  }
+ }
+}

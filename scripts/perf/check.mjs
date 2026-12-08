@@ -13,8 +13,8 @@ const entry=bundle.entries.find(f=>/^assets\/index-.*\.js$/.test(f.file))
 const lazy=bundle.entries.filter(f=>f.file.endsWith('.js')&&!bundle.firstScreen.files.includes(f.file))
 const idle=load.find(r=>r.scenario.startsWith('one idle tab')).after
 const budgets=[
- ['首屏传输（brotli，含预加载的底图模块）',bundle.firstScreen.brotli,150*1024,'B'],
- ['首屏请求数（HTML、脚本、样式、预加载模块）',bundle.firstScreen.requests,6,''],
+ ['首屏传输（brotli）',bundle.firstScreen.brotli,125*1024,'B'],
+ ['首屏请求数（HTML、脚本、样式）',bundle.firstScreen.requests,5,''],
  ['应用入口脚本（原始）',entry?.raw??Infinity,200*1024,'B'],
  ['单个懒加载脚本（原始）',Math.max(...lazy.map(f=>f.raw)),340*1024,'B'],
  ['产物总量（原始）',bundle.total.raw,1.65*1024*1024,'B'],
