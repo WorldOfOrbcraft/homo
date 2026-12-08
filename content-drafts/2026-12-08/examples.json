@@ -1,0 +1,102 @@
+{
+ "note": "Two live-quality site entities (database row shape). Drafts use the same shape.",
+ "entities": [
+  {
+   "id": "site-jebel-irhoud",
+   "kind": "site",
+   "category_id": "materials",
+   "name": "杰贝尔伊鲁德遗址",
+   "summary": "杰贝尔伊鲁德位于摩洛哥，发现了记录智人早期形态的人属化石及中石器时代遗存。",
+   "body": "杰贝尔伊鲁德位于摩洛哥，发现了记录智人早期形态的人属化石及中石器时代遗存。相关受热燧石给出约 315 ± 34 ka 的热释光加权年龄。时间窗反映层位测年误差，化石归属依据另有形态研究。地图点取自遗址动物群研究报告的现代坐标。",
+   "older_bp": 349000,
+   "younger_bp": 281000,
+   "data": {
+    "aliases": [
+     "Jebel Irhoud",
+     "J'bel Irhoud",
+     "伊尔胡德"
+    ],
+    "date_text": "约 315 ± 34 ka；相关受热燧石的热释光加权年龄。",
+    "references": [
+     {
+      "citation": "Richter et al. (2017). The age of the hominin fossils from Jebel Irhoud, Morocco, and the origins of the Middle Stone Age. Nature 546, 293–296.",
+      "url": "https://doi.org/10.1038/nature22335"
+     },
+     {
+      "citation": "Hublin et al. (2017). New fossils from Jebel Irhoud, Morocco and the pan-African origin of Homo sapiens. Nature 546, 289–292.",
+      "url": "https://doi.org/10.1038/nature22336"
+     },
+     {
+      "citation": "The rodents from the late middle Pleistocene hominid-bearing site of J'bel Irhoud, Morocco, and their chronological and paleoenvironmental implications.",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0033589413000884"
+     }
+    ],
+    "geometries": [
+     {
+      "role": "location",
+      "name": "杰贝尔伊鲁德遗址",
+      "crs": "EPSG:4326",
+      "coordinate_type": "modern",
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        -8.864666666666666,
+        31.898833333333332
+       ]
+      },
+      "older_bp": 349000,
+      "younger_bp": 281000,
+      "date_note": "约 315 ± 34 ka；相关受热燧石的热释光加权年龄。"
+     }
+    ]
+   }
+  },
+  {
+   "id": "site-omo-kibish-khs",
+   "kind": "site",
+   "category_id": "materials",
+   "name": "奥莫基比什卡莫亚遗址",
+   "summary": "奥莫 I 化石发现于埃塞俄比亚基比什组的卡莫亚遗址。",
+   "body": "奥莫 I 化石发现于埃塞俄比亚基比什组的卡莫亚遗址。Vidal 等将化石层上方的凝灰岩与沙拉火山喷发相关联，得到约 233 ± 22 ka 的喷发年龄。奥莫 I 早于该喷发，化石本身的确切年龄和活动区间仍未知。地图点对应发现地点，供条目定位。",
+   "older_bp": null,
+   "younger_bp": 211000,
+   "data": {
+    "aliases": [
+     "Omo Kibish",
+     "Kamoya’s Hominid Site",
+     "KHS",
+     "Omo I"
+    ],
+    "date_text": "上覆火山灰相关喷发为 233 ± 22 ka，给出奥莫 I 的最低年代约束；211 ka 是该约束取报告误差较年轻端后的保守显示边界。",
+    "references": [
+     {
+      "citation": "McDougall, Brown and Fleagle (2005). Stratigraphic placement and age of modern humans from Kibish, Ethiopia. Nature 433, 733–736.",
+      "url": "https://doi.org/10.1038/nature03258"
+     },
+     {
+      "citation": "Vidal et al. (2022). Age of the oldest known Homo sapiens from eastern Africa. Nature 601, 579–583.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35022610/"
+     }
+    ],
+    "geometries": [
+     {
+      "role": "location",
+      "name": "奥莫基比什卡莫亚遗址",
+      "crs": "EPSG:4326",
+      "coordinate_type": "modern",
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        35.930166666666665,
+        5.4025
+       ]
+      },
+      "older_bp": null,
+      "younger_bp": null,
+      "date_note": "论文所报发现地点；上覆凝灰岩提供单侧年代约束。"
+     }
+    ]
+   }
+  }
+ ]
+}

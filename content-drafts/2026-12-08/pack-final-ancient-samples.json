@@ -1,0 +1,595 @@
+{
+ "pack": "final-ancient-samples",
+ "note": "终审后的本地草稿；数据库恢复并查重后才导入。导入前去掉以 _ 开头的键，并指定 category_id。",
+ "entities": [
+  {
+   "id": "ancient-sample-ust-ishim",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "乌斯季-伊希姆个体",
+   "scientific_name": null,
+   "summary": "俄罗斯西西伯利亚伊尔蒂什河岸出土的一根股骨，约 4.3–4.7 万年前的现代人男性个体。",
+   "body": "乌斯季-伊希姆个体的样本是一根近乎完整的左侧人类股骨干，2008 年在伊尔蒂什河左岸、乌斯季-伊希姆镇附近的冲积层中被发现。论文以直接放射性碳测年为依据，给出 41,400 ± 1300 BP 与 41,400 ± 1400 BP 的结果，校准区间为 46,880–43,210 cal BP（95.4%）。研究报告了一个高质量的男性基因组序列。",
+   "older_bp": 46880,
+   "younger_bp": 43210,
+   "data": {
+    "aliases": [
+     "Ust'-Ishim"
+    ],
+    "date_text": "直接放射性碳测年：41,400 ± 1300 BP（OxA-25516）与 41,400 ± 1400 BP（OxA-30190）；校准区间 46,880–43,210 cal BP（95.4% 概率）。",
+    "regions": [
+     "俄罗斯",
+     "鄂木斯克州（西西伯利亚）"
+    ],
+    "references": [
+     {
+      "citation": "Fu, Q. et al. (2014). Genome sequence of a 45,000-year-old modern human from western Siberia. Nature 514, 445–449.",
+      "url": "https://doi.org/10.1038/nature13810",
+      "doi": "10.1038/nature13810"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "乌斯季-伊希姆个体的直接放射性碳测年结果为 41,400 ± 1300 与 41,400 ± 1400 BP，校准区间 46,880–43,210 cal BP（95.4%）。",
+     "doi": "10.1038/nature13810",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753769/",
+     "locator": "正文放射性碳测年段落（Radiocarbon dating 相关段落）",
+     "quote": "correspond to an age of about 45,000 calibrated years BP (46,880–43,210 cal BP at 95.4% probability"
+    },
+    {
+     "claim": "股骨于伊尔蒂什河左岸、乌斯季-伊希姆镇附近被发现，论文给出的地点为鄂木斯克州。",
+     "doi": "10.1038/nature13810",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753769/",
+     "locator": "正文开篇段落；图 1 图注",
+     "quote": "near the settlement of Ust'-Ishim in western Siberia (Omsk Oblast, Russian Federation)"
+    },
+    {
+     "claim": "样本是一根近乎完整的左侧人类股骨干。",
+     "doi": "10.1038/nature13810",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753769/",
+     "locator": "正文开篇段落",
+     "quote": "relatively complete left human femoral diaphysis"
+    },
+    {
+     "claim": "论文摘要称这是一个高质量的男性现代人基因组。",
+     "doi": "10.1038/nature13810",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753769/",
+     "locator": "摘要",
+     "quote": "We present the high-quality genome sequence of a ∼45,000-year-old modern human male from Siberia."
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku verifier (fresh context) + lead review",
+    "status": "awaiting import after deduplication against the live database"
+   }
+  },
+  {
+   "id": "ancient-sample-oase-1",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "奥阿塞 1 号个体",
+   "scientific_name": null,
+   "summary": "罗马尼亚佩什特拉古卡奥阿塞洞穴出土的现代人下颌骨，约 3.7–4.2 万年前。",
+   "body": "Oase 1 是 2002 年在罗马尼亚的佩什特拉古卡奥阿塞洞穴（Peştera cu Oase）发现的一块现代人下颌骨。论文称其年代约为 37,000–42,000 年，依据为直接放射性碳测年。研究报告了该个体的基因组数据，其 Y 染色体属于 F 单倍群。",
+   "older_bp": 42000,
+   "younger_bp": 37000,
+   "data": {
+    "aliases": [
+     "Oase 1"
+    ],
+    "date_text": "原文 “~37,000–42,000 years by direct radiocarbon dating”（直接放射性碳测年；论文原文未在所读段落中说明是否经校准）。",
+    "regions": [
+     "罗马尼亚"
+    ],
+    "references": [
+     {
+      "citation": "Fu, Q. et al. (2015). An early modern human from Romania with a recent Neanderthal ancestor. Nature 524, 216–219.",
+      "url": "https://doi.org/10.1038/nature14558",
+      "doi": "10.1038/nature14558"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "radiometric",
+     "yDNA": "F"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "Oase 1 的年代约为 37,000–42,000 年，依据直接放射性碳测年。",
+     "doi": "10.1038/nature14558",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4537386/",
+     "locator": "正文引言段落（图 1 之前）",
+     "quote": "The age of this specimen has been estimated to ~37,000–42,000 years by direct radiocarbon dating."
+    },
+    {
+     "claim": "Oase 1 是 2002 年在佩什特拉古卡奥阿塞洞穴发现的现代人下颌骨。",
+     "doi": "10.1038/nature14558",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4537386/",
+     "locator": "正文引言段落（图 1 之前）",
+     "quote": "We report genome-wide data from a modern human mandible, Oase 1, found in 2002 in the Peştera cu Oase, Romania."
+    },
+    {
+     "claim": "Oase 1 的 Y 染色体等位基因属于 F 单倍群。",
+     "doi": "10.1038/nature14558",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4537386/",
+     "locator": "正文，污染估计段落之后、图 1 之前",
+     "quote": "The Y chromosome alleles belong to the F haplogroup"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku verifier (fresh context) + lead review",
+    "status": "awaiting import after deduplication against the live database"
+   }
+  },
+  {
+   "id": "ancient-sample-goyet-q116-1",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "Goyet Q116-1 个体",
+   "scientific_name": null,
+   "summary": "比利时出土的约 3.5 万年前现代人个体，Y 单倍群为 C1a。",
+   "body": "Goyet Q116-1 是 Fu 等（2016）报告的欧亚古基因组样本之一，扩展数据表 1 中国家记为比利时。表中给出其 95.4% 校准区间为 35,160–34,430 cal BP，mtDNA 为 M，Y 染色体为 C1a。论文报告的是该个体的遗传数据，不涉及其所属文化。",
+   "older_bp": 35160,
+   "younger_bp": 34430,
+   "data": {
+    "aliases": [
+     "Goyet Q116-1"
+    ],
+    "date_text": "扩展数据表 1 给出的 95.4% 校准区间 35,160–34,430（cal BP）；所读内容中未给出该个体单独的原始放射性碳年代。",
+    "regions": [
+     "比利时"
+    ],
+    "references": [
+     {
+      "citation": "Fu, Q. et al. (2016). The genetic history of Ice Age Europe. Nature 534, 200–205.",
+      "url": "https://doi.org/10.1038/nature17993",
+      "doi": "10.1038/nature17993"
+     }
+    ],
+    "geometries": [
+     {
+      "role": "location",
+      "name": "Goyet Q116-1 出土地（比利时）",
+      "crs": "EPSG:4326",
+      "coordinate_type": "modern",
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        4.28,
+        50.26
+       ]
+      },
+      "older_bp": 35160,
+      "younger_bp": 34430,
+      "date_note": "扩展数据表 1 给出的纬度 50.26、经度 4.28；原文表中未给遗址名。"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "yDNA": "C1a",
+     "mtDNA": "M"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "Goyet Q116-1 的 95.4% 校准区间为 35,160–34,430 cal BP。",
+     "doi": "10.1038/nature17993",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML",
+     "locator": "Extended Data Table 1",
+     "quote": "35,160-34,430"
+    },
+    {
+     "claim": "Goyet Q116-1 的 mtDNA 单倍群为 M，Y 染色体单倍群为 C1a。",
+     "doi": "10.1038/nature17993",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML",
+     "locator": "Extended Data Table 1",
+     "quote": "C1a"
+    },
+    {
+     "claim": "Goyet Q116-1 的坐标为纬度 50.26、经度 4.28。",
+     "doi": "10.1038/nature17993",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML",
+     "locator": "Extended Data Table 1",
+     "quote": "50.26"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku verifier (fresh context) + lead review",
+    "status": "awaiting import after deduplication against the live database"
+   }
+  },
+  {
+   "id": "ancient-sample-villabruna",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "维拉布鲁纳个体",
+   "scientific_name": null,
+   "summary": "意大利出土的约 1.4 万年前现代人个体，Y 单倍群为 R1b1。",
+   "body": "Villabruna 是意大利出土的晚更新世个体，属于 Fu 等（2016）报告的欧亚古基因组样本。论文扩展数据表 1 给出其 95.4% 校准区间为 14,180–13,780 cal BP，mtDNA 为 U5b2b，Y 染色体为 R1b1。论文特别指出，在这一年代的个体中发现 R1b 出乎作者意料。",
+   "older_bp": 14180,
+   "younger_bp": 13780,
+   "data": {
+    "aliases": [
+     "Villabruna"
+    ],
+    "date_text": "扩展数据表 1 给出的 95.4% 校准区间 14,180–13,780（cal BP）；所读内容中未给出该个体单独的原始放射性碳年代。",
+    "regions": [
+     "意大利"
+    ],
+    "references": [
+     {
+      "citation": "Fu, Q. et al. (2016). The genetic history of Ice Age Europe. Nature 534, 200–205.",
+      "url": "https://doi.org/10.1038/nature17993",
+      "doi": "10.1038/nature17993"
+     }
+    ],
+    "geometries": [
+     {
+      "role": "location",
+      "name": "维拉布鲁纳个体出土地（意大利）",
+      "crs": "EPSG:4326",
+      "coordinate_type": "modern",
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        12.21,
+        46.15
+       ]
+      },
+      "older_bp": 14180,
+      "younger_bp": 13780,
+      "date_note": "扩展数据表 1 给出的纬度 46.15、经度 12.21。"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "yDNA": "R1b1",
+     "mtDNA": "U5b2b"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "Villabruna 的 95.4% 校准区间为 14,180–13,780 cal BP。",
+     "doi": "10.1038/nature17993",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML",
+     "locator": "Extended Data Table 1",
+     "quote": "14,180-13,780"
+    },
+    {
+     "claim": "Villabruna 的 Y 染色体单倍群为 R1b1（正文 S3 节）",
+     "doi": "10.1038/nature17993",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML",
+     "locator": "Supplementary Information S3",
+     "quote": "We were surprised to find haplogroup R1b in the ~14,000-year-old Villabruna individual from Italy."
+    },
+    {
+     "claim": "Villabruna 的 mtDNA 为 U5b2b",
+     "doi": "10.1038/nature17993",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML",
+     "locator": "Extended Data Table 1（mtDNA 列）"
+    },
+    {
+     "claim": "Villabruna 的坐标为纬度 46.15、经度 12.21。",
+     "doi": "10.1038/nature17993",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML",
+     "locator": "Extended Data Table 1",
+     "quote": "46.15"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku verifier (fresh context) + lead review",
+    "status": "awaiting import after deduplication against the live database"
+   }
+  },
+  {
+   "id": "ancient-sample-zlaty-kun",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "兹拉蒂科尼（Zlatý kůň）",
+   "scientific_name": null,
+   "summary": "捷克科涅普鲁绍伊洞穴出土的头骨，遗传测年约 4.3 万年前。",
+   "body": "Zlatý kůň 是 1950 年在捷克科涅普鲁绍伊（Koněprusy）洞穴系统中发现的一块现代人头骨。直接放射性碳测年结果彼此差异很大，作者认为样本高度污染；论文改用贝叶斯 tip dating 估计其年代约为 4.3 万年（95% 区间 3.15–5.26 万年）。论文报告其 mtDNA 属于 N 单倍群。论文根据 X 染色体与常染色体覆盖度相近，判定该个体为女性。",
+   "older_bp": 52600,
+   "younger_bp": 31500,
+   "data": {
+    "aliases": [
+     "Zlatý kůň"
+    ],
+    "date_text": "贝叶斯 tip dating 约 43 ka（95% 最高后验密度 31.5–52.6 ka）；直接放射性碳测年结果不一致（约 15、27、19 ka），羟脯氨酸测年约 34 ka 被作者视为最小年龄。",
+    "regions": [
+     "捷克"
+    ],
+    "references": [
+     {
+      "citation": "Prüfer, K. et al. (2021). A genome sequence from a modern human skull over 45,000 years old from Zlatý kůň in Czechia. Nature Ecology & Evolution 5, 820–825.",
+      "url": "https://doi.org/10.1038/s41559-021-01443-x",
+      "doi": "10.1038/s41559-021-01443-x"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "modelled",
+     "mtDNA": "N"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "Zlatý kůň 的年代由贝叶斯 tip dating 估计为约 43 ka（95% 最高后验密度 31.5–52.6 ka）。",
+     "doi": "10.1038/s41559-021-01443-x",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML",
+     "locator": "Results 正文",
+     "quote": "Bayesian tip dating suggests that Zlatý kůň lived ~43 ka (95% highest posterior density = 31.5–52.6 ka)."
+    },
+    {
+     "claim": "直接放射性碳测年的三个结果差异很大，作者认为样本高度污染。",
+     "doi": "10.1038/s41559-021-01443-x",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML",
+     "locator": "Results 正文",
+     "quote": "The large discrepancies between the three direct dates suggest that the Zlatý kůň specimen is highly contaminated"
+    },
+    {
+     "claim": "样本于 1950 年在科涅普鲁绍伊洞穴系统中与其他骨骼一同被发现。",
+     "doi": "10.1038/s41559-021-01443-x",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML",
+     "locator": "Results 正文",
+     "quote": "discovered alongside other skeletal elements in 1950 inside the Koněprusy cave system in present-day Czechia"
+    },
+    {
+     "claim": "重建的 mtDNA 属于 N 单倍群。",
+     "doi": "10.1038/s41559-021-01443-x",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML",
+     "locator": "Results 正文；图 2a",
+     "quote": "The reconstructed mtDNA belongs to haplogroup N"
+    },
+    {
+     "claim": "判定为女性",
+     "doi": "10.1038/s41559-021-01443-x",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML",
+     "locator": "Results，性别判定段",
+     "quote": "indicating that Zlatý kůň is female"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku verifier (fresh context) + lead review",
+    "status": "awaiting import after deduplication against the live database"
+   }
+  },
+  {
+   "id": "ancient-sample-bacho-kiro-f6-620",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "巴乔基罗 F6-620 号个体",
+   "scientific_name": null,
+   "summary": "保加利亚巴乔基罗洞穴出土的早期现代人，Y 染色体属于 F 单倍群基部分支。",
+   "body": "F6-620 是保加利亚巴乔基罗洞穴（Bacho Kiro Cave）出土的三名早期现代人之一，论文将其与初期上旧石器时代（IUP）组合联系起来。论文给出这一组标本的直接放射性碳测年校准区间为 45,930–42,580 cal BP，并称该个体 Y 染色体属于 F 单倍群的基部分支（F-M89）。论文未给出该个体单独的年代。",
+   "older_bp": 45930,
+   "younger_bp": 42580,
+   "data": {
+    "aliases": [
+     "F6-620",
+     "Bacho Kiro"
+    ],
+    "date_text": "直接放射性碳测年，校准区间 45,930–42,580 cal BP（原文未写概率水平）。原文 Results 中这一区间针对所述 IUP 标本（臼齿 F6-620 及骨片），摘要称三名个体年代在同一区间；论文未给出 F6-620 单独的年代。",
+    "regions": [
+     "保加利亚"
+    ],
+    "references": [
+     {
+      "citation": "Hajdinjak, M. et al. (2021). Initial Upper Paleolithic humans in Europe had recent Neanderthal ancestry. Nature 592, 253–257.",
+      "url": "https://doi.org/10.1038/s41586-021-03335-3",
+      "doi": "10.1038/s41586-021-03335-3"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "yDNA": "F (F-M89 基部分支)"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "IUP 标本组被直接放射性碳测年为 45,930–42,580 cal BP。",
+     "doi": "10.1038/s41586-021-03335-3",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8026394/fullTextXML",
+     "locator": "Results 第 4 段",
+     "quote": "have been directly radiocarbon-dated to between 45,930 and 42,580 calibrated years before present (cal. BP)"
+    },
+    {
+     "claim": "F6-620 的 Y 染色体属于 F 单倍群的基部分支（F-M89）。",
+     "doi": "10.1038/s41586-021-03335-3",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8026394/fullTextXML",
+     "locator": "Results 第 9 段",
+     "quote": "a basal lineage of the Y chromosome haplogroup F (F-M89)"
+    },
+    {
+     "claim": "三个个体均来自保加利亚巴乔基罗洞穴，且与初期上旧石器时代组合相关。",
+     "doi": "10.1038/s41586-021-03335-3",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s41586-021-03335-3&format=json&resultType=core",
+     "locator": "摘要（经 Europe PMC 元数据接口返回的摘要段落，非逐字核对）",
+     "quote": "Bacho Kiro Cave, Bulgaria"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku verifier (fresh context) + lead review",
+    "status": "awaiting import after deduplication against the live database"
+   }
+  },
+  {
+   "id": "ancient-sample-shum-laka-4a",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "沙姆拉卡 4/A 个体",
+   "scientific_name": null,
+   "summary": "喀麦隆沙姆拉卡岩棚出土的一名约 8 岁男孩个体，距今约 3380–3010 年（校准）。",
+   "body": "沙姆拉卡 4/A 是喀麦隆西部格拉斯菲尔兹地区岩棚遗址中的一名男孩（论文报告年龄 8±2 岁）。论文 Methods 引用的既有直接放射性碳年代为 3045 ± 60 BP，校准区间 3380–3010 cal BP。论文报告其 Y 染色体属于大单倍群 B，并称两名较晚个体的 mtDNA 属于 L1c2a1b。",
+   "older_bp": 3380,
+   "younger_bp": 3010,
+   "data": {
+    "aliases": [
+     "Shum Laka 4/A",
+     "Shum Laka",
+     "4/A"
+    ],
+    "date_text": "论文 Methods 引用的既有直接放射性碳年代 3045 ± 60 BP（OxA-5205），校准区间 3380–3010 cal BP；论文自己新做的测年另用颞骨片段。",
+    "regions": [
+     "喀麦隆",
+     "格拉斯菲尔兹地区"
+    ],
+    "references": [
+     {
+      "citation": "Lipson, M. et al. (2020). Ancient West African foragers in the context of African population history. Nature 577, 665–670.",
+      "url": "https://doi.org/10.1038/s41586-020-1929-1",
+      "doi": "10.1038/s41586-020-1929-1"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "yDNA": "macrohaplogroup B"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "沙姆拉卡 4/A 的放射性碳测年为 3045 ± 60 BP（OxA-5205），校准区间 3380–3010 cal BP（论文 Methods）。",
+     "doi": "10.1038/s41586-020-1929-1",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML",
+     "locator": "Methods，「Radiocarbon dates」小节",
+     "quote": "4/A (3380–3010 cal BP, 3045 ± 60 BP, OxA-5205)"
+    },
+    {
+     "claim": "既有直接放射性碳年代 3045 ± 60 BP（OxA-5205），校准 3380–3010 cal BP",
+     "doi": "10.1038/s41586-020-1929-1",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML",
+     "locator": "Methods，「Radiocarbon dates」小节",
+     "quote": "fragments of the same temporal bone portions"
+    },
+    {
+     "claim": "4/A 为一名约 8±2 岁的男孩，与 5/B 同为相邻单葬。",
+     "doi": "10.1038/s41586-020-1929-1",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML",
+     "locator": "Results 开头段落",
+     "quote": "a boy of 8±2 years (4/A)"
+    },
+    {
+     "claim": "4/A 的 mtDNA 单倍群为 L1c2a1b。",
+     "doi": "10.1038/s41586-020-1929-1",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML",
+     "locator": "Results，「Uniparental markers and kinship analysis」小节",
+     "quote": "the two later individuals carry L1c (specifically L1c2a1b)"
+    },
+    {
+     "claim": "4/A 的 Y 染色体属于大单倍群 B（论文未给出子单倍群）。",
+     "doi": "10.1038/s41586-020-1929-1",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML",
+     "locator": "Results，「Uniparental markers and kinship analysis」小节",
+     "quote": "Individuals 2/SE I and 4/A have Y chromosomes from macrohaplogroup B"
+    },
+    {
+     "claim": "沙姆拉卡是喀麦隆西部格拉斯菲尔兹地区的一个岩棚遗址。",
+     "doi": "10.1038/s41586-020-1929-1",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML",
+     "locator": "Introduction（引言）",
+     "quote": "a rockshelter located in the Grassfields region of western Cameroon"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku verifier (fresh context) + lead review",
+    "status": "awaiting import after deduplication against the live database"
+   }
+  },
+  {
+   "id": "ancient-sample-ik002",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "伊川津绳文人 IK002",
+   "scientific_name": null,
+   "summary": "伊川津贝冢出土的绳文人个体，胶原测年校准区间 2720–2418 cal BP。",
+   "body": "伊川津绳文人 IK002 是日本爱知县田原市伊川津贝冢出土的一名绳文人个体，论文将其判定为女性。论文对胶原样本进行放射性碳测年，常规年代为 2681 ± 16 BP，校准后 95.4% 区间为 2720–2418 cal BP。全基因组研究报告其线粒体单倍群为 N9b1。",
+   "older_bp": 2720,
+   "younger_bp": 2418,
+   "data": {
+    "aliases": [
+     "Ikawazu",
+     "IK002"
+    ],
+    "date_text": "2681 ± 16 BP（常规放射性碳年代，胶原）；校准 95.4% 区间 2720–2418 cal BP（论文 Methods 原文给出）。",
+    "regions": [
+     "日本",
+     "爱知县田原市"
+    ],
+    "references": [
+     {
+      "citation": "Gakuhari et al. (2020). Ancient Jomon genome sequence analysis sheds light on migration patterns of early East Asian populations. Communications Biology 3, 437.",
+      "url": "https://doi.org/10.1038/s42003-020-01162-2",
+      "doi": "10.1038/s42003-020-01162-2"
+     }
+    ],
+    "geometries": [
+     {
+      "role": "location",
+      "name": "伊川津贝冢",
+      "crs": "EPSG:4326",
+      "coordinate_type": "modern",
+      "geometry": {
+       "type": "Point",
+       "coordinates": [
+        137.147778,
+        34.645278
+       ]
+      },
+      "older_bp": 2720,
+      "younger_bp": 2418,
+      "date_note": "论文 Methods「Human remains from archaeological sites in Jomon periods」给出的度分秒坐标 34°38′43″N, 137°8′52″E，已换算为十进制度。"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "mtDNA": "N9b1"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "IK002 的常规放射性碳年代为 2681 ± 16 BP（胶原），校准后 95.4% 区间为 2720–2418 cal BP。",
+     "doi": "10.1038/s42003-020-01162-2",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/",
+     "locator": "Methods，「Archaeological information of the Ikawazu remains」",
+     "quote": "the calibrated ages of IK001 and IK002 showed 2699–2367 cal BP (95% CI) and 2720–2418 cal BP (95.4% CI), respectively."
+    },
+    {
+     "claim": "IK002 的线粒体单倍群为 N9b1；论文未报告 Y 单倍群，并据 Y:X 比值判定其为女性。",
+     "doi": "10.1038/s42003-020-01162-2",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/",
+     "locator": "Results，「Ancient DNA sequencing of Jomon specimens」",
+     "quote": "We found IK002 to be assigned to mitochondrial haplogroup N9b1"
+    },
+    {
+     "claim": "伊川津贝冢位于爱知县田原市，论文给出的坐标为 34°38′43″N, 137°8′52″E。",
+     "doi": "10.1038/s42003-020-01162-2",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/",
+     "locator": "Methods，「Human remains from archaeological sites in Jomon periods」",
+     "quote": "The Ikawazu Shell-mound site locates in the Tahara city [34° 38′ 43″ north latitude; 137° 8′ 52″east longitude]"
+    },
+    {
+     "claim": "IK002 是绳文文化的个体，全基因组分析显示其在所比较的东亚与东北亚基因组中形成基部谱系，并与台湾原住民群体有较强亲缘。",
+     "doi": "10.1038/s42003-020-01162-2",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/",
+     "locator": "Abstract（Europe PMC 记录）",
+     "quote": "IK002 forming a basal lineage to the East and Northeast Asian genomes examined"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku verifier (fresh context) + lead review",
+    "status": "awaiting import after deduplication against the live database"
+   }
+  }
+ ]
+}

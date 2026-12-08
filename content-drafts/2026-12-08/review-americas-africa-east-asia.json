@@ -1,0 +1,170 @@
+{
+  "reviewed": ["pack-americas-africa.json", "pack-east-asia.json"],
+  "items": [
+    {
+      "id": "ancient-sample-shum-laka-4a",
+      "verdict": "corrected",
+      "checks": [
+        {
+          "field": "data.date_text / summary / body: 放射性碳 3045 ± 60 BP（OxA-5205）与校准区间 3380–3010 cal BP",
+          "draft": "3045 ± 60 BP，OxA-5205，校准区间 3380–3010 cal BP",
+          "source": "Methods「Radiocarbon dates」小节：'4/A (3380–3010 cal BP, 3045 ± 60 BP, OxA-5205)'，即引用的前人直接测年。数值一致。",
+          "ok": true,
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"
+        },
+        {
+          "field": "data.date_text / body / _evidence[1]: 测年材料为颞骨（颞骨片段）",
+          "draft": "测年取自其颞骨片段；_evidence 写 '测年材料取自颞骨（petrous/temporal bone）片段'",
+          "source": "Methods「Radiocarbon dates」小节：论文自己新做的 PSU 测年使用 'fragments of the same temporal bone portions that were sampled for ancient DNA'；但 4/A 的 OxA-5205 数值被说成是 'previously reported direct dates for different bones'（来自不同骨骼，不是颞骨）。因此 3045 BP 这一数值的材料不是颞骨，草稿把两者混为一谈。",
+          "ok": false,
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"
+        },
+        {
+          "field": "ageBasis = calibrated-14c",
+          "draft": "calibrated-14c",
+          "source": "原文给出的是放射性碳年代及其校准区间 3380–3010 cal BP，符合 calibrated-14c。",
+          "ok": true,
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"
+        },
+        {
+          "field": "body / summary: 个体为约 8 岁男孩",
+          "draft": "论文报告年龄 8±2 岁；男孩",
+          "source": "Results 开头段落：'a boy of 8±2 years (4/A)'；同段 'the two later individuals ... were in adjacent single burials'。",
+          "ok": true,
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"
+        },
+        {
+          "field": "body / data.ancient_sample.mtDNA = L1c2a1b",
+          "draft": "论文报告其 mtDNA 单倍群为 L1c2a1b",
+          "source": "Results「Uniparental markers and kinship analysis」小节：'the two later individuals carry L1c (specifically L1c2a1b)'。论文在该句未逐一点名，但开头段落指明较晚的两名个体为 4/A 与 5/B。归属 4/A 成立，但应写成群体性陈述，而非 '论文报告其'。",
+          "ok": true,
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"
+        },
+        {
+          "field": "data.ancient_sample.yDNA = macrohaplogroup B",
+          "draft": "macrohaplogroup B（未给子单倍群）",
+          "source": "Results「Uniparental markers and kinship analysis」小节：'Individuals 2/SE I and 4/A have Y chromosomes from macrohaplogroup B.'",
+          "ok": true,
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"
+        },
+        {
+          "field": "geometries（无坐标）",
+          "draft": "未写 geometries，记入 _gaps",
+          "source": "全文未给出经纬度；Introduction 只写 'a rockshelter located in the Grassfields region of western Cameroon'，Methods 仅给海拔约 1650 m。不写 geometries 正确。",
+          "ok": true,
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"
+        },
+        {
+          "field": "正文地点：喀麦隆西部格拉斯菲尔兹地区岩棚",
+          "draft": "喀麦隆西部格拉斯菲尔兹地区岩棚遗址",
+          "source": "Introduction：'a rockshelter located in the Grassfields region of western Cameroon'。",
+          "ok": true,
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"
+        },
+        {
+          "field": "references[0] 引文：Lipson et al. (2020) Nature 577, 665–670; DOI 10.1038/s41586-020-1929-1",
+          "draft": "Lipson, M. et al. (2020). Ancient West African foragers in the context of African population history. Nature 577, 665–670.",
+          "source": "题目 'Ancient West African foragers in the context of African population history'；Nature vol. 577, issue 7792, pp. 665–670；2020（online 2020-01-22）；DOI 10.1038/s41586-020-1929-1；PMCID PMC8386425。",
+          "ok": true,
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"
+        }
+      ],
+      "corrections": {
+        "body": "沙姆拉卡 4/A 是喀麦隆西部格拉斯菲尔兹地区岩棚遗址中的一名男孩（论文报告年龄 8±2 岁）。论文引用的该个体直接放射性碳测年为 3045 ± 60 BP（OxA-5205，材料为与本研究颞骨样本不同的骨骼），校准区间为 3380–3010 cal BP。论文报告较晚的两名个体（4/A 与 5/B）携带 L1c（具体为 L1c2a1b），并报告 4/A 的 Y 染色体属于大单倍群 B。",
+        "data.date_text": "放射性碳测年（OxA-5205，3045 ± 60 BP，论文引用的前人直接测年，材料为与本研究颞骨样本不同的骨骼）；论文原文校准区间 3380–3010 cal BP。"
+      },
+      "remove": [
+        "测年材料取自颞骨（petrous/temporal bone）片段（_evidence 第 2 条的 claim 应删除；颞骨片段是论文自己新做的 PSU 测年所用材料，不是 4/A 的 OxA-5205 数值的材料）"
+      ],
+      "notes": "年代数值、年龄、单倍群（Y 与 mtDNA）、无坐标处理、引文均与原文一致。唯一实质错误是把 OxA-5205 的 3045 BP 测年材料写成颞骨片段；已在 corrections 与 remove 中给出修正。mtDNA 句子是对 '两名较晚个体' 的群体陈述，草稿应改为群体表述。body 中 '论文报告其 mtDNA' 也可保留但建议按上面修正。Results 中 'Individuals 2/SE I and 4/A' 的 Y 句已核实。"
+    },
+    {
+      "id": "ancient-sample-ik002",
+      "verdict": "corrected",
+      "checks": [
+        {
+          "field": "data.date_text / summary / body: 常规放射性碳年代 2681 ± 16 BP（胶原）",
+          "draft": "2681 ± 16 BP，胶原",
+          "source": "Methods「Archaeological information of the Ikawazu remains」：'The conventional radiocarbon ages were estimated to 2638 ± 16 BP and 2681 ± 16 BP, respectively.'（IK002 为 2681 ± 16 BP）；测年材料为胶原（gelatin/collagen）。",
+          "ok": true,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/"
+        },
+        {
+          "field": "older_bp 2720 / younger_bp 2418 / 校准 95.4% 区间",
+          "draft": "2720–2418 cal BP（95.4%）",
+          "source": "Methods：'the calibrated ages of IK001 and IK002 showed 2699–2367 cal BP (95% CI) and 2720–2418 cal BP (95.4% CI), respectively.' 论文原文对 IK001 标 95%、对 IK002 标 95.4%，两者置信水平标注不一致（论文自身问题），草稿取 IK002 的 95.4% 区间与原文一致。校准方法为 OxCal 4.3 / IntCal13，并做了海洋碳库校正。",
+          "ok": true,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/"
+        },
+        {
+          "field": "ageBasis = calibrated-14c",
+          "draft": "calibrated-14c",
+          "source": "原文为胶原放射性碳测年并经 OxCal 校准，符合 calibrated-14c。",
+          "ok": true,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/"
+        },
+        {
+          "field": "data.ancient_sample.mtDNA = N9b1",
+          "draft": "IK002 的线粒体单倍群为 N9b1",
+          "source": "Results「Ancient DNA sequencing of Jomon specimens」：'We found IK002 to be assigned to mitochondrial haplogroup N9b1,' 原句续接 'which is rare among present-day Japanese people...'。",
+          "ok": true,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/"
+        },
+        {
+          "field": "ancient_sample.yDNA（未写）与性别：女性",
+          "draft": "论文未报告 Y 单倍群；论文判定为女性，故不写 yDNA",
+          "source": "同一 Results 段：'the estimate of <0.3 supports that IK002 is female, which is consistent with morphological assessments.'；论文未报告 Y 单倍群。",
+          "ok": true,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/"
+        },
+        {
+          "field": "geometries[0].geometry.coordinates = [137.147778, 34.645278]",
+          "draft": "34°38′43″N, 137°8′52″E 换算为 [经度, 纬度] = [137.147778, 34.645278]",
+          "source": "Methods「Human remains from archaeological sites in Jomon periods」：'The Ikawazu Shell-mound site locates in the Tahara city [34° 38′ 43″ north latitude; 137° 8′ 52″east longitude]'。换算：34 + 38/60 + 43/3600 = 34.645278；137 + 8/60 + 52/3600 = 137.147778；顺序 [经度, 纬度] 正确。",
+          "ok": true,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/"
+        },
+        {
+          "field": "正文地点：日本爱知县田原市伊川津贝冢",
+          "draft": "日本 爱知县田原市 伊川津贝冢",
+          "source": "同一段：'in the Tahara city ... Aichi Prefecture'。",
+          "ok": true,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/"
+        },
+        {
+          "field": "body: 基部谱系；与台湾原住民群体有较强亲缘",
+          "draft": "在所比较的东亚与东北亚基因组中形成基部谱系，并与台湾原住民群体有较强亲缘",
+          "source": "Abstract：'IK002 forming a basal lineage to the East and Northeast Asian genomes examined'；并称其 'shows strong genetic affinity with the indigenous Taiwan aborigines'。",
+          "ok": true,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/"
+        },
+        {
+          "field": "_evidence[3].url 与 claim（Jomon 文化归属与 Abstract 陈述）",
+          "draft": "url 为 Europe PMC search API（query=DOI）",
+          "source": "摘要陈述内容已在 PMC 页面 Abstract 核实（见上一条）；本次审核未直接打开该 Europe PMC search 网址，只打开了 PMC 页面。",
+          "ok": false,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/"
+        },
+        {
+          "field": "references[0] 引文：Gakuhari et al. (2020) Communications Biology 3, 437; DOI 10.1038/s42003-020-01162-2",
+          "draft": "Gakuhari et al. (2020). Ancient Jomon genome sequence analysis sheds light on migration patterns of early East Asian populations. Communications Biology 3, 437.",
+          "source": "Gakuhari T, Nakagome S, Rasmussen S, et al. (共 29 位作者；末位 Oota H)；Commun Biol 2020 Aug 25;3:437；DOI 10.1038/s42003-020-01162-2；PMCID PMC7447786；PMID 32843717。题目一致。",
+          "ok": true,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/"
+        },
+        {
+          "field": "_evidence quote（三条）",
+          "draft": "'the calibrated ages of IK001 and IK002 showed ...'；'We found IK002 to be assigned to mitochondrial haplogroup N9b1'；'The Ikawazu Shell-mound site locates in the Tahara city [34° 38′ 43″ north latitude; 137° 8′ 52″east longitude]'",
+          "source": "三句均在原文中逐字出现（上述 locator 对应段落）。注意原文 'east' 前缺一个空格，草稿引用一致。",
+          "ok": true,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/"
+        }
+      ],
+      "corrections": {
+        "_evidence[3].url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7447786/"
+      },
+      "remove": [],
+      "notes": "年代、校准区间、单倍群 N9b1、女性判定、坐标换算（[137.147778, 34.645278]，顺序正确）、引文均与原文一致。唯一需改的是 _evidence 第 4 条的 url：草稿指向 Europe PMC search API，本次未打开该地址，只核实了 PMC 页面上的 Abstract，应改为已打开的 PMC 页面（见 corrections）。另注意：论文自身对 IK001 标 95%、对 IK002 标 95.4% 的校准置信水平不一致，入库时可在 date_note 注明。Jomon 归属与 Y:X 比值判定均来自原文。"
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "reviewed": "pack-eurasia-upper-palaeolithic.json",
+  "items": [
+    {
+      "id": "ancient-sample-ust-ishim",
+      "verdict": "corrected",
+      "checks": [
+        {"field": "data.date_text / 原始放射性碳年代", "draft": "41,400 ± 1300 BP（OxA-25516）与 41,400 ± 1400 BP（OxA-30190）", "source": "Radiocarbon dating 段落（正文）：ages of 41,400 ± 1300 years BP (OxA-25516) and 41,400 ± 1400 BP (OxA-30190)", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753769/"},
+        {"field": "older_bp / younger_bp 与 data.date_text 校准区间", "draft": "46,880–43,210 cal BP（95.4%）", "source": "Radiocarbon dating 段落：46,880–43,210 cal BP at 95.4% probability", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753769/"},
+        {"field": "ancient_sample.ageBasis", "draft": "calibrated-14c", "source": "原文为直接放射性碳测年并给出校准区间，符合 calibrated-14c", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753769/"},
+        {"field": "data.regions / 遗址位置", "draft": "俄罗斯，鄂木斯克州；伊尔蒂什河左岸，乌斯季-伊希姆镇附近", "source": "开篇段落：near the settlement of Ust'-Ishim in western Siberia (Omsk Oblast, Russian Federation)；femur eroding out of alluvial deposits on the left bank of the river", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753769/"},
+        {"field": "data.geometries", "draft": "不写 geometries（_gaps 记为无坐标）", "source": "原文明确写 'Although the exact locality is unclear'，未给坐标；处理正确", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753769/"},
+        {"field": "ancient_sample.yDNA / mtDNA", "draft": "未写单倍群", "source": "原文未明确赋予单倍群，只说 mtDNA 位于 R 单倍群大组的根部、Y 序列位于 K(xLT) 群祖先位置；不写是正确的", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753769/"},
+        {"field": "body / summary（左侧近乎完整股骨干，2008 年发现）", "draft": "近乎完整的左侧人类股骨干，2008 年在伊尔蒂什河左岸乌斯季-伊希姆镇附近的冲积层中发现", "source": "开篇：'a relatively complete left human femoral diaphysis was discovered'，'In 2008'；'eroding out of alluvial deposits'", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753769/"},
+        {"field": "body（高质量男性基因组）", "draft": "研究报告了一个高质量的男性基因组序列", "source": "摘要：We present the high-quality genome sequence of a ~45,000-year-old modern human male from Siberia.", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753769/"},
+        {"field": "citation", "draft": "Fu, Q. et al. (2014). Genome sequence of a 45,000-year-old modern human from western Siberia. Nature 514, 445–449. doi 10.1038/nature13810", "source": "Europe PMC 元数据：Genome sequence of a 45,000-year-old modern human from western Siberia. Nature 514 (7523), 445-449, 2014；首作者 Fu Q", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/nature13810&format=json&resultType=core"},
+        {"field": "_evidence[3].quote（摘要）", "draft": "We present a high-quality genome sequence of a ~45,000-year-old modern human male from Siberia.", "source": "We present the high-quality genome sequence of a ∼45,000-year-old modern human male from Siberia.（草稿漏了 'the'，并把 ∼ 写成 ~；语义无误）", "ok": false, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753769/"}
+      ],
+      "corrections": {
+        "data.references[0].citation": "Fu, Q. et al. (2014). Genome sequence of a 45,000-year-old modern human from western Siberia. Nature 514, 445–449.（无需改，仅确认）",
+        "_evidence[3].quote": "We present the high-quality genome sequence of a ∼45,000-year-old modern human male from Siberia."
+      },
+      "remove": [],
+      "notes": "年代、地点、样本描述、引文均与原文一致。唯一问题是摘要引语与原文略有出入（漏 the、符号差异），需替换为原句。注意：WebFetch 返回的是小模型转述，引语是按其返回文本核对，并非逐字机器比对，终审时建议对 PMC 原文再核一次。"
+    },
+    {
+      "id": "ancient-sample-oase-1",
+      "verdict": "pass",
+      "checks": [
+        {"field": "data.date_text / older_bp / younger_bp", "draft": "原文 “~37,000–42,000 years by direct radiocarbon dating”；older 42000，younger 37000", "source": "Introduction（图 1 之前）：'The age of this specimen has been estimated to ~37,000–42,000 years by direct radiocarbon dating.'；论文未说明是否校准", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4537386/"},
+        {"field": "ancient_sample.ageBasis", "draft": "radiometric", "source": "直接放射性碳测年，未说明校准，取 radiometric 符合草稿自己的说明", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4537386/"},
+        {"field": "ancient_sample.yDNA", "draft": "F", "source": "Results（性别判定段落）：'The Y chromosome alleles belong to the F haplogroup, which is carried by most males in Eurasia today.'", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4537386/"},
+        {"field": "ancient_sample.mtDNA", "draft": "未写", "source": "mtDNA 段落称与 N 大组'diverges from these before they diverged from each other'，未明确赋予单倍群，不写正确", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4537386/"},
+        {"field": "data.geometries", "draft": "不写（无坐标）", "source": "原文只给遗址名 Peştera cu Oase 与国家罗马尼亚，无经纬度", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4537386/"},
+        {"field": "body（2002 年发现的下颌骨，佩什特拉古卡奥阿塞洞穴）", "draft": "2002 年在罗马尼亚的佩什特拉古卡奥阿塞洞穴发现的一块现代人下颌骨", "source": "Introduction：'a modern human mandible, Oase 1, found in 2002 in the Peştera cu Oase, Romania.'", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4537386/"},
+        {"field": "citation", "draft": "Fu, Q. et al. (2015). An early modern human from Romania with a recent Neanderthal ancestor. Nature 524, 216–219.", "source": "Europe PMC 元数据：An early modern human from Romania with a recent Neanderthal ancestor. Nature 524, 216-219, 2015；首作者 Fu Q", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/nature14558&format=json&resultType=core"},
+        {"field": "_evidence[0..2].quote", "draft": "三条引语：年代、2002 发现、F 单倍群", "source": "与 Introduction 和 Results 段落的原句一致（经转述工具返回文本核对）", "ok": true, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4537386/"}
+      ],
+      "corrections": {},
+      "remove": [],
+      "notes": "全部主要陈述有原文支持。草稿的 _gaps 已正确说明 36,330 年是 mtDNA 分子钟估计而非放射性碳测年，且未采用。摘要中的 '3.7–4.2 万年' 是由 37,000–42,000 年的直接换算，可接受。"
+    },
+    {
+      "id": "ancient-sample-goyet-q116-1",
+      "verdict": "corrected",
+      "checks": [
+        {"field": "data.date_text / 校准区间", "draft": "扩展数据表 1 的 95.4% 校准区间 35,160–34,430（cal BP）", "source": "Extended Data Table 1，GoyetQ116-1：Cal BP 95.4% '35,160-34,430'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "ancient_sample.mtDNA / yDNA", "draft": "mtDNA M；Y C1a", "source": "Extended Data Table 1：mtDNA haplogroup 'M'，Y chrom. haplogroup 'C1a'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "data.geometries.coordinates", "draft": "[4.28, 50.26]（经度在前）", "source": "Extended Data Table 1：Lat. 50.26，Long. 4.28；顺序转换正确", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "data.regions", "draft": "比利时（_gaps 称依据坐标和洞穴名推断）", "source": "Extended Data Table 1 的 Country 列为 Belgium；正文也写 'from present-day Belgium'。国名有原文依据，无需推断", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "data.geometries[0].name / summary / body（戈耶洞穴）", "draft": "遗址名 '戈耶洞穴'；样本是比利时戈耶洞穴出土的个体", "source": "表 1 只给国家与坐标，没有遗址名列。Conclusions 中 'Goyet Cave' 出现在 'Vestonice Cluster ... including at Goyet Cave' 的一般性叙述里，并未说明 GoyetQ116-1 出自该洞穴", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "_evidence[3].claim / quote（样本出自戈耶洞穴）", "draft": "样本出自戈耶洞穴；quote 'Goyet Cave'", "source": "引语存在，但语境是欧洲 Vestonice 人群在 Goyet Cave 等地的普遍分布，不是对该个体出土地的陈述", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "ancient_sample.ageBasis", "draft": "calibrated-14c", "source": "表 1 给出 Cal BP 95.4%，原文未在所读段落写出单独的原始 14C 年代；草稿 date_text 已如实说明，ageBasis 取 calibrated-14c 属于由校准列推断，可接受但应注明", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "citation", "draft": "Fu, Q. et al. (2016). The genetic history of Ice Age Europe. Nature 534, 200–205. doi 10.1038/nature17993", "source": "Europe PMC 元数据：The genetic history of Ice Age Europe, Nature 534, 200–205, 2016", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/nature17993&format=json&resultType=core"},
+        {"field": "body（'上旧石器时代个体'）", "draft": "上旧石器时代个体", "source": "表 1 Culture 列为 Aurignacian，年代为 cal BP 35 ka，与上旧石器时代相符；但 Culture 本身不应写进个体条目（规则 6）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"}
+      ],
+      "corrections": {
+        "summary": "比利时出土的约 3.5 万年前现代人个体（表中记录的 Y 单倍群为 C1a）。",
+        "body": "Goyet Q116-1 是 Fu 等（2016）报告的欧亚古基因组样本之一，扩展数据表 1 中国家记为比利时。表中给出其 95.4% 校准区间为 35,160–34,430 cal BP，mtDNA 为 M，Y 染色体为 C1a，坐标为纬度 50.26、经度 4.28。论文报告的是该个体的遗传数据。",
+        "data.geometries[0].name": "出土地（比利时，据表 1 坐标）",
+        "data.geometries[0].date_note": "扩展数据表 1 给出的纬度 50.26、经度 4.28（遗址名原文未给出）。",
+        "_evidence[3]": "删除（原证据不支持 '样本出自戈耶洞穴'）",
+        "_gaps 地区条目": "地区 '比利时' 直接来自表 1 Country 列，无需推断；遗址名未给出，因此 geometries 名称只能写泛称。"
+      },
+      "remove": [
+        "样本出自比利时戈耶洞穴（Goyet Cave）",
+        "遗址中文名 '戈耶洞穴'"
+      ],
+      "notes": "数值和遗传学字段（校准区间、M、C1a、坐标）均有表 1 支持，经纬度顺序正确。但草稿把 '戈耶洞穴' 当作该个体的出土地，原文没有这一陈述。另外 _gaps 把 '比利时' 说成推断，其实表 1 直接给出 Belgium。"
+    },
+    {
+      "id": "ancient-sample-villabruna",
+      "verdict": "corrected",
+      "checks": [
+        {"field": "data.date_text / older_bp / younger_bp", "draft": "扩展数据表 1 的 95.4% 校准区间 14,180–13,780 cal BP", "source": "Extended Data Table 1，Villabruna：Cal BP 95.4% '14,180-13,780'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "ancient_sample.yDNA", "draft": "R1b1", "source": "表 1：Y chrom. haplogroup 'R1b1'；S3 节：'We were surprised to find haplogroup R1b in the ~14,000-year-old Villabruna individual from Italy.'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "ancient_sample.mtDNA", "draft": "U5b2b", "source": "表 1：mtDNA haplogroup 'U5b2b'。正文引语只支持 R1b，不支持 U5b2b", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "_evidence[1].quote / locator", "draft": "quote 为 R1b 句子，locator 'Extended Data Table 1；S3 节'，同时支撑 U5b2b", "source": "R1b 句子在 S3 节，属实；U5b2b 只能在表 1 中核对，quote 无法支撑 mtDNA 部分", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "data.geometries.coordinates", "draft": "[12.21, 46.15]", "source": "表 1：Lat. 46.15，Long. 12.21；顺序正确", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "body（R1b 出乎意料）", "draft": "论文特别指出，在这一年代的个体中发现 R1b 出乎作者意料", "source": "S3 节：'We were surprised to find haplogroup R1b in the ~14,000-year-old Villabruna individual from Italy.'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "data.regions", "draft": "意大利", "source": "表 1 Country 列为 Italy", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "data.geometries[0].name", "draft": "维拉布鲁纳个体出土地（意大利）", "source": "原文未给出遗址名，只有国家与坐标。该名称是泛称，可接受，草稿 _gaps 已说明", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"},
+        {"field": "citation", "draft": "Fu, Q. et al. (2016). The genetic history of Ice Age Europe. Nature 534, 200–205.", "source": "Europe PMC 元数据一致", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4943878/fullTextXML"}
+      ],
+      "corrections": {
+        "_evidence[1].quote": "We were surprised to find haplogroup R1b in the ~14,000-year-old Villabruna individual from Italy.",
+        "_evidence[1].claim": "Villabruna 的 Y 染色体单倍群为 R1b1（正文 S3 节）；mtDNA 为 U5b2b（表 1）。",
+        "_evidence[1].locator": "S3 节（R1b 句）；Extended Data Table 1（U5b2b、R1b1 列）"
+      },
+      "remove": [],
+      "notes": "数据基本均有原文或表 1 支持。修正点是 _evidence 中 U5b2b 没有对应引语，需拆成两条证据：一条引 S3 节 R1b 句，一条指向表 1 的 mtDNA 列。"
+    },
+    {
+      "id": "ancient-sample-zlaty-kun",
+      "verdict": "corrected",
+      "checks": [
+        {"field": "data.date_text / body（贝叶斯 tip dating 约 43 ka，95% HPD 31.5–52.6 ka）", "draft": "约 43 ka（95% 最高后验密度 31.5–52.6 ka）；older_bp 52600，younger_bp 31500", "source": "正文 mtDNA 段：'Bayesian tip dating suggests that Zlatý kůň lived ~43 ka (95% highest posterior density = 31.5–52.6 ka).'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML"},
+        {"field": "data.date_text（直接测年结果）", "draft": "约 15、27、19 ka；羟脯氨酸约 34 ka 被视为最小年龄", "source": "~15 ka（12,870 ± 70 bp; GrA-13696）；~27 ka（23,080 ± 80; MAMS-36077）；~19 ka（15,537 ± 65; OxA-38602）；羟脯氨酸 ~34 ka（29,650 ± 650; OxA-38022）被称为 'a minimum age'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML"},
+        {"field": "body（直接测年差异大，作者认为高度污染）", "draft": "直接放射性碳测年结果彼此差异很大，作者认为样本高度污染", "source": "正文：'The large discrepancies between the three direct dates suggest that the Zlatý kůň specimen is highly contaminated'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML"},
+        {"field": "body / summary（1950 年，科涅普鲁绍伊洞穴系统）", "draft": "1950 年在捷克科涅普鲁绍伊（Koněprusy）洞穴系统中发现的一块现代人头骨", "source": "'discovered alongside other skeletal elements in 1950 inside the Koněprusy cave system in present-day Czechia'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML"},
+        {"field": "ancient_sample.mtDNA", "draft": "N", "source": "'The reconstructed mtDNA belongs to haplogroup N'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML"},
+        {"field": "ancient_sample.yDNA", "draft": "未写", "source": "原文未赋予 Y 单倍群，只说检测到最多 4% 的男性污染 DNA；不写正确", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML"},
+        {"field": "_gaps（性别）", "draft": "性别未在所读内容中确认，未写", "source": "原文明确写 'indicating that Zlatý kůň is female'（X 与常染色体覆盖相似）", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML"},
+        {"field": "data.geometries（无坐标）", "draft": "不写 geometries，_gaps 记为无坐标", "source": "正文无经纬度，只有 Figure 1a 的地图；处理正确", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML"},
+        {"field": "citation", "draft": "Prüfer, K. et al. (2021). A genome sequence from a modern human skull over 45,000 years old from Zlatý kůň in Czechia. Nature Ecology & Evolution 5, 820–825. doi 10.1038/s41559-021-01443-x", "source": "Europe PMC：题目一致，Nature Ecology & Evolution 5(6), 820–825, 2021；首作者 Kay Prüfer", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML"},
+        {"field": "_evidence[*].locator（段落编号'正文第 5/6 段'）", "draft": "正文第 4、5、6 段；图 2a", "source": "转述工具未返回段落编号，无法核对编号，只能确认段落内容", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8175239/fullTextXML"}
+      ],
+      "corrections": {
+        "_gaps 性别条目": "原文 Results 明确写 'indicating that Zlatý kůň is female'，性别可据原文记为女性；本 schema 无性别键，故只在 notes 中说明。",
+        "_evidence[*].locator": "改为段落标题或内容描述（如 '正文 mtDNA 段'），不要写无法核对的段落序号。"
+      },
+      "remove": [],
+      "notes": "年代、测年结果、污染论断、发现年份和 mtDNA 均与原文一致，ageBasis=modelled 合理。问题只在于 _gaps 把性别写成未知，原文实际明确为女性。"
+    },
+    {
+      "id": "ancient-sample-bacho-kiro-f6-620",
+      "verdict": "corrected",
+      "checks": [
+        {"field": "data.date_text / older_bp / younger_bp（45,930–42,580 cal BP）", "draft": "直接放射性碳测年，校准区间 45,930–42,580 cal BP，为 IUP 标本组的年代，并非 F6-620 单独测年", "source": "Results 第一段：'They have been directly radiocarbon-dated to between 45,930 and 42,580 calibrated years before present (cal. BP)'。'They' 指 Results 所述的五件标本（臼齿 F6-620 及骨片）；摘要则称 'three individuals dated to between 45,930 and 42,580 years ago'。两处的样本数不同", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8026394/fullTextXML"},
+        {"field": "ancient_sample.ageBasis", "draft": "calibrated-14c", "source": "原文为直接放射性碳测年，校准表述为 'calibrated years before present (cal. BP)'，但未写 95.4% 概率水平；草稿 date_text 未写 95.4%，符合原文", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8026394/fullTextXML"},
+        {"field": "ancient_sample.yDNA", "draft": "F (F-M89 基部分支)", "source": "Results：'F6-620 carries a basal lineage of the Y chromosome haplogroup F (F-M89)'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8026394/fullTextXML"},
+        {"field": "ancient_sample.mtDNA", "draft": "未写", "source": "原文只写 F6-620 与 AA7-738 的 mtDNA 完全相同，未给出单倍群名称；不写正确", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8026394/fullTextXML"},
+        {"field": "data.geometries（无坐标）", "draft": "不写 geometries", "source": "原文未给 Bacho Kiro Cave 的经纬度；处理正确", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8026394/fullTextXML"},
+        {"field": "body / summary（三名个体，保加利亚 Bacho Kiro，IUP 关联）", "draft": "保加利亚巴乔基罗洞穴出土的三名早期现代人之一，与 IUP 组合相关", "source": "摘要：'three individuals ... from Bacho Kiro Cave, Bulgaria'，'associated with an Initial Upper Palaeolithic artefact assemblage'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8026394/fullTextXML"},
+        {"field": "_evidence[1].quote（F-M89）", "draft": "a basal lineage of the Y chromosome haplogroup F (F-M89)", "source": "Results 原句：F6-620 carries a basal lineage of the Y chromosome haplogroup F (F-M89)", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8026394/fullTextXML"},
+        {"field": "_evidence[0].quote（45,930–42,580）", "draft": "have been directly radiocarbon-dated to between 45,930 and 42,580 calibrated years before present (cal. BP)", "source": "与 Results 原句一致", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8026394/fullTextXML"},
+        {"field": "_evidence[2]（摘要引语 Bacho Kiro Cave, Bulgaria）", "draft": "quote 'Bacho Kiro Cave, Bulgaria'，url 为 Europe PMC 搜索接口", "source": "摘要含 'from Bacho Kiro Cave, Bulgaria'，IUP 关联也在摘要中。内容成立，但证据应指向全文页面", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8026394/fullTextXML"},
+        {"field": "citation", "draft": "Hajdinjak, M. et al. (2021). Initial Upper Palaeolithic humans in Europe had recent Neanderthal ancestry. Nature 592, 253–257. doi 10.1038/s41586-021-03335-3", "source": "Europe PMC 元数据：'Initial Upper Paleolithic humans in Europe had recent Neanderthal ancestry'，Nature 592(7853), 253–257, 2021（草稿题目拼写 Palaeolithic 与原文 Paleolithic 不同，可按原文改正）", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8026394/fullTextXML"}
+      ],
+      "corrections": {
+        "data.date_text": "直接放射性碳测年，校准区间 45,930–42,580 cal BP（原文：'calibrated years before present (cal. BP)'，未写概率水平）。该年代在原文 Results 中针对 'They'，即所述五件标本（臼齿 F6-620 及骨片），摘要则称三名个体年代为同一区间；论文未给出 F6-620 单独的年代。",
+        "body": "F6-620 是保加利亚巴乔基罗洞穴（Bacho Kiro Cave）出土的三名早期现代人个体之一，论文将其与初期上旧石器时代（IUP）组合联系起来。论文给出这一批标本的直接放射性碳测年校准区间为 45,930–42,580 cal BP，并称该个体 Y 染色体属于 F 单倍群的基部分支（F-M89）。论文未给出该个体单独的年代。",
+        "citation": "Hajdinjak, M. et al. (2021). Initial Upper Paleolithic humans in Europe had recent Neanderthal ancestry. Nature 592, 253–257.",
+        "_evidence[2].url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8026394/"
+      },
+      "remove": [],
+      "notes": "F-M89、IUP 关联、三名个体、保加利亚等核心陈述均有原文支持。主要问题是年代的样本归属：Results 的 'They' 指五件标本，而摘要说三名个体，草稿把它写成 '三名个体' 的组年代，应注明来源。另外论文题目拼写为 Paleolithic。"
+    }
+  ]
+}
