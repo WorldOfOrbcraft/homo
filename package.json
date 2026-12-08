@@ -17,6 +17,7 @@
     "content:check": "node scripts/content/check-drafts.mjs",
     "db:init": "node scripts/init-postgres.mjs",
     "db:snapshot": "node scripts/snapshot.mjs",
+    "db:snapshot:verify": "node scripts/snapshot-verify.mjs",
     "api": "node scripts/server.mjs",
     "preview": "vite preview",
     "check:shared": "node scripts/check-shared.mjs"
