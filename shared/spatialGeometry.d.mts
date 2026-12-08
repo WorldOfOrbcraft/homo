@@ -9,3 +9,5 @@ export function positionsBbox(points:readonly [number,number][]):[number,number,
 export function bboxMatches(bbox:readonly number[],declared:unknown):boolean
 export function validateSpatialGeometry(geometry:Geometry):[number,number,number,number]
 export function validateSpatialItem<T>(item:T):T
+export function spatialWindow(bp:number):{younger:number;older:number}
+export function validAt(older:unknown,younger:unknown,bp:number):boolean

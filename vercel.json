@@ -9,17 +9,6 @@
   "regions": [
     "sin1"
   ],
-  "headers": [
-    {
-      "source": "/api/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        }
-      ]
-    }
-  ],
   "rewrites": [
     {
       "source": "/packs/hominin-dispersals.json",
@@ -29,5 +18,10 @@
       "source": "/geography/:path*",
       "destination": "https://homo-atlas-data.vercel.app/geography/:path*"
     }
-  ]
+  ],
+  "functions": {
+    "api/[...route].js": {
+      "includeFiles": "snapshot/**"
+    }
+  }
 }

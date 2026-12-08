@@ -8,6 +8,12 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
  const locations=sql`coalesce((SELECT jsonb_agg(g)
    FROM jsonb_array_elements(CASE WHEN jsonb_typeof(data->'geometries')='array' THEN data->'geometries' ELSE '[]'::jsonb END) g
    WHERE g->'geometry'->>'type'='Point' AND g->>'role'='location'),'[]'::jsonb)`
+ // An article: the body, references, curves and point locations; large polygons stay in the database.
+ const article=sql`id,kind,category_id,name,scientific_name,summary,body,older_bp,younger_bp,updated_at::text AS updated_at,
+    jsonb_build_object('date_text',data->'date_text','regions',coalesce(data->'regions','[]'::jsonb),'references',coalesce(data->'references','[]'::jsonb),'series',coalesce(data->'series','[]'::jsonb),
+      'geometries',${locations},'haplogroup',data->'haplogroup','ancestry',data->'ancestry','ancient_sample',data->'ancient_sample','event',data->'event',
+      'haplogroup_survey',data->'haplogroup_survey',
+      'legs',data->'legs','dispersal_subject',data->'dispersal_subject') AS data`
  // Each read gets one immediate second attempt after any error.
  const retryRead=read=>retry(()=>read(),{attempts:2})
  return{
@@ -32,12 +38,9 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
     sql`SELECT id,from_id,to_id,kind,description,older_bp,younger_bp FROM relations ORDER BY id`,
    ],{isolationLevel:'RepeatableRead',readOnly:true}));return asCatalogue(rows,edges)
   },
-  async entity(id){const rows=await retryRead(()=>sql`SELECT id,kind,category_id,name,scientific_name,summary,body,older_bp,younger_bp,updated_at::text AS updated_at,
-    jsonb_build_object('date_text',data->'date_text','regions',coalesce(data->'regions','[]'::jsonb),'references',coalesce(data->'references','[]'::jsonb),'series',coalesce(data->'series','[]'::jsonb),
-      'geometries',${locations},'haplogroup',data->'haplogroup','ancestry',data->'ancestry','ancient_sample',data->'ancient_sample','event',data->'event',
-      'haplogroup_survey',data->'haplogroup_survey',
-      'legs',data->'legs','dispersal_subject',data->'dispersal_subject') AS data
-    FROM entities WHERE id=${id} AND kind NOT IN ('category','dataset')`);if(!rows.length)return null;const data=asCatalogue(rows,[]);return{entity:data.entities[0],sources:data.sources,revision:data.revision}},
+  async entity(id){const rows=await retryRead(()=>sql`SELECT ${article} FROM entities WHERE id=${id} AND kind NOT IN ('category','dataset')`);if(!rows.length)return null;const data=asCatalogue(rows,[]);return{entity:data.entities[0],sources:data.sources,revision:data.revision}},
+  // Every article in one read, for scripts/snapshot.mjs; each is shaped exactly as entity(id) answers it.
+  async articles(){const rows=await retryRead(()=>sql`SELECT ${article} FROM entities WHERE kind NOT IN ('category','dataset') ORDER BY id`);return rows.map(row=>{const data=asCatalogue([row],[]);return{entity:data.entities[0],sources:data.sources,revision:data.revision}})},
   async layers(){return retryRead(()=>sql`SELECT id,name,summary,updated_at::text AS "updatedAt",data - 'geometries' - 'series' AS data FROM entities WHERE kind='dataset' ORDER BY data->>'sort_order',id`)},
   async politicalGeometry({bp,bbox,offset=0}){
    const [west,south,east,north]=bbox
@@ -60,7 +63,8 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
     SELECT CASE WHEN position<=100 AND bytes<=2500000 THEN feature END AS feature
     FROM sized ORDER BY position`).then(rows=>rows.map(row=>row.feature))
   },
-  async spatialGeometry({bp,bbox,iceScenario='optimal'}){
+  async spatialGeometry({bp,bbox,iceScenario='optimal',older=bp}){
+   // Geometries whose interval overlaps [bp, older]; a single year when no bucket is named.
    const[west,south,east,north]=bbox
    const iceRole=iceExtentRoles[iceScenario]
    return retryRead(()=>sql`SELECT jsonb_build_object('type','Feature','id',e.id || ':' || g.ordinality,
@@ -73,7 +77,7 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
     AND g.item->>'coordinate_type'='modern' AND g.item->>'crs'='EPSG:4326'
     AND g.item->'geometry'->>'type' IN ('LineString','MultiLineString','Polygon','MultiPolygon')
     AND CASE WHEN jsonb_typeof(g.item->'older_bp')='number' AND jsonb_typeof(g.item->'younger_bp')='number'
-      THEN (g.item->>'older_bp')::numeric >= ${bp} AND (g.item->>'younger_bp')::numeric <= ${bp} ELSE false END
+      THEN (g.item->>'older_bp')::numeric >= ${bp} AND (g.item->>'younger_bp')::numeric <= ${older} ELSE false END
     AND CASE WHEN jsonb_typeof(g.item->'bbox')='array' THEN jsonb_array_length(g.item->'bbox')=4 ELSE false END
     AND g.item->'bbox'->0 <= to_jsonb(${east}::numeric) AND g.item->'bbox'->2 >= to_jsonb(${west}::numeric)
     AND g.item->'bbox'->1 <= to_jsonb(${north}::numeric) AND g.item->'bbox'->3 >= to_jsonb(${south}::numeric)
