@@ -1,6 +1,7 @@
 // Page and interaction measurements against a running server (normally scripts/perf/fixture-server.mjs).
 //   node scripts/perf/measure.mjs [--url http://127.0.0.1:4319] [--runs 3] [--out docs/perf/<name>.json] [--chrome <path>]
 // Uses the installed Chrome through playwright-core (no bundled browser). Desktop: 1440×900, no throttling.
+// "interactive" is the end of the last long task, often the terrain overview decoding; catalogueReady is when the catalogue is in place.
 // Mobile: 390×844, 4× CPU slowdown, 1.6 Mbps / 150 ms RTT. Reported values are medians over the runs.
 import{chromium}from'playwright-core'
 import{writeFileSync,mkdirSync,existsSync}from'node:fs'
@@ -49,7 +50,9 @@ async function load(browser,profile,path){
   return{fcp,lcp:m.lcp,cls:m.cls,tbt,longTasks:m.longTasks.length,interactive:lastLong,requests:resources.length+1,
    bytes:resources.reduce((s,r)=>s+r.transferSize,nav.transferSize),apiRequests:resources.filter(r=>r.name.includes('/api/')).length,
    apiBytes:resources.filter(r=>r.name.includes('/api/')).reduce((s,r)=>s+r.transferSize,0),
-   heapMB:performance.memory?performance.memory.usedJSHeapSize/1048576:null}
+   heapMB:performance.memory?performance.memory.usedJSHeapSize/1048576:null,
+   // When the catalogue index finished arriving, and when the page first rendered it (builds that set the homo:catalogue mark).
+   catalogueResponse:resources.find(r=>r.name.includes('/api/catalogue'))?.responseEnd??null,catalogueReady:performance.getEntriesByName('homo:catalogue')[0]?.startTime??null}
  })
  result.wallMs=Date.now()-started
  return{context,page,result}
