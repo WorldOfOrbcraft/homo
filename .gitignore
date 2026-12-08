@@ -9,3 +9,8 @@ public/catalogue.json
 
 .vercel
 .env*
+
+# Content drafts: raw writer output is intermediate; final packs, briefs, reviews and ledgers are kept
+content-drafts/*/pack-*.json
+!content-drafts/*/pack-final-*.json
+test-results/
