@@ -1,31 +1,32 @@
-// Catalogue search shared by the page and the read API. Matching is case- and accent-insensitive ("zlaty kun"
-// finds "Zlatý kůň"), every whitespace-separated term must match, and names, scientific names, aliases and regions
-// are searched. Results keep catalogue order within each rank: name matches first, then aliases, then the rest.
-// Terms match anywhere inside a word ("rhoud" finds "Irhoud"). The Orbcraft 0.14.0 search index matches whole words
-// and the prefix of the last word only, and orders by score, so it would change these results; see docs/performance.md.
+// Catalogue search for the page. Matching is case- and accent-insensitive ("zlaty kun" finds "Zlatý kůň"), every
+// whitespace-separated term must occur somewhere, also inside a word ("rhoud" finds "Irhoud"), and names, scientific
+// names, aliases and regions are searched. Results keep catalogue order within each rank: every term in the names
+// first, then every term in names or aliases, then the rest. Matching is Orbcraft's createScanSearch; the ranks are
+// three scans over growing sets of fields, so the order is the site's own rather than the scan's scores.
+import{createScanSearch,type ScanSearch}from'@dajiaohuang/orbcraft/content'
 export interface Searchable{name:string;scientificName?:string|null;aliases?:string[];regions:string[]}
-export const normalize=(text:string)=>text.normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase()
-export const terms=(query:string)=>normalize(query).split(/\s+/).filter(Boolean)
-// The normalized names, aliases and regions of an entity object, computed on its first search. Catalogue entities
-// are replaced, never edited, when the catalogue changes, so the cache follows the objects.
-const folded=new WeakMap<Searchable,{names:string;aliases:string;regions:string}>()
-function foldedOf(entity:Searchable){
- let value=folded.get(entity)
- if(!value)folded.set(entity,value={names:normalize(`${entity.name} ${entity.scientificName??''}`),aliases:normalize((entity.aliases??[]).join(' ')),regions:normalize(entity.regions.join(' '))})
+const fold=(text:string)=>text.normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase()
+// Scans per entity list; the page keeps one list per catalogue and filter, so the text is folded once for it.
+const scans=new WeakMap<readonly Searchable[],ScanSearch[]>()
+function scansOf(entities:readonly Searchable[]){
+ let value=scans.get(entities)
+ if(!value){
+  const names=(e:Searchable)=>[e.name,e.scientificName??''],aliases=(e:Searchable)=>e.aliases??[]
+  const documents=(fields:(e:Searchable)=>Record<string,string[]>)=>entities.map((e,i)=>({ref:String(i),fields:fields(e)}))
+  value=[documents(e=>({name:names(e)})),documents(e=>({name:names(e),alias:aliases(e)})),documents(e=>({name:names(e),alias:aliases(e),region:e.regions}))].map(d=>createScanSearch(d,{fold}))
+  scans.set(entities,value)
+ }
  return value
 }
-// 0: every term in the name or scientific name; 1: in names or aliases; 2: anywhere; -1: no match.
-export function rank(entity:Searchable,queryTerms:string[]):number{
- if(!queryTerms.length)return 0
- const{names,aliases,regions}=foldedOf(entity)
- if(queryTerms.every(t=>names.includes(t)))return 0
- if(queryTerms.every(t=>names.includes(t)||aliases.includes(t)))return 1
- return queryTerms.every(t=>names.includes(t)||aliases.includes(t)||regions.includes(t))?2:-1
-}
 export function search<T extends Searchable>(entities:readonly T[],query:string):T[]{
- const queryTerms=terms(query)
- if(!queryTerms.length)return entities.slice()
+ // The query is folded before it is split, as the terms were before ("¨" folds to a space and leaves no term).
+ const terms=fold(query).split(/\s+/).filter(Boolean).join(' ')
+ if(!terms)return entities.slice()
+ const[names,labels,all]=scansOf(entities),rank=new Int8Array(entities.length).fill(-1)
+ for(const hit of all.search(terms,{limit:Infinity}))rank[hit.index]=2
+ for(const hit of labels.search(terms,{limit:Infinity}))rank[hit.index]=1
+ for(const hit of names.search(terms,{limit:Infinity}))rank[hit.index]=0
  const ranked:T[][]=[[],[],[]]
- for(const entity of entities){const r=rank(entity,queryTerms);if(r>=0)ranked[r].push(entity)}
+ entities.forEach((entity,i)=>{if(rank[i]>=0)ranked[rank[i]].push(entity)})
  return ranked.flat()
 }
