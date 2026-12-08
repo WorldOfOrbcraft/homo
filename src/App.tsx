@@ -22,7 +22,7 @@ import {atlasLineages,sampleLineageRelations} from '../shared/lineages'
 import {PoliticalControls} from './PoliticalControls'
 import {forD3} from '../shared/politicalGeometry'
 import {Timeline} from './Timeline'
-import {ReadingWindow} from './ReadingWindow'
+import {ReadingWindow,warmReaderText} from './ReadingWindow'
 import{CataloguePanel}from'./CataloguePanel'
 import{useCatalogue,useArticle}from'./useCatalogue'
 import{useEvent}from'./useEvent'
@@ -106,6 +106,7 @@ export default function App(){
   const syncUrl=useDebouncedCallback(()=>{const url=new URL(location.href);url.searchParams.set('age',String(Math.round(age)));url.searchParams.set('lat',view.center[0].toFixed(4));url.searchParams.set('lon',view.center[1].toFixed(4));url.searchParams.set('zoom',view.zoom.toFixed(3));url.searchParams.set('projection',projection);url.searchParams.set('scale',scale);for(const[key,value]of [['entity',selected??''],['q',query],['hidden',hidden.join(',')]]){if(value)url.searchParams.set(key,value);else url.searchParams.delete(key)}if(selected&&!readerOpen)url.searchParams.set('reading','0');else url.searchParams.delete('reading');history.replaceState(null,'',url)},120)
   useEffect(()=>syncUrl(),[syncUrl,age,view,projection,selected,readerOpen,query,hidden,scale])
   useEffect(()=>{const url=new URL(location.href);url.searchParams.set('older',String(timeWindow.older));url.searchParams.set('younger',String(timeWindow.younger));history.replaceState(null,'',url)},[timeWindow])
+  useEffect(()=>warmReaderText(),[])
   const closeReader=useCallback(()=>{setReaderOpen(false);readerTrigger.current?.focus({preventScroll:true})},[])
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){setLineageOpen(false);setSeaOpen(false);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false);if(window.innerWidth<700)setCatalogueOpen(false);readerTrigger.current?.focus({preventScroll:true})}if(e.key==='/'&&!(e.target instanceof HTMLInputElement)&&!(e.target instanceof HTMLTextAreaElement)){e.preventDefault();setCatalogueOpen(true);focusSearch()}}

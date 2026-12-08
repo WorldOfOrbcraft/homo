@@ -13,7 +13,9 @@ export const ReadingWindow=memo(function ReadingWindow({entity,data,onClose,onSe
   const setCollapsed=(value:boolean)=>setCollapsedKey(value?entityKey:null)
   const scroll=useRef<HTMLDivElement>(null),positions=useRef<Record<string,number>>({}),last=useRef('')
   const key=`${entity?.id??'about'}:${tab}`
-  useLayoutEffect(()=>{if(scroll.current)scroll.current.scrollTop=positions.current[key]??0;last.current=key},[key])
+  // Writing scrollTop forces a layout of the page. A newly mounted window is already at the top, so its first key is not
+  // written: when it mounts with the catalogue, that layout was most of a long task on a slow phone.
+  useLayoutEffect(()=>{if(scroll.current&&last.current)scroll.current.scrollTop=positions.current[key]??0;last.current=key},[key])
   const sources=data?.sources.filter(s=>entity?.sourceIds.includes(s.id))??[]
   const relations=data?.relations.filter(r=>r.from===entity?.id||r.to===entity?.id)??[]
   return <aside className={`reader ${expanded?'is-expanded':''} ${collapsed?'is-collapsed':''}`} aria-label={entity?.name??'关于 homo'}>
@@ -26,6 +28,29 @@ export const ReadingWindow=memo(function ReadingWindow({entity,data,onClose,onSe
     </div>
   </aside>
 })
+
+// The first layout of the reader meets about six faces and sizes the page has not used yet (Georgia italic, monospace,
+// 27/16/15/13 px); on a slowed phone each costs 9–38 ms of font lookup and shaping, together a long task when an entry opens.
+// While the page is idle after first paint, a hidden copy of the reader's markup lays them out one part per idle callback
+// (visibility: hidden and absolutely placed, so nothing is painted or moved), then goes away.
+const WARM_TEXT='人类图谱 Homo sapiens 700 万年前 — 0.1 ka BP 来源与材料'
+export function warmReaderText():()=>void{
+  const aside=document.createElement('aside')
+  aside.className='reader';aside.setAttribute('aria-hidden','true');aside.style.cssText='visibility:hidden;pointer-events:none;contain:strict'
+  aside.innerHTML='<header class="reader-toolbar"><strong></strong></header><div class="reader-body"><nav class="reader-tabs"><button tabindex="-1"></button></nav><div class="reader-scroll"><article><div class="eyebrow"></div><h1></h1><p class="reader-latin"></p><p class="reader-lead"></p><div class="date-box"><strong></strong><p></p></div><h2></h2><p></p></article></div></div>'
+  const parts=[...aside.querySelectorAll<HTMLElement>('strong,button,.eyebrow,h1,p,h2')]
+  for(const part of parts)part.style.display='none'
+  const idle=(next:()=>void)=>typeof requestIdleCallback==='function'?requestIdleCallback(next,{timeout:4000}):setTimeout(next,50)
+  const cancelIdle=(id:number)=>typeof cancelIdleCallback==='function'?cancelIdleCallback(id):clearTimeout(id)
+  let handle=0,index=0,done=false
+  const step=()=>{
+    if(index===0)document.body.append(aside)
+    if(index<parts.length){const part=parts[index++];part.textContent=WARM_TEXT;part.style.display='';void aside.offsetHeight;handle=idle(step) as number}
+    else{aside.remove();done=true}
+  }
+  handle=idle(step) as number
+  return()=>{if(!done){cancelIdle(handle);aside.remove()}}
+}
 
 function AncientSampleDetails({entity}: {entity:Entity}) {
   const sample=entity.ancientSample
