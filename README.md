@@ -74,6 +74,7 @@ Node.js 24；空库初始化用现有 `db:init`，不会覆盖已有内容。构
 | `perf:serve` / `perf:measure` | 离线夹具服务器（`--catalogue` `--layers` 指向本地 JSON）与桌面／移动端页面和交互测量（需本机 Chrome） |
 | `content:check` | 校验 `content-drafts/*/pack-final-*.json`（`validateEntity`、双语、出处证据、查重） |
 | `db:snapshot` | 数据库健康时只读生成停库快照，见 `snapshot/README.md` |
+| `db:snapshot:verify` | 不连库校验快照的完整性与校验和，见[恢复后生成快照](docs/snapshot-after-recovery.md) |
 
 测量方法与结果见[性能](docs/performance.md)和 [Neon 计算配额](docs/neon-compute.md)。
 
