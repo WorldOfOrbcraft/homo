@@ -28,8 +28,10 @@ export default defineConfig({
     copyPublicDir: false,
     rolldownOptions: {
       output: {
-        // React changes far less often than the application, so it keeps its content-hashed file across deploys.
-        advancedChunks: { groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] },
+        // React changes far less often than the application, so it keeps its content-hashed file across deploys. The site's
+        // shared/time.ts (1 KB) rides with it: once the basemap chunk carried the political region drawing, Rolldown split that
+        // module, which the entry and three lazy chunks share, into a chunk of its own, a fifth first-screen request.
+        advancedChunks: { groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]|shared[\\/]time\.ts$/ }] },
       },
     },
   },
