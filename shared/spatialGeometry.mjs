@@ -40,7 +40,7 @@ export function validateSpatialItem(item){
 // returns every geometry whose interval overlaps it; the browser then keeps the ones valid in the displayed year,
 // so dragging the timeline inside a bucket needs no request and every viewer of a bucket shares one cached answer.
 export function spatialWindow(bp){
- const size=Math.abs(bp)<30000?1000:Math.abs(bp)<130000?5000:Math.abs(bp)<1000000?25000:100000
+ const size=Math.abs(bp)<30000?1000:Math.abs(bp)<125000?5000:Math.abs(bp)<1000000?25000:100000
  const younger=Math.floor(bp/size)*size
  return{younger,older:younger+size-1}
 }
