@@ -32,6 +32,14 @@ const politicalStyles = {
   vassal: {fill:'#8e8cdb55',stroke:'#aaa8ee',dash:[2,3]},
   reconstruction: {fill:'#52bebd3d',stroke:'#72d5d2',dash:[8,4,2,4]},
 }
+// Political paths through Orbcraft's drawRegions (src/politicalRegions.ts), loaded with the basemap module; until then, and
+// in the case below, the polities are drawn directly, which gives the same pixels.
+let politicalPaths:typeof import('./politicalRegions').politicalPaths|null=null
+// Below this zoom a moving camera shows (nearly) the whole map, nothing is left out, and recording every polity into a new
+// Path2D each frame costs more than drawing it straight onto the canvas. Drag frames' polities at 1500 CE on the 4×-slowed
+// mobile profile, Mercator and orthographic, drawRegions against drawing directly: 48 and 68 ms against 46 and 66 at zoom
+// 2.2, 48 and 61 against 49 and 64 at zoom 3, 43 and 47 against 47 and 68 at zoom 3.6 (docs/performance.md, fourth round).
+const politicalDirectBelowZoom=3
 interface Props {quality:QualitySettings;paleoTerrainEnabled?:boolean;spatial:SpatialFeature[];paleoRaster?:SensitivityRaster;paleoBand?:MultiPolygon;paleoBandFrame?:SundaFrame;paleoCoast?:MultiLineString;locations:MapLocation[];modernSurveyLocations:MapLocation[];dispersals:Dispersal[];political:PoliticalFeature[];age:number;selected:string|null;view:Camera;projectionId:ProjectionId;onViewChange:(view:Camera)=>void;onMapSize:(width:number,height:number)=>void;onSelect:(id:string)=>void;sources:GeographySource[];terrainEnabled:boolean;coastEnabled:boolean;detailEnabled:boolean;onGeographyStatus:(status:string)=>void}
 export function AtlasMap(props:Props){
   const host=useRef<HTMLDivElement>(null),base=useRef<HTMLCanvasElement>(null),points=useRef<HTMLCanvasElement>(null)
@@ -45,7 +53,7 @@ export function AtlasMap(props:Props){
   useLayoutEffect(()=>{api.current?.drawPoints()},[props.locations,props.modernSurveyLocations,props.dispersals,props.age,props.selected])
   useLayoutEffect(()=>{api.current?.invalidate()},[props.spatial,props.political,props.paleoCoast,props.paleoBand,props.paleoBandFrame,props.quality])
   useLayoutEffect(()=>{api.current?.setCamera(fromLegacyView(props.view))},[props.view,props.projectionId])
-  useEffect(()=>{let live=true;void import('./geography/basemap').then(module=>{if(live){basemap.current=module.basemap;api.current?.invalidate()}});return()=>{live=false}},[])
+  useEffect(()=>{let live=true;void import('./geography/basemap').then(module=>{if(live){basemap.current=module.basemap;politicalPaths=module.politicalPaths;api.current?.invalidate()}});return()=>{live=false}},[])
   useEffect(()=>{const worker=new Worker(new URL('./workers/coast.worker.ts',import.meta.url),{type:'module'})
     // The worker serves WorkerRpc requests. A newer request is sent at once; the superseded one is aborted right after it, so tile loads both need keep running.
     // A request identical to the newest accepted one is not posted again unless it failed.
@@ -158,7 +166,22 @@ export function AtlasMap(props:Props){
       const precision=projection.precision()
       try{
       if(reduced)projection.precision(2)
-      for(const feature of latest.current.political){
+      const features=latest.current.political
+      if(features.length&&politicalPaths&&!(interacting&&next.camera.zoom<politicalDirectBelowZoom)){
+        // Orbcraft builds the paths (or reuses those of this view) and draws nothing itself; each polity is then filled and
+        // outlined as below, in the same order, so the pixels are the same and overlapping polities stack as they did.
+        const shapes=politicalPaths(ctx,projection,features)
+        for(let i=0;i<shapes.length;i++){
+          const style=politicalStyles[features[i].properties.boundaryType],shape=shapes[i]
+          ctx.fillStyle=style.fill
+          ctx.fill(shape)
+          if(interacting)continue
+          ctx.strokeStyle=style.stroke
+          ctx.setLineDash(style.dash)
+          ctx.stroke(shape)
+          ctx.setLineDash([])
+        }
+      }else for(const feature of features){
         const style=politicalStyles[feature.properties.boundaryType]
         ctx.beginPath()
         path(feature.geometry)
