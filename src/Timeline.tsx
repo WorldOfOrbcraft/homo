@@ -4,6 +4,7 @@ import type {Category,Entity} from '../shared/model'
 import {CIVILIZATION_WINDOW,formatAge,MAX_AGE,MIN_AGE,timeAt,timePosition,zoomTimeWindow,type TimeScale,type TimeWindow} from '../shared/time'
 import './TimelineFocus.css'
 import {frameCoalesce,frameLoop} from '@dajiaohuang/orbcraft/data/concurrency'
+import {useProgressiveCount} from '@dajiaohuang/orbcraft/react/hooks'
 const focusWindows = [
   {id:'erectus',label:'直立人聚焦',older:2_000_000,younger:100_000},
   {id:'sapiens',label:'智人聚焦',older:350_000,younger:-100},
@@ -73,4 +74,8 @@ export function Timeline(props:Props){
   </section>
 }
 
-const TimeRanges=memo(function TimeRanges(props:Pick<Props,'entities'|'categories'|'scale'|'window'|'onSelect'|'selected'>){return (<div className="time-ranges">{props.entities.map(entity=>{if(entity.older===null&&entity.younger===null)return null;const start=timePosition(entity.older??props.window.older,props.scale,props.window),end=timePosition(entity.younger??props.window.younger,props.scale,props.window);if(end<0||start>1)return null;const color=props.categories.find(c=>c.kinds.includes(entity.kind))?.color??'#6ddab1';const selected=entity.id===props.selected;return <button key={entity.id} className={selected?"time-range selected":"time-range"} aria-current={selected?"true":undefined} title={`${entity.name}：${formatAge(entity.older)}—${formatAge(entity.younger)}`} aria-label={`阅读${entity.name}年代范围`} style={{left:`${Math.max(0,start)*100}%`,width:`${Math.max(.4,(Math.min(1,end)-Math.max(0,start))*100)}%`,background:color}} onClick={()=>props.onSelect(entity)}><span>{entity.name}</span></button>})}</div>)})
+// About 1,800 range buttons arrive with the catalogue. 60 are rendered at first and 120 more per frame (the selected one from the start), so
+// their render, style and layout no longer block one frame; they are appended in order, so the final buttons and their
+// nth-child rows are the same as rendering all at once.
+const RANGES_FIRST=60,RANGES_PER_FRAME=120
+const TimeRanges=memo(function TimeRanges(props:Pick<Props,'entities'|'categories'|'scale'|'window'|'onSelect'|'selected'>){const selectedIndex=props.selected?props.entities.findIndex(entity=>entity.id===props.selected):-1,count=useProgressiveCount(props.entities.length,{initial:RANGES_FIRST,step:RANGES_PER_FRAME,include:selectedIndex});return (<div className="time-ranges">{props.entities.slice(0,count).map(entity=>{if(entity.older===null&&entity.younger===null)return null;const start=timePosition(entity.older??props.window.older,props.scale,props.window),end=timePosition(entity.younger??props.window.younger,props.scale,props.window);if(end<0||start>1)return null;const color=props.categories.find(c=>c.kinds.includes(entity.kind))?.color??'#6ddab1';const selected=entity.id===props.selected;return <button key={entity.id} className={selected?"time-range selected":"time-range"} aria-current={selected?"true":undefined} title={`${entity.name}：${formatAge(entity.older)}—${formatAge(entity.younger)}`} aria-label={`阅读${entity.name}年代范围`} style={{left:`${Math.max(0,start)*100}%`,width:`${Math.max(.4,(Math.min(1,end)-Math.max(0,start))*100)}%`,background:color}} onClick={()=>props.onSelect(entity)}><span>{entity.name}</span></button>})}</div>)})
