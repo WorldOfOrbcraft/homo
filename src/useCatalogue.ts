@@ -9,10 +9,17 @@ export type DataSource={kind:'live'}|{kind:'last-good'|'snapshot';generated?:str
 const sourceOf=(response:Response):DataSource=>{const kind=response.headers.get('X-Homo-Data-Source');return kind==='snapshot'||kind==='last-good'?{kind,generated:response.headers.get('X-Homo-Snapshot-Generated')??undefined}:{kind:'live'}}
 // Revalidation interval. Reads are answered by the CDN (fresh for 6 hours), so a shorter poll only adds requests.
 const CATALOGUE_POLL_MS=600_000
+const INDEX_URL='/api/catalogue?view=index'
+// The index is requested when the application code is evaluated, before React renders, rather than from the effect after the
+// first render: the first-screen files have all arrived by then, so the request takes no bandwidth from them. The first
+// refresh uses this response; later ones (and a conditional one) fetch as usual.
+let early:Promise<Response>|null=typeof fetch==='function'?fetch(INDEX_URL):null
+early?.catch(()=>{})
+const fetchIndex:typeof fetch=(input,init)=>{const response=early;early=null;return response&&!new Headers(init?.headers).has('If-None-Match')?response:fetch(input,init)}
 export function useCatalogue(retry:number){
  const[data,setData]=useState<Catalogue|null>(null),[error,setError]=useState(''),[source,setSource]=useState<DataSource>({kind:'live'})
  // Revalidated with the last accepted ETag; a 304 or a body of the same revision keeps the catalogue object, so consumers compare by identity.
- const[catalogue]=useState(()=>new ConditionalResource<Catalogue>('/api/catalogue?view=index',{equals:(previous,next)=>previous.revision===next.revision,createError:()=>new Error('数据库暂不可用，请重试。'),
+ const[catalogue]=useState(()=>new ConditionalResource<Catalogue>(INDEX_URL,{fetch:fetchIndex,equals:(previous,next)=>previous.revision===next.revision,createError:()=>new Error('数据库暂不可用，请重试。'),
   parse:async response=>{setSource(sourceOf(response));const result=await response.json() as Catalogue;if(result.version!==1||!Array.isArray(result.entities)||!Array.isArray(result.categories))throw new Error('资料格式不匹配');return result}}))
  // Polled every 10 minutes while the page is visible, and at once on window focus or when the page becomes visible again; overlapping runs join.
  useEffect(()=>{
