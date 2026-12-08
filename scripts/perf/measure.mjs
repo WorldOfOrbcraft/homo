@@ -1,5 +1,6 @@
 // Page and interaction measurements against a running server (normally scripts/perf/fixture-server.mjs).
 //   node scripts/perf/measure.mjs [--url http://127.0.0.1:4319] [--runs 3] [--out docs/perf/<name>.json] [--chrome <path>]
+//        [--profile desktop|mobile] [--route <part of a route name or path>] [--pages-only | --interactions-only]
 // Uses the installed Chrome through playwright-core (no bundled browser). Desktop: 1440×900, no throttling.
 // "interactive" is the end of the last long task, often the terrain overview decoding; catalogueReady is when the catalogue is in place.
 // Mobile: 390×844, 4× CPU slowdown, 1.6 Mbps / 150 ms RTT. Reported values are medians over the runs.
@@ -78,14 +79,20 @@ async function interactions(browser,profile){
  return{mapDrag:map,wheelZoom:zoom,timelineDrag:timeline,spatialRequestsAfterInteraction:requests}
 }
 const browser=await chromium.launch({executablePath:chrome,headless:true})
-const report={generatedAt:new Date().toISOString(),base,runs,pages:{},interactions:{}}
+const report={generatedAt:new Date().toISOString(),base,runs,pages:{},interactions:{},samples:{}}
+// Filters for focused alternating measurements; without them every profile, route and interaction is measured.
+const onlyProfile=argument('profile'),onlyRoute=argument('route'),pagesOnly=process.argv.includes('--pages-only'),interactionsOnly=process.argv.includes('--interactions-only')
 for(const[profileName,profile]of Object.entries(profiles)){
+ if(onlyProfile&&onlyProfile!==profileName)continue
  for(const[routeName,path]of Object.entries(routes)){
+  if(interactionsOnly||(onlyRoute&&!routeName.includes(onlyRoute)&&path!==onlyRoute))continue
   const samples=[]
   for(let i=0;i<runs;i++){const{context,result}=await load(browser,profile,path);samples.push(result);await context.close()}
   const pick=key=>round(median(samples.map(s=>s[key])))
+  report.samples[`${profileName} · ${routeName}`]=samples
   report.pages[`${profileName} · ${routeName}`]=Object.fromEntries(Object.keys(samples[0]).map(key=>[key,key==='cls'?Math.round(median(samples.map(s=>s.cls))*1000)/1000:pick(key)]))
  }
+ if(pagesOnly)continue
  const samples=[];for(let i=0;i<runs;i++)samples.push(await interactions(browser,profile))
  const pickFrames=key=>Object.fromEntries(['frames','p50','p95','p99'].map(q=>[q,round(median(samples.map(s=>s[key]?.[q])))]))
  report.interactions[profileName]={mapDrag:pickFrames('mapDrag'),wheelZoom:pickFrames('wheelZoom'),timelineDrag:pickFrames('timelineDrag'),spatialRequestsAfterInteraction:median(samples.map(s=>s.spatialRequestsAfterInteraction))}
