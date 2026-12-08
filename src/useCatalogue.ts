@@ -8,7 +8,7 @@ import{fetchJson}from'@dajiaohuang/orbcraft/data/verified'
 export type DataSource={kind:'live'}|{kind:'last-good'|'snapshot';generated?:string}
 const sourceOf=(response:Response):DataSource=>{const kind=response.headers.get('X-Homo-Data-Source');return kind==='snapshot'||kind==='last-good'?{kind,generated:response.headers.get('X-Homo-Snapshot-Generated')??undefined}:{kind:'live'}}
 // Revalidation interval. Reads are answered by the CDN (fresh for 6 hours), so a shorter poll only adds requests.
-export const CATALOGUE_POLL_MS=600_000
+const CATALOGUE_POLL_MS=600_000
 export function useCatalogue(retry:number){
  const[data,setData]=useState<Catalogue|null>(null),[error,setError]=useState(''),[source,setSource]=useState<DataSource>({kind:'live'})
  // Revalidated with the last accepted ETag; a 304 or a body of the same revision keeps the catalogue object, so consumers compare by identity.

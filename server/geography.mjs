@@ -23,7 +23,7 @@ function sendRange(res,result){
  relayValidator(result.validator,res)
  res.setHeader('Content-Type','image/tiff');res.setHeader('Content-Range',result.contentRange);res.setHeader('Accept-Ranges','bytes');setHeaders(res,RANGE_CACHE);res.statusCode=206;res.end(result.bytes)
 }
-export function terrainParameters(url){
+function terrainParameters(url){
  // Boxes east of the dateline are written on 0–360 longitudes: west from -180, east up to 360, west below east.
  const bbox=parseBbox(url.searchParams.get('bbox'),{antimeridian:false,maximumWest:360,maximumEast:360,maximumSpanDegrees:540,messages:{format:INVALID_TERRAIN,range:INVALID_TERRAIN}})
  const width=Number(url.searchParams.get('width')??1024),height=Number(url.searchParams.get('height')??1024)
@@ -62,7 +62,7 @@ export async function serveDem(url,req,res){
    {signal:cancellation.signal,attempts:2,attemptTimeoutMs:20000,retryIf:error=>!(error instanceof FinalUpstreamError)}))
  }catch{if(!res.destroyed&&!res.writableEnded){res.statusCode=502;res.end(JSON.stringify({error:'DEM range temporarily unavailable'}))}}finally{cancellation.dispose()}
 }
-export function reliefUrl(url){
+function reliefUrl(url){
  const resolution=Number(url.searchParams.get('resolution')),lat=Number(url.searchParams.get('lat')),lon=Number(url.searchParams.get('lon')),variant=url.searchParams.get('variant')??'bed'
  if(resolution===60)return'https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_bed_elev_gtif/ETOPO_2022_v1_60s_N90W180_bed.tif'
  if(resolution!==15||!Number.isInteger(lat)||lat< -75||lat>90||lat%15||!Number.isInteger(lon)||lon< -180||lon>165||lon%15||!['bed','surface'].includes(variant))throw Error('Invalid relief tile')
