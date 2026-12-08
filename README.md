@@ -43,7 +43,7 @@ GEBCO 的垂向含义与 Copernicus 的基准分别标明。网格间距与测�
 
 Equal Earth、墨卡托和正射地球共用 Orbcraft 地图视图、手势及地点标注。现代地形、古地形和水位敏感性图层在同一视图帧上绘制。
 
-仓库中的 `vendor/dajiaohuang-orbcraft-0.14.1.tgz` 是 Orbcraft 0.14.1 的原始发布包（sha256 `358c7e42d123bf6cb5d555af723bb1dea29f4c1a4644cf93176dba895a9bf3cf`，npm integrity `sha512-p/nCf15j/2yosQ2hgFSsvbwzDMqMRHnnZ5PjfRqoFO39pEmuhTU/6VhIPVMsdXm10Zz6CFWGzUAxSC47YmWidQ==`），`npm ci` 按锁文件校验完整性。
+仓库中的 `vendor/dajiaohuang-orbcraft-0.14.2.tgz` 是 Orbcraft 0.14.2 的原始发布包（sha256 `42942abcad0d2d0caf611a88db2acd5d105aa18b6d5b23d916b656ac71a8820b`，npm integrity `sha512-s2l+xHiKNSDHgsh1BG/7EZSYC8ly7k2Tym2AZpRdmBnjPSxgbzdH9BCUnbxKvweWisTsZtB+hOMsp92T/lpmzw==`），`npm ci` 按锁文件校验完整性。
 发布包的 SHA-256 为 `66ec524f85a5bfce0655a586c399e4af85ad688c45daddb697b51ab5eaebdbab`。
 
 `/api/catalogue?view=world-pack` 以 `orbcraft.content/v1` 返回当前世界模型的实体、关系、事件和书目。
