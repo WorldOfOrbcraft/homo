@@ -1,0 +1,148 @@
+{
+  "reviewed": "pack-oa-asia-africa-americas.json",
+  "items": [
+    {
+      "id": "ancient-sample-shum-laka-2se-ii",
+      "verdict": "corrected",
+      "checks": [
+        {"field": "论文存在与元数据（作者/年份/期刊/卷页/DOI）", "draft": "Lipson, M. et al. (2020). Nature 577, 665–670; 10.1038/s41586-020-1929-1", "source": "Europe PMC 元数据：Lipson M 等；Nature 577, 665–670 (2020)；DOI 一致", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC8386425&format=json&resultType=core"},
+        {"field": "data.date_text / summary：2/SE II 直接测年 8160–7790 cal BP（7150 ± 70 BP，OxA-5203）", "draft": "previously reported direct dates for different bones from individuals 2/SE II (8160–7790 cal BP, 7150 ± 70 BP, OxA-5203)", "source": "Methods，「Radiocarbon dates」小节：PSU 新测年与既有直接测年（引文 1, 2, 63, 64）一致；该既有测年取自不同骨骼。正文确为既有数据，非本文新测年", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"},
+        {"field": "older_bp / younger_bp = 8160 / 7790", "draft": "8160 / 7790", "source": "同上，cal BP 区间 8160–7790", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"},
+        {"field": "ageBasis = calibrated-14c", "draft": "calibrated-14c", "source": "既有直接 AMS 测年并经 OxCal 校准（Methods）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"},
+        {"field": "data.ancient_sample.yDNA = A00", "draft": "A00", "source": "Results 第一段（单倍群）：'while 2/SE II has the rare Y chromosome haplogroup A00'，个体级明确给出", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"},
+        {"field": "data.ancient_sample.mtDNA = L0a2a1", "draft": "L0a2a1", "source": "Results 第一段：'The two earlier individuals carry mtDNA haplogroup L0a (specifically L0a2a1)'，明确指向 2/SE I 与 2/SE II 两名较早个体", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"},
+        {"field": "_evidence 关联性：2/SE II 与 2/SE I 为四级亲属", "draft": "with 2/SE I and 2/SE II at the level of fourth-degree relatives", "source": "Results，IBD 关联性分析段（逐字存在）。原文为'亲缘程度达四级亲属'，且两者同属 'extended family cemetery' 的同期埋葬", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"},
+        {"field": "body：2/SE II 为两个较早埋葬个体之一，与 2/SE I 同一埋葬阶段", "draft": "两个较早埋葬个体之一，与 2/SE I 属同一埋葬阶段", "source": "Results：'two early SMA ... individuals ... recovered from a primary double burial'；Intro：'buried roughly 8000 and 3000 years ago'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"},
+        {"field": "_evidence 遗址描述：Shum Laka 为西部喀麦隆格拉斯菲尔兹岩棚", "draft": "a rockshelter located in the Grassfields region of western Cameroon", "source": "正文遗址描述段（逐字存在）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"},
+        {"field": "_gaps[1]：'2/SE I 的直接年代被作者判为不可靠'", "draft": "2/SE I 的直接年代被作者判为不可靠，故不写该个体。", "source": "Methods 'Radiocarbon dates'：'on the basis of a (modestly) aberrant date from a rib of individual 2/SE I'，仅保留颞骨结果。原文用语是'aberrant（偏离）'，不是'不可靠'", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML"}
+      ],
+      "corrections": {
+        "_gaps[1]": "2/SE I 的肋骨直接年代被作者视为偏离（modestly aberrant），正文仅保留颞骨结果，故不写该个体。"
+      },
+      "remove": [],
+      "notes": "主要事实（年代区间、A00、L0a2a1、亲缘、遗址位置、出处）均与原文逐字一致。正文中 8160–7790 cal BP 是论文引用的既有直接测年，不是本文 PSU 对颞骨的新测年数值（新值未在正文给出）；草稿已如实写为'既有测年'，可接受。摘要中'直接测年校准区间'的措辞可保留。"
+    },
+    {
+      "id": "ancient-sample-salango-slg-27b",
+      "verdict": "pass",
+      "checks": [
+        {"field": "论文存在与元数据", "draft": "Lindo, J. et al. (2026). Ancient Ecuadorian genomes reveal millennia of genetic continuity on the Pacific Coast of South America. PNAS Nexus.; 10.1093/pnasnexus/pgag323", "source": "Europe PMC 元数据：Lindo J 等；PNAS Nexus 5, pgag323 (2026)；标题与 DOI 一致（草稿未写卷号，非错误）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC13711318&format=json&resultType=core"},
+        {"field": "date：740 BP，直接测年（表 1 脚注 b）", "draft": "直接测年，论文表 1 给出 740 BP；正文未给校准区间", "source": "Table 1：SLG-27B 740 BP，脚注 'b Directly dated; see Table S2'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"},
+        {"field": "older_bp / younger_bp = 740 / 740", "draft": "740 / 740", "source": "Table 1 单一数值 740 BP；摘要'∼740 years before present'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"},
+        {"field": "ageBasis = radiometric", "draft": "radiometric", "source": "表 1 脚注 b 标注直接测年；原文未说明经校准，故不写 calibrated-14c，判断合理", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"},
+        {"field": "mtDNA = A2", "draft": "A2", "source": "Table 1：SLG-27B mtDNA haplogroup A2；正文 'Mitochondrial haplotypes ... subclades of haplogroups A2, B2, and D1'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"},
+        {"field": "body：遗址位于厄瓜多尔中部沿海，SLG-27B 为 2,300–740 BP 跨度的晚端", "draft": "at the site of Salango on Ecuador's central coast; 摘要 2,300 至 740 BP", "source": "Results 'Ancient DNA recovery...'（逐字）；摘要 'spanning ∼2,300 to ∼740 years before present'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"},
+        {"field": "body：论文称全部个体母系谱系属美洲原住民常见类型", "draft": "全部个体的母系谱系均属于美洲原住民常见的类型", "source": "同上逐字句（'Mitochondrial haplotypes for all individuals fall within lineages common among Indigenous populations of the Americas'）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"}
+      ],
+      "corrections": {},
+      "remove": [],
+      "notes": "全部核对通过。_evidence 的 mtDNA 条目引用的是对所有个体的泛指句，个体级值来自表 1，locator 已同时写明 Table 1，可接受。"
+    },
+    {
+      "id": "ancient-sample-salango-slg-9b",
+      "verdict": "pass",
+      "checks": [
+        {"field": "论文存在与元数据", "draft": "Lindo, J. et al. (2026) ... PNAS Nexus; 10.1093/pnasnexus/pgag323", "source": "Europe PMC 元数据一致", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC13711318&format=json&resultType=core"},
+        {"field": "年代：约 2,300 BP，文化分期（非直接测年）", "draft": "culturally dated，约 2,300 BP", "source": "Table 1：SLG-9B '2,300 BP a'，脚注 'a Culturally dated.'；Results 'Very Early Guangala (ca. 2,300 BP)'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"},
+        {"field": "ageBasis = stratigraphic", "draft": "stratigraphic", "source": "文化分期定年，枚举值中最贴切的是 stratigraphic，符合 BRIEF 要求'按文化分期定年的应写明'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"},
+        {"field": "mtDNA = D1", "draft": "D1", "source": "Table 1：SLG-9B mtDNA haplogroup D1", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"},
+        {"field": "body：Calle 22 墓丘 Context 339，6–9 个月婴儿，Very Early Guangala", "draft": "Calle 22 墓丘 Context 339 中的一名 6–9 个月大的婴儿，属于 Very Early Guangala 阶段", "source": "Methods，'Archeological context'：'Sample SLG-9B and Samples SLG12A and SLG12B came from stratigraphic excavation of a burial mound at Calle 22 ... in its Very Early Guangala phase'；'Sample SLG-9B belonged to Context 339, an infant of 6–9 months'（逐字）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"}
+      ],
+      "corrections": {},
+      "remove": [],
+      "notes": "全部核对通过。"
+    },
+    {
+      "id": "ancient-sample-salango-slg-12b",
+      "verdict": "pass",
+      "checks": [
+        {"field": "论文存在与元数据", "draft": "Lindo, J. et al. (2026) ... PNAS Nexus; 10.1093/pnasnexus/pgag323", "source": "Europe PMC 元数据一致", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC13711318&format=json&resultType=core"},
+        {"field": "年代：约 2,300 BP，文化分期", "draft": "culturally dated，约 2,300 BP", "source": "Table 1：SLG-12B '2,300 BP a'，脚注 'a Culturally dated.'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"},
+        {"field": "ageBasis = stratigraphic", "draft": "stratigraphic", "source": "文化分期定年，同上", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"},
+        {"field": "mtDNA = A2", "draft": "A2", "source": "Table 1：SLG-12B mtDNA haplogroup A2", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"},
+        {"field": "body：与 SLG12A 同出 Calle 22 墓丘 Context 369，6–9 个月婴儿，Very Early Guangala", "draft": "与 SLG12A 同出自 Calle 22 墓丘的 Context 369，是一名 6–9 个月大的婴儿，属于 Very Early Guangala 阶段", "source": "Methods，'Archeological context'：'Samples SLG12A and SLG12B came from Context 369, an infant also of 6–9 months'（逐字）；Calle 22 墓丘 Very Early Guangala（同段）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"}
+      ],
+      "corrections": {},
+      "remove": [],
+      "notes": "全部核对通过。注意：正文为 'SLG12A and SLG12B' 一对样本，草稿的 SLG-12B 与原文 SLG12B 对应；原文写法为 SLG12B 无连字符，别名中可考虑补上 'SLG12B' 以便主程查重。"
+    },
+    {
+      "id": "ancient-sample-salango-slg-33b",
+      "verdict": "pass",
+      "checks": [
+        {"field": "论文存在与元数据", "draft": "Lindo, J. et al. (2026) ... PNAS Nexus; 10.1093/pnasnexus/pgag323", "source": "Europe PMC 元数据一致", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC13711318&format=json&resultType=core"},
+        {"field": "年代：约 1,900 BP，文化分期", "draft": "culturally dated，约 1,900 BP", "source": "Table 1：SLG-33B '1,900 BP a'，脚注 'a Culturally dated.'；Results 'Early Guangala (ca. 1,900 BP)'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"},
+        {"field": "ageBasis = stratigraphic", "draft": "stratigraphic", "source": "文化分期定年，同上", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"},
+        {"field": "mtDNA = B2", "draft": "B2", "source": "Table 1：SLG-33B mtDNA haplogroup B2", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"},
+        {"field": "body：Early Guangala 阶段，居于三个文化阶段中间", "draft": "属于萨兰戈遗址的 Early Guangala 阶段，处在论文所列三个文化阶段的中间时段", "source": "Table 1 Cultural phase = Early Guangala；Results 列出三个阶段 1,900 BP 居中（逐字）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML"}
+      ],
+      "corrections": {},
+      "remove": [],
+      "notes": "全部核对通过。"
+    },
+    {
+      "id": "ancient-sample-capelinha-luzio",
+      "verdict": "corrected",
+      "checks": [
+        {"field": "论文存在与元数据", "draft": "Ferraz, P. et al. (2023). Genomic history of coastal societies from eastern South America. Nature Ecology & Evolution.; 10.1038/s41559-023-02114-9", "source": "Europe PMC 元数据：第一作者为 'Ferraz T'，不是 'P.'；Nature Ecology & Evolution 7, 1315–1330 (2023)；DOI 一致", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC10406606&format=json&resultType=core"},
+        {"field": "年代：直接测年约 10,400 yr BP", "draft": "直接放射性碳测年，论文正文称约 10,400 yr BP", "source": "Introduction：'a male individual directly dated to ~10,400 years before present (yr bp)'（逐字）；Methods：'A rib fragment from the Capelinha individual ‘Luzio’ ... sent for dating'", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML"},
+        {"field": "命名规则：校准年代均值四舍五入", "draft": "论文以校准年代均值的四舍五入值为个体命名", "source": "Introduction 括号说明：'we identify all analysed individuals by rounding the mean calibrated age in years bp'（逐字）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML"},
+        {"field": "遗址：Capelinha 河岸贝丘，个体出土并经基因组分析", "draft": "河岸贝丘卡佩利尼亚（Capelinha）出土", "source": "Results 'Early Holocene hunter-gatherer radiation'：'a skeleton buried in the riverine shellmound of Capelinha genetically analysed here'（逐字）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML"},
+        {"field": "ageBasis = calibrated-14c", "draft": "calibrated-14c", "source": "Methods 'Direct radiocarbon dating'：直接 AMS 测年并给出校准均值", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML"},
+        {"field": "data.ancient_sample.yDNA = Q1b（个体级）", "draft": "Q1b", "source": "正文只有泛指句 'All males in our dataset belong to Y-chromosome haplogroup Q1b'（Results，'Uniparental markers...' 段）。全文未见对 Luzio 个体的 Y 单倍群的明确个体级陈述；按 BRIEF 规则，泛指陈述不算对该个体的明确给出", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML"},
+        {"field": "summary 中的 'Y 染色体属于 Q1b'", "draft": "Y 染色体属于 Q1b", "source": "同上，依据泛指陈述，不成立", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML"},
+        {"field": "body 末句：'此处依据其正文中“数据集中所有男性个体均属于 Q1b”的一般性陈述'", "draft": "论文未逐个列出该个体的单倍群，此处依据其正文中“数据集中所有男性个体均属于 Q1b”的一般性陈述。", "source": "同上。草稿已承认该依据是泛指，但仍写入了个体单倍群，违反 BRIEF 第 6 条和单倍群规则", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML"},
+        {"field": "_evidence 第 4 条（Q1b 泛指句）", "draft": "数据集中所有男性个体的 Y 染色体属于 Q1b（正文一般性陈述，用于 Luzio 的 Y 单倍群）。", "source": "逐字句存在，但仅为泛指，不能作为 Luzio 个体单倍群的证据", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML"}
+      ],
+      "corrections": {
+        "data.references[0].citation": "Ferraz, T. et al. (2023). Genomic history of coastal societies from eastern South America. Nature Ecology & Evolution 7, 1315–1330.",
+        "summary": "巴西东南部河岸贝丘卡佩利尼亚（Capelinha）出土的男性个体，直接测年约 10,400 BP（校准年代均值的四舍五入值）。",
+        "body": "‘Luzio’ 是巴西东南部河岸贝丘卡佩利尼亚（Capelinha）出土的男性个体，论文称其直接测年约为 10,400 年前（BP）。论文以校准年代均值的四舍五入值为个体命名，因此该数值是校准均值的近似。论文未报告该个体的单倍群；正文只有“所有男性个体属于 Q1b”的泛指陈述，不据此写入。",
+        "data.ancient_sample": "{\"ageBasis\": \"calibrated-14c\"}"
+      },
+      "remove": [
+        "data.ancient_sample.yDNA: Q1b",
+        "summary 中的 'Y 染色体属于 Q1b'",
+        "body 末句中依据泛指陈述写入 Q1b 的表述",
+        "_evidence 第 4 条（'所有男性个体的 Y 染色体属于 Q1b'）"
+      ],
+      "notes": "年代、遗址、命名规则和 ageBasis 均与原文一致。主要问题是 Y 单倍群 Q1b：原文只有泛指陈述，按规则不能写为个体级单倍群，应删除。_gaps 中的'主程应以补充数据 1 核对'可保留，但该条目在去除 Q1b 后即不再需要。作者名 'Ferraz, P.' 应改为 'Ferraz, T.'，该错误同样出现在 Loca do Suin 条目中。"
+    },
+    {
+      "id": "ancient-sample-loca-do-suin",
+      "verdict": "corrected",
+      "checks": [
+        {"field": "论文存在与元数据", "draft": "Ferraz, P. et al. (2023) ...; 10.1038/s41559-023-02114-9", "source": "作者应为 'Ferraz, T.'，见上条；卷页应为 Nature Ecology & Evolution 7, 1315–1330", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC10406606&format=json&resultType=core"},
+        {"field": "年代：约 9,100 yr BP", "draft": "论文正文称约 9,100 yr BP", "source": "Results，'Early Holocene hunter-gatherer radiation'/'Population structure'：'an early Holocene hunter-gatherer from Loca do Suin, dated to ~9,100 yr bp and located 200 km southwest of the Lagoa Santa region'（原文数字间为窄空格，词句一致）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML"},
+        {"field": "date_text：'正文未说明是否经校准，也未给出区间'", "draft": "论文正文称约 9,100 yr BP；正文未说明是否经校准，也未给出区间。", "source": "与原文不符。Introduction 的命名说明适用于'all analysed individuals'：'we identify all analysed individuals by rounding the mean calibrated age in years bp'，因此 9,100 是校准年代均值的四舍五入值（Loca do Suin 属于该分析集，且名称为 Loca Do Suin_9100BP）", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML"},
+        {"field": "ageBasis = radiometric", "draft": "radiometric", "source": "正文未明确 Loca do Suin 是否为本文新测年或引自既有研究（Methods：23 个新测年、7 个个体引自既有研究、4 个未直接测年）。无法据正文确认是否直接测年，应核对补充数据 1 后再决定 radiometric 或 calibrated-14c", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML"},
+        {"field": "data.ancient_sample.mtDNA = C4c", "draft": "C4c", "source": "Results：'individual Loca Do Suin_9100BP, who carries the extremely rare and primarily North American mtDNA haplogroup C4c'（逐字，个体级明确）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML"},
+        {"field": "位置：Lagoa Santa 地区西南约 200 km", "draft": "位于 Lagoa Santa 地区西南约 200 km", "source": "Results：'located 200 km southwest of the Lagoa Santa region'（逐字，窄空格差异）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML"},
+        {"field": "body：C4c 在美洲罕见，支持其早期进入美洲的可能性", "draft": "论文认为这一发现为 C4c 可能在早期人群扩散中进入美洲提供了额外支持", "source": "Results：'Finding this mtDNA lineage in Brazil during the early Holocene provides additional support to the possibility that haplogroup C4c entered the Americas during early peopling events'（逐字语义一致）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML"}
+      ],
+      "corrections": {
+        "data.references[0].citation": "Ferraz, T. et al. (2023). Genomic history of coastal societies from eastern South America. Nature Ecology & Evolution 7, 1315–1330.",
+        "data.date_text": "论文正文称约 9,100 yr BP；论文以校准年代均值四舍五入命名全部分析个体，故该值为校准均值的近似，正文未给出校准区间。",
+        "_gaps[1]": "论文以校准年代均值四舍五入命名全部分析个体，故 9,100 为校准均值近似；正文未明确该个体为本文新测年还是引自既有研究，须核对补充数据 1 后确认 ageBasis（radiometric 或 calibrated-14c）。"
+      },
+      "remove": [],
+      "notes": "遗址位置、C4c 个体级单倍群和年代数值与原文一致。需修正：(1) 作者名；(2) date_text 中'未说明是否经校准'与原文命名规则相反，应改为校准均值近似；(3) ageBasis 的直接测年状态无法从正文确认，需以补充数据 1 核对，因此标为 corrected 而非 pass。"
+    },
+    {
+      "id": "ancient-sample-great-brak-river-cave",
+      "verdict": "pass",
+      "checks": [
+        {"field": "论文存在与元数据", "draft": "Jakobsson, M. et al. (2025). Homo sapiens-specific evolution unveiled by ancient southern African genomes. Nature.; 10.1038/s41586-025-09811-4", "source": "Europe PMC 元数据：Jakobsson M 等；标题与 DOI 一致；Nature 650, 156（期刊页码见 XML；草稿未写卷页，非错误）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC12872451&format=json&resultType=core"},
+        {"field": "年代：校准 2,355–2,310 cal. bp", "draft": "校准年代 2,355–2,310 cal. bp", "source": "ROH 分析段：'in particular the Great Brak River (2,355–2,310 cal. bp)'（逐字，窄空格差异）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12872451/fullTextXML"},
+        {"field": "older_bp / younger_bp = 2355 / 2310", "draft": "2355 / 2310", "source": "同上", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12872451/fullTextXML"},
+        {"field": "测年方法：AMS 放射性碳，校准 → calibrated-14c", "draft": "AMS 放射性碳测年；ageBasis calibrated-14c", "source": "Methods 'Radiocarbon dating'：'In total, 20 human remains were sampled for accelerator mass spectrometry (AMS) radiocarbon dating'（逐字）；年代以 cal. bp 给出", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12872451/fullTextXML"},
+        {"field": "七个完整古基因组之一", "draft": "论文详细研究的七个南非完整古基因组之一", "source": "Fig. 1 图注：'The seven complete ancient genomes from southern Africa (Matjes River 1, 3 and 11, Great Brak River Cave, ...)'（逐字）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12872451/fullTextXML"},
+        {"field": "data.ancient_sample.yDNA = A1b1b2a（个体级）", "draft": "A1b1b2a", "source": "正文：'four other individuals (Great Brak River Cave, Cape St Francis and two from Ballito Bay) carried a Y chromosome with haplogroup A1b1b2a'，Great Brak River Cave 被点名列出，属个体级明确给出", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12872451/fullTextXML"},
+        {"field": "body：A1b1b2a 在现代 Khoe-San 中也较常见", "draft": "这一谱系在现代 Khoe-San 人群中也较常见", "source": "正文：'which is also common among modern-day Khoe-San individuals'（逐字语义一致）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12872451/fullTextXML"}
+      ],
+      "corrections": {},
+      "remove": [],
+      "notes": "全部核对通过。_gaps 中的'依据论文同一命名推定为同一个体'是合理的保守说明，可保留。"
+    }
+  ]
+}

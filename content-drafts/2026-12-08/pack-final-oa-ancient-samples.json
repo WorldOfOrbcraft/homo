@@ -1,0 +1,1260 @@
+{
+ "pack": "final-oa-ancient-samples",
+ "note": "第二批（开放获取全文）终审后的本地草稿；数据库恢复并查重后才导入。导入前去掉以 _ 开头的键，并指定 category_id。",
+ "entities": [
+  {
+   "id": "ancient-sample-loschbour",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "洛施布尔个体",
+   "scientific_name": null,
+   "summary": "卢森堡黑芬根洛施布尔岩棚出土的男性狩猎采集者，放射性碳测年约 8,000 年前，Y 单倍群为 I。",
+   "body": "洛施布尔个体（Loschbour）是 1935 年在卢森堡黑芬根（Heffingen）洛施布尔岩棚（Loschbour rock shelter）发掘出的一具男性骨骼。论文以 AMS 放射性碳测年给出 7,205 ± 50 BP，并给出校准区间 6,220–5,990 cal BC。论文报告了该个体的基因组数据，并将其 Y 染色体归为 I 单倍群。",
+   "older_bp": 8170,
+   "younger_bp": 7940,
+   "data": {
+    "aliases": [
+     "Loschbour"
+    ],
+    "date_text": "AMS 放射性碳测年 7,205 ± 50 BP（OxA-7738）；原文校准区间 6,220–5,990 cal BC，按 BP = BC + 1950 的常规关系写为 8,170–7,940 cal BP。该换算仅为单位换算，并非重新校准。",
+    "regions": [
+     "卢森堡",
+     "黑芬根（Heffingen）"
+    ],
+    "references": [
+     {
+      "citation": "Lazaridis, I. et al. (2014). Ancient human genomes suggest three ancestral populations for present-day Europeans. Nature 513, 409–413.",
+      "url": "https://doi.org/10.1038/nature13673",
+      "doi": "10.1038/nature13673"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "yDNA": "I"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "洛施布尔个体为男性骨骼，1935 年在卢森堡黑芬根的洛施布尔岩棚发掘。",
+     "doi": "10.1038/nature13673",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML",
+     "locator": "Online Methods，Archeological context, sampling and DNA extraction 小节",
+     "quote": "The Loschbour sample stems from a male skeleton excavated in 1935 at the Loschbour rock shelter in Heffingen, Luxembourg."
+    },
+    {
+     "claim": "洛施布尔个体的 AMS 放射性碳测年为 7,205 ± 50 BP，校准区间 6,220–5,990 cal BC。",
+     "doi": "10.1038/nature13673",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML",
+     "locator": "Online Methods，Archeological context, sampling and DNA extraction 小节",
+     "quote": "AMS radiocarbon dated to 7,205 ± 50 years before present (OxA-7738; 6,220-5,990 cal BC)"
+    },
+    {
+     "claim": "洛施布尔个体属于 Y 染色体单倍群 I。",
+     "doi": "10.1038/nature13673",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML",
+     "locator": "正文 Results，mtDNA 与 Y 染色体段落（SI5）",
+     "quote": "Loschbour and five Motala individuals are male (SI5) and belong to Y-chromosome haplogroup I"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-west-eurasia.json）",
+    "verdict": "pass",
+    "final": "主程终审",
+    "changes": [],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-stuttgart",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "斯图加特个体",
+   "scientific_name": null,
+   "summary": "德国斯图加特出土的女性个体，考古背景属线形陶文化，mtDNA 属于 T2。",
+   "body": "斯图加特个体（Stuttgart）是 1982 年在德国斯图加特-米尔豪森的维森豪泽霍夫（Viesenhäuser Hof）遗址发掘的一具女性骨骼。论文据伴出的陶器将其归入线形陶文化（Linearbandkeramik），并称年代由遗址地层的放射性碳测年佐证。论文报告其 mtDNA 属于 T2 单倍群，并称 T2 是新石器时代欧洲人的典型单倍群。",
+   "older_bp": 7450,
+   "younger_bp": 6750,
+   "data": {
+    "aliases": [
+     "Stuttgart"
+    ],
+    "date_text": "原文未给出该个体单独的测年数值；年代为线形陶文化区间 5,500–4,800 BC，由遗址地层放射性碳测年佐证。按 BP = BC + 1950 写为 7,450–6,750 BP，属考古背景年代而非直接测年。",
+    "regions": [
+     "德国",
+     "斯图加特-米尔豪森"
+    ],
+    "references": [
+     {
+      "citation": "Lazaridis, I. et al. (2014). Ancient human genomes suggest three ancestral populations for present-day Europeans. Nature 513, 409–413.",
+      "url": "https://doi.org/10.1038/nature13673",
+      "doi": "10.1038/nature13673"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "stratigraphic",
+     "mtDNA": "T2"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "斯图加特个体为女性骨骼，1982 年发掘于德国斯图加特-米尔豪森的维森豪泽霍夫遗址。",
+     "doi": "10.1038/nature13673",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML",
+     "locator": "Online Methods，Archeological context, sampling and DNA extraction 小节",
+     "quote": "The Stuttgart sample was taken from a female skeleton excavated in 1982 at the site Viesenhäuser Hof, Stuttgart-Mühlhausen, Germany."
+    },
+    {
+     "claim": "斯图加特个体依据伴出陶器归入线形陶文化（5,500–4,800 BC），年代由地层放射性碳测年佐证。",
+     "doi": "10.1038/nature13673",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML",
+     "locator": "Online Methods，Archeological context, sampling and DNA extraction 小节",
+     "quote": "It was attributed to the Linearbandkeramik (5,500-4,800 BC) through associated pottery artifacts and the chronology was corroborated by radiocarbon dating of the stratigraphy"
+    },
+    {
+     "claim": "斯图加特个体的 mtDNA 单倍群为 T2。",
+     "doi": "10.1038/nature13673",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML",
+     "locator": "正文 Results，mtDNA 段落（SI4）",
+     "quote": "Stuttgart has mtDNA haplogroup T2, typical of Neolithic Europeans"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-west-eurasia.json）",
+    "verdict": "corrected",
+    "final": "主程终审",
+    "changes": [
+     "「随葬陶器」改为原文的「伴出（associated）陶器」"
+    ],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-nalchik-grave-42",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "纳尔奇克 42 号墓个体",
+   "scientific_name": null,
+   "summary": "俄罗斯北高加索纳尔奇克墓地 42 号墓出土的男性个体，Y 单倍群为 R1b1。",
+   "body": "纳尔奇克 42 号墓个体（样本号 NL1.2.2）是 1929 年发掘的纳尔奇克墓地（俄罗斯卡巴尔达-巴尔卡尔共和国）中一名男性的遗骸。该墓地被论文称为北高加索最早的埃涅奥利特（Eneolithic）集体墓地，共 121 座墓葬。论文报告该个体 mtDNA 属于 T2c1a1，Y 染色体属于 R1b1；论文给出的 c. 5000/4800 cal. BC 是整个墓地的年代，未说明依据，也未给出该个体单独的测年。",
+   "older_bp": 6950,
+   "younger_bp": 6750,
+   "data": {
+    "aliases": [
+     "Nalchik man",
+     "NL1.2.2",
+     "Nalchik grave 42"
+    ],
+    "date_text": "原文给出的是墓地年代 c. 5000/4800 cal. BC，未说明依据，也不是该个体的直接测年；按 BP = BC + 1950 写为 6,950–6,750 BP。",
+    "regions": [
+     "俄罗斯",
+     "纳尔奇克（卡巴尔达-巴尔卡尔共和国）"
+    ],
+    "references": [
+     {
+      "citation": "Zhur, K.V. et al. (2024). Human DNA from the oldest Eneolithic cemetery in Nalchik points the spread of farming from the Caucasus to the Eastern European steppes. iScience 27, 110963.",
+      "url": "https://doi.org/10.1016/j.isci.2024.110963",
+      "doi": "10.1016/j.isci.2024.110963"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "stratigraphic",
+     "yDNA": "R1b1",
+     "mtDNA": "T2c1a1"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "纳尔奇克墓地是北高加索最早的埃涅奥利特集体墓地，墓地年代写作 c. 5000/4800 cal. BC。",
+     "doi": "10.1016/j.isci.2024.110963",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML",
+     "locator": "Introduction（引言）",
+     "quote": "the earliest (c. 5000/4800 cal. BC) collective (121 burials) Eneolithic burial ground in the North Caucasus"
+    },
+    {
+     "claim": "墓地 1929 年发掘，位于北高加索山麓与草原边缘之间。",
+     "doi": "10.1016/j.isci.2024.110963",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML",
+     "locator": "Introduction（引言）",
+     "quote": "Excavated in 1929, the cemetery was located on the border between the foothills of the central North Caucasus"
+    },
+    {
+     "claim": "该个体为男性，mtDNA 属于 T2c1a1，Y 染色体属于 R1b1。",
+     "doi": "10.1016/j.isci.2024.110963",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML",
+     "locator": "Results，Genome-wide sequencing and analysis of the uniparentally inherited markers 小节",
+     "quote": "The data suggested that the genome belonged to a man, his mitochondrial haplogroup was T2c1a1, and the Y chromosome haplogroup was R1b1"
+    },
+    {
+     "claim": "论文分析的是纳尔奇克墓地 42 号墓的个体。",
+     "doi": "10.1016/j.isci.2024.110963",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML",
+     "locator": "Introduction（引言）末段",
+     "quote": "we present the results of the genome-wide analysis of the individual from grave 42 at the Nalchik cemetery"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-west-eurasia.json）",
+    "verdict": "corrected",
+    "final": "主程终审",
+    "changes": [
+     "删去原文未述的「依据考古背景」，如实写明年代属于整个墓地"
+    ],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-djebba-i20824",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "杰巴 I20824 号个体",
+   "scientific_name": null,
+   "summary": "突尼斯西北部杰巴遗址出土的女性个体，直接测年校准区间约 8,178–8,026 cal BP。",
+   "body": "I20824 是突尼斯西北部杰巴（Djebba）遗址的一名女性个体。论文表 1 给出其直接放射性碳测年的校准区间为 8178–8026 cal BP，mtDNA 属于 U6a3+185。论文称杰巴两名新测个体与阿尔及利亚 ABR 遗址的一名个体来自同一本土来源。",
+   "older_bp": 8178,
+   "younger_bp": 8026,
+   "data": {
+    "aliases": [
+     "Djebba I20824",
+     "I20824"
+    ],
+    "date_text": "直接放射性碳测年，表 1 给出校准区间 8178–8026 cal BP（表中未注明概率水平）。",
+    "regions": [
+     "突尼斯",
+     "西北部"
+    ],
+    "references": [
+     {
+      "citation": "Lipson, M. et al. (2025). High continuity of forager ancestry in the Neolithic of the eastern Maghreb. Nature 641, 925.",
+      "url": "https://doi.org/10.1038/s41586-025-08699-4",
+      "doi": "10.1038/s41586-025-08699-4"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "mtDNA": "U6a3+185"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "I20824 为杰巴遗址个体，直接放射性碳测年校准区间 8178–8026 cal BP，为女性，mtDNA 为 U6a3+185。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "表 1（Table 1，正文标注为 TO BECOME EXTENDED DATA）",
+     "quote": "I20824 | Djebba | 8178–8026 cal BP | U6a3+185 | Female"
+    },
+    {
+     "claim": "杰巴遗址位于突尼斯西北部 Goraa 高原。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "Methods，Djebba (Tunisia) 小节",
+     "quote": "The shelter of Djebba is located on the Goraa plateau (900 m above sea level) in the Haut Tell (Northwestern Tunisia"
+    },
+    {
+     "claim": "杰巴两名新测个体与阿尔及利亚 ABR 遗址的一名个体来自同一本土来源。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "Discussion 段落（正文第一段结论）",
+     "quote": "The two newly sampled individuals from Djebba (Tunisia), and one from ABR (Algeria), derive from the same indigenous source"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-west-eurasia.json）",
+    "verdict": "corrected",
+    "final": "主程终审",
+    "changes": [
+     "同源陈述按原文改为「杰巴两人加阿尔及利亚 ABR 一人」"
+    ],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-djebba-i20825",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "杰巴 I20825 号个体",
+   "scientific_name": null,
+   "summary": "突尼斯西北部杰巴遗址出土的男性个体，直接测年校准区间 7,971–7,800 cal BP，Y 单倍群为 E1b1b1a1。",
+   "body": "I20825 与 I20824 同出于突尼斯西北部的杰巴遗址。论文表 1 给出其直接放射性碳测年的校准区间为 7971–7800 cal BP，mtDNA 属于 U6a，Y 染色体属于 E1b1b1a1。论文称 E1b1b1a1 是北非具有代表性的 Y 单倍群。",
+   "older_bp": 7971,
+   "younger_bp": 7800,
+   "data": {
+    "aliases": [
+     "Djebba I20825",
+     "I20825"
+    ],
+    "date_text": "直接放射性碳测年，表 1 给出校准区间 7971–7800 cal BP（表中未注明概率水平）。",
+    "regions": [
+     "突尼斯",
+     "西北部"
+    ],
+    "references": [
+     {
+      "citation": "Lipson, M. et al. (2025). High continuity of forager ancestry in the Neolithic of the eastern Maghreb. Nature 641, 925.",
+      "url": "https://doi.org/10.1038/s41586-025-08699-4",
+      "doi": "10.1038/s41586-025-08699-4"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "yDNA": "E1b1b1a1",
+     "mtDNA": "U6a"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "I20825 为杰巴遗址个体，直接放射性碳测年校准区间 7971–7800 cal BP，mtDNA 为 U6a，Y 染色体为 E1b1b1a1。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "表 1（Table 1，正文标注为 TO BECOME EXTENDED DATA）",
+     "quote": "I20825 | Djebba | 7971–7800 cal BP | U6a | E1b1b1a1"
+    },
+    {
+     "claim": "E1b1b1a1 被论文称为北非特征性的 Y 单倍群。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "Results，遗传学结果段落（uniparental markers）",
+     "quote": "Of the five males, four can be assigned to Y chromosome haplogroup E1b1b1a1 characteristic of northern Africa"
+    },
+    {
+     "claim": "杰巴遗址位于突尼斯西北部 Goraa 高原。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "Methods，Djebba (Tunisia) 小节",
+     "quote": "The shelter of Djebba is located on the Goraa plateau (900 m above sea level) in the Haut Tell (Northwestern Tunisia"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-west-eurasia.json）",
+    "verdict": "pass",
+    "final": "主程终审",
+    "changes": [],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-dek-i22580",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "杜卡内特-埃尔库蒂法 I22580 号个体",
+   "scientific_name": null,
+   "summary": "突尼斯新石器时代遗址杜卡内特-埃尔库蒂法出土的女性个体，mtDNA 属于 U6d。",
+   "body": "I22580 出土于突尼斯的杜卡内特-埃尔库蒂法（Doukanet el Khoutifa）遗址，该遗址为新石器时代遗址。论文表 1 给出其直接放射性碳测年的校准区间为 7161–6906 cal BP，mtDNA 属于 U6d。论文称，在杰巴个体之外，该个体的马格里布祖先比例最高，约为 92%。",
+   "older_bp": 7161,
+   "younger_bp": 6906,
+   "data": {
+    "aliases": [
+     "DEK I22580",
+     "I22580"
+    ],
+    "date_text": "直接放射性碳测年，表 1 给出校准区间 7161–6906 cal BP（表中未注明概率水平）。",
+    "regions": [
+     "突尼斯"
+    ],
+    "references": [
+     {
+      "citation": "Lipson, M. et al. (2025). High continuity of forager ancestry in the Neolithic of the eastern Maghreb. Nature 641, 925.",
+      "url": "https://doi.org/10.1038/s41586-025-08699-4",
+      "doi": "10.1038/s41586-025-08699-4"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "mtDNA": "U6d"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "I22580 为 DEK(1) 组个体，直接放射性碳测年校准区间 7161–6906 cal BP，为女性，mtDNA 为 U6d。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "表 1（Table 1，正文标注为 TO BECOME EXTENDED DATA）",
+     "quote": "I22580 | DEK (1) | 7161–6906 cal BP | U6d | Female"
+    },
+    {
+     "claim": "杜卡内特-埃尔库蒂法是突尼斯的新石器时代遗址。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "Methods，Doukanet el Khoutifa (Tunisia) 小节",
+     "quote": "Doukanet el Khoutifa is a Neolithic site located on a series of superposed terraces"
+    },
+    {
+     "claim": "杰巴之外，I22580 的马格里布祖先比例最高，约为 92%。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "Results，遗传混合（qpAdm）段落",
+     "quote": "Outside of Djebba, the highest proportion of Maghrebi ancestry in any individual was ~92% in I22580"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-west-eurasia.json）",
+    "verdict": "pass",
+    "final": "主程终审",
+    "changes": [],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-dek-i22866",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "杜卡内特-埃尔库蒂法 I22866 号个体",
+   "scientific_name": null,
+   "summary": "突尼斯杜卡内特-埃尔库蒂法遗址出土的女性个体，直接测年校准区间 6,828–6,662 cal BP，mtDNA 属于 U5b2b1。",
+   "body": "I22866 是杜卡内特-埃尔库蒂法遗址的一名女性个体，论文将其归入 DEK(2) 组。论文表 1 给出其直接放射性碳测年的校准区间为 6828–6662 cal BP，mtDNA 属于 U5b2b1。论文用 qpAdm 将其拟合为马格里布祖先与莱万特或欧洲农民祖先的混合。",
+   "older_bp": 6828,
+   "younger_bp": 6662,
+   "data": {
+    "aliases": [
+     "DEK I22866",
+     "I22866"
+    ],
+    "date_text": "直接放射性碳测年，表 1 给出校准区间 6828–6662 cal BP（表中未注明概率水平）。",
+    "regions": [
+     "突尼斯"
+    ],
+    "references": [
+     {
+      "citation": "Lipson, M. et al. (2025). High continuity of forager ancestry in the Neolithic of the eastern Maghreb. Nature 641, 925.",
+      "url": "https://doi.org/10.1038/s41586-025-08699-4",
+      "doi": "10.1038/s41586-025-08699-4"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "mtDNA": "U5b2b1"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "I22866 为 DEK(2) 组个体，直接放射性碳测年校准区间 6828–6662 cal BP，为女性，mtDNA 为 U5b2b1。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "表 1（Table 1，正文标注为 TO BECOME EXTENDED DATA）",
+     "quote": "I22866 | DEK (2) | 6828–6662 cal BP | U5b2b1 | Female"
+    },
+    {
+     "claim": "I22866 可用马格里布祖先加莱万特或欧洲农民祖先拟合。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "Results，qpAdm 段落",
+     "quote": "I22866 (DEK) can be fit with Maghrebi plus either Levantine (p = 0.76) or European farmer (p = 0.07) ancestry"
+    },
+    {
+     "claim": "杜卡内特-埃尔库蒂法是突尼斯的新石器时代遗址。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "Methods，Doukanet el Khoutifa (Tunisia) 小节",
+     "quote": "Doukanet el Khoutifa is a Neolithic site located on a series of superposed terraces"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-west-eurasia.json）",
+    "verdict": "pass",
+    "final": "主程终审",
+    "changes": [],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-dek-i22867",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "杜卡内特-埃尔库蒂法 I22867 号个体",
+   "scientific_name": null,
+   "summary": "突尼斯杜卡内特-埃尔库蒂法遗址出土的男性个体，Y 单倍群为 E1b1b1a1，mtDNA 属于 L3f1b+16292。",
+   "body": "I22867 是杜卡内特-埃尔库蒂法遗址 DEK(2) 组的一名男性个体。论文表 1 给出其直接放射性碳测年的校准区间为 6888–6678 cal BP，Y 染色体属于 E1b1b1a1，mtDNA 属于 L3f1b+16292。论文称五名男性中有四名属于 E1b1b1a1，该单倍群被认为具有北非特征。",
+   "older_bp": 6888,
+   "younger_bp": 6678,
+   "data": {
+    "aliases": [
+     "DEK I22867",
+     "I22867"
+    ],
+    "date_text": "直接放射性碳测年，表 1 给出校准区间 6888–6678 cal BP（表中未注明概率水平）。",
+    "regions": [
+     "突尼斯"
+    ],
+    "references": [
+     {
+      "citation": "Lipson, M. et al. (2025). High continuity of forager ancestry in the Neolithic of the eastern Maghreb. Nature 641, 925.",
+      "url": "https://doi.org/10.1038/s41586-025-08699-4",
+      "doi": "10.1038/s41586-025-08699-4"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "yDNA": "E1b1b1a1",
+     "mtDNA": "L3f1b+16292"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "I22867 为 DEK(2) 组男性个体，直接放射性碳测年校准区间 6888–6678 cal BP，mtDNA 为 L3f1b+16292，Y 染色体为 E1b1b1a1。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "表 1（Table 1，正文标注为 TO BECOME EXTENDED DATA）",
+     "quote": "I22867 | DEK (2) | 6888–6678 cal BP | L3f1b+16292 | E1b1b1a1"
+    },
+    {
+     "claim": "五名男性中有四名属于 E1b1b1a1，该单倍群被论文称为北非特征性的单倍群。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "Results，遗传学结果段落（uniparental markers）",
+     "quote": "Of the five males, four can be assigned to Y chromosome haplogroup E1b1b1a1 characteristic of northern Africa"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-west-eurasia.json）",
+    "verdict": "pass",
+    "final": "主程终审",
+    "changes": [],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-dek-i22577",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "杜卡内特-埃尔库蒂法 I22577 号个体",
+   "scientific_name": null,
+   "summary": "突尼斯杜卡内特-埃尔库蒂法遗址出土的男性个体，直接测年校准区间 6,400–6,305 cal BP，Y 单倍群为 E1b1b1a1。",
+   "body": "I22577 是杜卡内特-埃尔库蒂法遗址 DEK(2) 组的一名男性个体。论文表 1 给出其直接放射性碳测年的校准区间为 6400–6305 cal BP，mtDNA 属于 U6b，Y 染色体属于 E1b1b1a1。在表 1 所列已测年的 DEK 个体中，它的年代最晚。",
+   "older_bp": 6400,
+   "younger_bp": 6305,
+   "data": {
+    "aliases": [
+     "DEK I22577",
+     "I22577"
+    ],
+    "date_text": "直接放射性碳测年，表 1 给出校准区间 6400–6305 cal BP（表中未注明概率水平）。",
+    "regions": [
+     "突尼斯"
+    ],
+    "references": [
+     {
+      "citation": "Lipson, M. et al. (2025). High continuity of forager ancestry in the Neolithic of the eastern Maghreb. Nature 641, 925.",
+      "url": "https://doi.org/10.1038/s41586-025-08699-4",
+      "doi": "10.1038/s41586-025-08699-4"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "yDNA": "E1b1b1a1",
+     "mtDNA": "U6b"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "I22577 为 DEK(2) 组男性个体，直接放射性碳测年校准区间 6400–6305 cal BP，mtDNA 为 U6b，Y 染色体为 E1b1b1a1。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "表 1（Table 1，正文标注为 TO BECOME EXTENDED DATA）",
+     "quote": "I22577 | DEK (2) | 6400–6305 cal BP | U6b | E1b1b1a1"
+    },
+    {
+     "claim": "五名男性中有四名属于 E1b1b1a1，该单倍群被论文称为北非特征性的单倍群。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "Results，遗传学结果段落（uniparental markers）",
+     "quote": "Of the five males, four can be assigned to Y chromosome haplogroup E1b1b1a1 characteristic of northern Africa"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-west-eurasia.json）",
+    "verdict": "pass",
+    "final": "主程终审",
+    "changes": [],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-hergla-i22852",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "赫格拉 I22852 号个体",
+   "scientific_name": null,
+   "summary": "突尼斯东部海岸赫格拉遗址出土的男性个体，直接测年校准区间 5,985–5,754 cal BP，Y 单倍群为 T1a1a。",
+   "body": "I22852 出土于突尼斯东部海岸的赫格拉（Hergla，SHM-1）遗址，该遗址为上卡普萨（Upper Capsian）开放式遗址。论文表 1 给出其直接放射性碳测年的校准区间为 5985–5754 cal BP，mtDNA 属于 R0a2，Y 染色体属于 T1a1a。",
+   "older_bp": 5985,
+   "younger_bp": 5754,
+   "data": {
+    "aliases": [
+     "Hergla I22852",
+     "I22852",
+     "SHM-1"
+    ],
+    "date_text": "直接放射性碳测年，表 1 给出校准区间 5985–5754 cal BP（表中未注明概率水平）。",
+    "regions": [
+     "突尼斯",
+     "东部海岸"
+    ],
+    "references": [
+     {
+      "citation": "Lipson, M. et al. (2025). High continuity of forager ancestry in the Neolithic of the eastern Maghreb. Nature 641, 925.",
+      "url": "https://doi.org/10.1038/s41586-025-08699-4",
+      "doi": "10.1038/s41586-025-08699-4"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "yDNA": "T1a1a",
+     "mtDNA": "R0a2"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "I22852 为赫格拉遗址个体，直接放射性碳测年校准区间 5985–5754 cal BP，mtDNA 为 R0a2，Y 染色体为 T1a1a。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "表 1（Table 1，正文标注为 TO BECOME EXTENDED DATA）",
+     "quote": "I22852 | Hergla | 5985–5754 cal BP | R0a2 | T1a1a"
+    },
+    {
+     "claim": "赫格拉（SHM-1）是突尼斯东部海岸的上卡普萨开放式遗址。",
+     "doi": "10.1038/s41586-025-08699-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML",
+     "locator": "Methods，Hergla (Tunisia) 小节",
+     "quote": "Hergla (SHM-1) is an Upper Capsian open-air site located in the Hammamet Gulf, on the Eastern Tunisian coast"
+    }
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-west-eurasia.json）",
+    "verdict": "pass",
+    "final": "主程终审",
+    "changes": [],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-shum-laka-2se-ii",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "沙姆拉卡 2/SE II 号个体",
+   "scientific_name": null,
+   "summary": "喀麦隆沙姆拉卡岩棚出土的早期埋葬个体，直接测年校准区间 8,160–7,790 cal BP，Y 染色体属于 A00。",
+   "body": "2/SE II 是喀麦隆西部格拉斯菲尔兹地区沙姆拉卡岩棚（Shum Laka）两个较早埋葬个体之一，与 2/SE I 属同一埋葬阶段。论文引用其直接放射性碳测年为 8160–7790 cal BP（7150 ± 70 BP，OxA-5203），且该数据取自与 DNA 样本不同的骨骼。论文报告其 Y 染色体属于稀有的 A00 单倍群，两名较早个体的 mtDNA 属于 L0a2a1。",
+   "older_bp": 8160,
+   "younger_bp": 7790,
+   "data": {
+    "aliases": [
+     "Shum Laka 2/SE II",
+     "Shum Laka"
+    ],
+    "date_text": "直接放射性碳测年 8160–7790 cal BP（7150 ± 70 BP，OxA-5203）；论文称该既有测年取自与 DNA 样本不同的骨骼。",
+    "regions": [
+     "喀麦隆",
+     "西部格拉斯菲尔兹地区"
+    ],
+    "references": [
+     {
+      "citation": "Lipson, M. et al. (2020). Ancient West African foragers in the context of African population history. Nature 577, 665–670.",
+      "url": "https://doi.org/10.1038/s41586-020-1929-1",
+      "doi": "10.1038/s41586-020-1929-1"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "yDNA": "A00",
+     "mtDNA": "L0a2a1"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "2/SE II 的既有直接放射性碳测年为 8160–7790 cal BP（7150 ± 70 BP，OxA-5203）。",
+     "doi": "10.1038/s41586-020-1929-1",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML",
+     "locator": "Methods，「Radiocarbon dates」小节",
+     "quote": "previously reported direct dates for different bones from individuals 2/SE II (8160–7790 cal BP, 7150 ± 70 BP, OxA-5203)"
+    },
+    {
+     "claim": "2/SE II 与 2/SE I 为同一早期埋葬阶段的一对亲缘个体。",
+     "doi": "10.1038/s41586-020-1929-1",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML",
+     "locator": "Results，关联性（IBD）分析段",
+     "quote": "with 2/SE I and 2/SE II at the level of fourth-degree relatives"
+    },
+    {
+     "claim": "论文称两名较早个体的 mtDNA 属于 L0a2a1 单倍群。",
+     "doi": "10.1038/s41586-020-1929-1",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML",
+     "locator": "Results，第一段（单倍群）",
+     "quote": "The two earlier individuals carry mtDNA haplogroup L0a (specifically L0a2a1)"
+    },
+    {
+     "claim": "2/SE II 的 Y 染色体属于 A00 单倍群。",
+     "doi": "10.1038/s41586-020-1929-1",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML",
+     "locator": "Results，第一段（单倍群）",
+     "quote": "while 2/SE II has the rare Y chromosome haplogroup A00"
+    },
+    {
+     "claim": "样本出土于喀麦隆西部格拉斯菲尔兹地区的岩棚。",
+     "doi": "10.1038/s41586-020-1929-1",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8386425/fullTextXML",
+     "locator": "正文遗址描述段",
+     "quote": "a rockshelter located in the Grassfields region of western Cameroon"
+    }
+   ],
+   "_gaps": [
+    "论文正文未给出遗址坐标，未写 geometries。",
+    "2/SE I 的肋骨直接年代被作者称为 \"modestly aberrant\"（略有偏离），故不写该个体。"
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-asia-africa-americas.json）",
+    "verdict": "corrected",
+    "final": "主程终审",
+    "changes": [
+     "_gaps 措辞按原文改为 modestly aberrant"
+    ],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-salango-slg-27b",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "萨兰戈 SLG-27B 号个体",
+   "scientific_name": null,
+   "summary": "厄瓜多尔萨兰戈遗址出土的个体，直接测年约 740 BP，线粒体单倍群为 A2。",
+   "body": "SLG-27B 是厄瓜多尔中部沿海萨兰戈（Salango）遗址出土的个体之一。论文表 1 将其标注为直接测年，数值为 740 BP，是摘要所述遗址个体年代跨度（约 2,300 至 740 BP）的晚端。论文报告其线粒体单倍群为 A2，并称全部个体的母系谱系均属于美洲原住民常见的类型。",
+   "older_bp": 740,
+   "younger_bp": 740,
+   "data": {
+    "aliases": [
+     "SLG-27B",
+     "Salango SLG-27B"
+    ],
+    "date_text": "直接测年，论文表 1 给出 740 BP；正文未给校准区间。",
+    "regions": [
+     "厄瓜多尔",
+     "萨兰戈遗址（沿海）"
+    ],
+    "references": [
+     {
+      "citation": "Lindo, J. et al. (2026). Ancient Ecuadorian genomes reveal millennia of genetic continuity on the Pacific Coast of South America. PNAS Nexus.",
+      "url": "https://doi.org/10.1093/pnasnexus/pgag323",
+      "doi": "10.1093/pnasnexus/pgag323"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "radiometric",
+     "mtDNA": "A2"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "SLG-27B 为直接测年（表 1 脚注 b），数值为 740 BP。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Table 1 脚注 b",
+     "quote": "Directly dated;"
+    },
+    {
+     "claim": "论文摘要称萨兰戈个体的年代跨度约为 2,300 至 740 BP。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "摘要",
+     "quote": "spanning ∼2,300 to ∼740 years before present"
+    },
+    {
+     "claim": "SLG-27B 的线粒体单倍群为 A2（表 1）。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Results，「Ancient DNA recovery and authentication」段；Table 1 说明文字",
+     "quote": "Mitochondrial haplotypes for all individuals fall within lineages common among Indigenous populations of the Americas, including subclades of haplogroups A2, B2, and D1"
+    },
+    {
+     "claim": "萨兰戈遗址位于厄瓜多尔中部沿海。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Results，「Ancient DNA recovery and authentication」段",
+     "quote": "at the site of Salango on Ecuador's central coast"
+    }
+   ],
+   "_gaps": [
+    "论文正文未给出遗址坐标，未写 geometries。",
+    "740 BP 为单一数值，正文未给区间；older_bp 与 younger_bp 取同一值，主程可按补充表 S2 修正。"
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-asia-africa-americas.json）",
+    "verdict": "pass",
+    "final": "主程终审",
+    "changes": [],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-salango-slg-9b",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "萨兰戈 SLG-9B 号个体",
+   "scientific_name": null,
+   "summary": "厄瓜多尔萨兰戈遗址出土的婴儿个体，按考古文化分期约 2,300 BP，线粒体单倍群为 D1。",
+   "body": "SLG-9B 是萨兰戈 Calle 22 墓丘 Context 339 中的一名 6–9 个月大的婴儿，属于 Very Early Guangala 阶段。论文表 1 将其年代标注为文化分期（culturally dated），约 2,300 BP，并非直接测年。论文报告其线粒体单倍群为 D1。",
+   "older_bp": 2300,
+   "younger_bp": 2300,
+   "data": {
+    "aliases": [
+     "SLG-9B",
+     "Salango SLG-9B"
+    ],
+    "date_text": "考古文化分期，论文表 1 标注为 culturally dated，约 2,300 BP；并非直接放射性碳测年。",
+    "regions": [
+     "厄瓜多尔",
+     "萨兰戈遗址（沿海）"
+    ],
+    "references": [
+     {
+      "citation": "Lindo, J. et al. (2026). Ancient Ecuadorian genomes reveal millennia of genetic continuity on the Pacific Coast of South America. PNAS Nexus.",
+      "url": "https://doi.org/10.1093/pnasnexus/pgag323",
+      "doi": "10.1093/pnasnexus/pgag323"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "stratigraphic",
+     "mtDNA": "D1"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "SLG-9B 的年代为文化分期，约 2,300 BP（表 1 脚注 a）。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Table 1 脚注 a",
+     "quote": "Culturally dated."
+    },
+    {
+     "claim": "Very Early Guangala 阶段约为 2,300 BP，SLG-9B 属于该阶段。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Results，「Ancient DNA recovery and authentication」段",
+     "quote": "the Very Early Guangala (ca. 2,300 BP), Early Guangala (ca. 1,900 BP), and Early Late Manteño (ca. 740 BP) phases"
+    },
+    {
+     "claim": "SLG-9B 为 Context 339 中一名 6–9 个月大的婴儿。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Methods，「Archeological context」段",
+     "quote": "Sample SLG-9B belonged to Context 339, an infant of 6–9 months"
+    },
+    {
+     "claim": "SLG-9B 的线粒体单倍群为 D1（表 1）。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Results，「Ancient DNA recovery and authentication」段；Table 1 说明文字",
+     "quote": "Mitochondrial haplotypes for all individuals fall within lineages common among Indigenous populations of the Americas, including subclades of haplogroups A2, B2, and D1"
+    },
+    {
+     "claim": "萨兰戈遗址位于厄瓜多尔中部沿海。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Results，「Ancient DNA recovery and authentication」段",
+     "quote": "at the site of Salango on Ecuador's central coast"
+    }
+   ],
+   "_gaps": [
+    "论文正文未给出遗址坐标，未写 geometries。",
+    "文化分期年代无校准区间，older_bp 与 younger_bp 取同一值。"
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-asia-africa-americas.json）",
+    "verdict": "pass",
+    "final": "主程终审",
+    "changes": [],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-salango-slg-12b",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "萨兰戈 SLG-12B 号个体",
+   "scientific_name": null,
+   "summary": "厄瓜多尔萨兰戈遗址出土的婴儿个体，按考古文化分期约 2,300 BP，线粒体单倍群为 A2。",
+   "body": "SLG-12B 与 SLG12A 同出自 Calle 22 墓丘的 Context 369，是一名 6–9 个月大的婴儿，属于 Very Early Guangala 阶段。论文表 1 将其年代标注为文化分期，约 2,300 BP，并非直接测年。论文报告其线粒体单倍群为 A2。",
+   "older_bp": 2300,
+   "younger_bp": 2300,
+   "data": {
+    "aliases": [
+     "SLG-12B",
+     "Salango SLG-12B"
+    ],
+    "date_text": "考古文化分期，论文表 1 标注为 culturally dated，约 2,300 BP；并非直接放射性碳测年。",
+    "regions": [
+     "厄瓜多尔",
+     "萨兰戈遗址（沿海）"
+    ],
+    "references": [
+     {
+      "citation": "Lindo, J. et al. (2026). Ancient Ecuadorian genomes reveal millennia of genetic continuity on the Pacific Coast of South America. PNAS Nexus.",
+      "url": "https://doi.org/10.1093/pnasnexus/pgag323",
+      "doi": "10.1093/pnasnexus/pgag323"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "stratigraphic",
+     "mtDNA": "A2"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "SLG-12B 的年代为文化分期，约 2,300 BP（表 1 脚注 a）。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Table 1 脚注 a",
+     "quote": "Culturally dated."
+    },
+    {
+     "claim": "Very Early Guangala 阶段约为 2,300 BP。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Results，「Ancient DNA recovery and authentication」段",
+     "quote": "the Very Early Guangala (ca. 2,300 BP), Early Guangala (ca. 1,900 BP), and Early Late Manteño (ca. 740 BP) phases"
+    },
+    {
+     "claim": "SLG-12B 与 SLG12A 出自 Context 369，为一名 6–9 个月大的婴儿。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Methods，「Archeological context」段",
+     "quote": "Samples SLG12A and SLG12B came from Context 369, an infant also of 6–9 months"
+    },
+    {
+     "claim": "SLG-12B 的线粒体单倍群为 A2（表 1）。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Results，「Ancient DNA recovery and authentication」段；Table 1 说明文字",
+     "quote": "Mitochondrial haplotypes for all individuals fall within lineages common among Indigenous populations of the Americas, including subclades of haplogroups A2, B2, and D1"
+    },
+    {
+     "claim": "萨兰戈遗址位于厄瓜多尔中部沿海。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Results，「Ancient DNA recovery and authentication」段",
+     "quote": "at the site of Salango on Ecuador's central coast"
+    }
+   ],
+   "_gaps": [
+    "论文正文未给出遗址坐标，未写 geometries。",
+    "文化分期年代无校准区间，older_bp 与 younger_bp 取同一值。"
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-asia-africa-americas.json）",
+    "verdict": "pass",
+    "final": "主程终审",
+    "changes": [],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-salango-slg-33b",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "萨兰戈 SLG-33B 号个体",
+   "scientific_name": null,
+   "summary": "厄瓜多尔萨兰戈遗址出土的个体，按考古文化分期约 1,900 BP，线粒体单倍群为 B2。",
+   "body": "SLG-33B 属于萨兰戈遗址的 Early Guangala 阶段，处在论文所列三个文化阶段的中间时段。论文表 1 将其年代标注为文化分期，约 1,900 BP，并非直接测年。论文报告其线粒体单倍群为 B2。",
+   "older_bp": 1900,
+   "younger_bp": 1900,
+   "data": {
+    "aliases": [
+     "SLG-33B",
+     "Salango SLG-33B"
+    ],
+    "date_text": "考古文化分期，论文表 1 标注为 culturally dated，约 1,900 BP；并非直接放射性碳测年。",
+    "regions": [
+     "厄瓜多尔",
+     "萨兰戈遗址（沿海）"
+    ],
+    "references": [
+     {
+      "citation": "Lindo, J. et al. (2026). Ancient Ecuadorian genomes reveal millennia of genetic continuity on the Pacific Coast of South America. PNAS Nexus.",
+      "url": "https://doi.org/10.1093/pnasnexus/pgag323",
+      "doi": "10.1093/pnasnexus/pgag323"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "stratigraphic",
+     "mtDNA": "B2"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "SLG-33B 的年代为文化分期，约 1,900 BP（表 1 脚注 a）。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Table 1 脚注 a",
+     "quote": "Culturally dated."
+    },
+    {
+     "claim": "Early Guangala 阶段约为 1,900 BP。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Results，「Ancient DNA recovery and authentication」段",
+     "quote": "the Very Early Guangala (ca. 2,300 BP), Early Guangala (ca. 1,900 BP), and Early Late Manteño (ca. 740 BP) phases"
+    },
+    {
+     "claim": "SLG-33B 的线粒体单倍群为 B2（表 1）。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Results，「Ancient DNA recovery and authentication」段；Table 1 说明文字",
+     "quote": "Mitochondrial haplotypes for all individuals fall within lineages common among Indigenous populations of the Americas, including subclades of haplogroups A2, B2, and D1"
+    },
+    {
+     "claim": "萨兰戈遗址位于厄瓜多尔中部沿海。",
+     "doi": "10.1093/pnasnexus/pgag323",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13711318/fullTextXML",
+     "locator": "Results，「Ancient DNA recovery and authentication」段",
+     "quote": "at the site of Salango on Ecuador's central coast"
+    }
+   ],
+   "_gaps": [
+    "论文正文未给出遗址坐标，未写 geometries。",
+    "文化分期年代无校准区间，older_bp 与 younger_bp 取同一值。"
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-asia-africa-americas.json）",
+    "verdict": "pass",
+    "final": "主程终审",
+    "changes": [],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-capelinha-luzio",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "卡佩利尼亚 ‘Luzio’ 号个体",
+   "scientific_name": null,
+   "summary": "巴西东南部河岸贝丘卡佩利尼亚（Capelinha）出土的男性个体，直接测年约 10,400 BP。",
+   "body": "‘Luzio’ 是巴西东南部河岸贝丘卡佩利尼亚（Capelinha）出土的男性个体，论文称其直接测年约为 10,400 年前（BP）。论文以校准年代均值的四舍五入值为个体命名，因此该数值是校准均值的近似。",
+   "older_bp": 10400,
+   "younger_bp": 10400,
+   "data": {
+    "aliases": [
+     "Luzio",
+     "Capelinha_10400BP"
+    ],
+    "date_text": "直接放射性碳测年，论文正文称约 10,400 yr BP；论文以校准年代均值四舍五入命名，未给出校准区间。",
+    "regions": [
+     "巴西东南部",
+     "卡佩利尼亚（Capelinha）贝丘"
+    ],
+    "references": [
+     {
+      "citation": "Ferraz, T. et al. (2023). Genomic history of coastal societies from eastern South America. Nature Ecology & Evolution 7, 1315–1330.",
+      "url": "https://doi.org/10.1038/s41559-023-02114-9",
+      "doi": "10.1038/s41559-023-02114-9"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "‘Luzio’ 为直接测年的男性个体，论文称约 10,400 yr BP。",
+     "doi": "10.1038/s41559-023-02114-9",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML",
+     "locator": "Introduction（引言第一段）",
+     "quote": "a male individual directly dated to ~10,400 years before present (yr bp"
+    },
+    {
+     "claim": "论文以校准年代均值四舍五入命名分析个体。",
+     "doi": "10.1038/s41559-023-02114-9",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML",
+     "locator": "Introduction（引言第一段，括号内说明）",
+     "quote": "we identify all analysed individuals by rounding the mean calibrated age in years bp"
+    },
+    {
+     "claim": "Capelinha 为河岸贝丘，该男性个体的遗存在此出土并被基因组分析。",
+     "doi": "10.1038/s41559-023-02114-9",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10406606/fullTextXML",
+     "locator": "Introduction（引言第一段）；Results，「Early Holocene hunter-gatherer radiation」段",
+     "quote": "a skeleton buried in the riverine shellmound of Capelinha genetically analysed here"
+    }
+   ],
+   "_gaps": [
+    "论文正文只有「数据集中所有男性均属 Q1b」的泛指陈述，没有对该个体的明确单倍群，故不写 yDNA；待核对补充数据 1。",
+    "论文正文未给出遗址坐标，未写 geometries。",
+    "未给出校准区间，older_bp 与 younger_bp 取同一近似值。"
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-asia-africa-americas.json）",
+    "verdict": "corrected",
+    "final": "主程终审",
+    "changes": [
+     "删除依据泛指陈述的 yDNA Q1b 及相关正文与证据",
+     "作者改为 Ferraz, T.，补卷页 7, 1315–1330"
+    ],
+    "status": "local draft, not imported"
+   }
+  },
+  {
+   "id": "ancient-sample-great-brak-river-cave",
+   "kind": "ancient-sample",
+   "category_id": null,
+   "name": "大布拉克河洞个体",
+   "scientific_name": null,
+   "summary": "南非大布拉克河洞出土的全基因组个体，校准年代约 2,355–2,310 cal BP，Y 染色体属于 A1b1b2a。",
+   "body": "大布拉克河洞（Great Brak River Cave）个体是论文详细研究的七个南非完整古基因组之一。论文在 ROH 分析中以 2,355–2,310 cal. bp 指代 Great Brak River 个体，并称该类群个体的 Y 染色体属于 A1b1b2a 单倍群，这一谱系在现代 Khoe-San 人群中也较常见。",
+   "older_bp": 2355,
+   "younger_bp": 2310,
+   "data": {
+    "aliases": [
+     "Great Brak River Cave",
+     "Great Brak River"
+    ],
+    "date_text": "校准年代 2,355–2,310 cal. bp；论文正文以 Great Brak River 个体指代，测年为论文 Methods 所述的 AMS 放射性碳测年。",
+    "regions": [
+     "南非"
+    ],
+    "references": [
+     {
+      "citation": "Jakobsson, M. et al. (2025). Homo sapiens-specific evolution unveiled by ancient southern African genomes. Nature.",
+      "url": "https://doi.org/10.1038/s41586-025-09811-4",
+      "doi": "10.1038/s41586-025-09811-4"
+     }
+    ],
+    "ancient_sample": {
+     "ageBasis": "calibrated-14c",
+     "yDNA": "A1b1b2a"
+    }
+   },
+   "_evidence": [
+    {
+     "claim": "Great Brak River 个体的校准年代为 2,355–2,310 cal. bp（正文 ROH 分析段）。",
+     "doi": "10.1038/s41586-025-09811-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12872451/fullTextXML",
+     "locator": "正文，ROH 分析段（Extended Data Fig. 4 相关段）",
+     "quote": "in particular the Great Brak River (2,355–2,310 cal. bp"
+    },
+    {
+     "claim": "论文对 20 个人骨样本进行了 AMS 放射性碳测年。",
+     "doi": "10.1038/s41586-025-09811-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12872451/fullTextXML",
+     "locator": "Methods，「Radiocarbon dating」小节",
+     "quote": "In total, 20 human remains were sampled for accelerator mass spectrometry (AMS) radiocarbon dating"
+    },
+    {
+     "claim": "Great Brak River Cave 个体为论文详细研究的七个完整古基因组之一。",
+     "doi": "10.1038/s41586-025-09811-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12872451/fullTextXML",
+     "locator": "Fig. 1 图注",
+     "quote": "The seven complete ancient genomes from southern Africa (Matjes River 1, 3 and 11, Great Brak River Cave"
+    },
+    {
+     "claim": "Great Brak River Cave 个体的 Y 染色体属于 A1b1b2a 单倍群。",
+     "doi": "10.1038/s41586-025-09811-4",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12872451/fullTextXML",
+     "locator": "正文，Y 染色体单倍群段（Ancient southern African ancestry 相关段）",
+     "quote": "carried a Y chromosome with haplogroup A1b1b2a, which is also common among modern-day Khoe-San individuals"
+    }
+   ],
+   "_gaps": [
+    "论文正文未给出遗址坐标，未写 geometries。",
+    "正文 ROH 段的 Great Brak River 个体与 Y 单倍群段的 Great Brak River Cave 个体，依据论文同一命名推定为同一个体，主程应以补充表核对。"
+   ],
+   "_review": {
+    "batch": "2026-12-08",
+    "checker": "Haiku 核对员（review-oa-asia-africa-americas.json）",
+    "verdict": "pass",
+    "final": "主程终审",
+    "changes": [],
+    "status": "local draft, not imported"
+   }
+  }
+ ],
+ "_held": [
+  {
+   "name": "洛卡多苏因（Loca do Suin_9100BP，Ferraz et al. 2023）",
+   "reason": "核对员指出：9,100 是校准年代均值的近似，但正文未说明该个体是本文新测、引自既有研究还是未直接测年（Methods：23 个新测、7 个引用、4 个未直接测年），ageBasis 无法确定。终审暂不写入，待核对补充数据 1。"
+  }
+ ],
+ "_rejected": [
+  {
+   "name": "Afalou Bou Rhummel I13901（阿尔及利亚）",
+   "reason": "表 1 中该个体无直接测年（C14 Date 为 N/A，>10000 BP）；正文称其年代为依据遗传和考古背景的估计。核实不到单独的直接年代，整条放弃。"
+  },
+  {
+   "name": "杜卡内特-埃尔库蒂法 I22862",
+   "reason": "表 1 中为 N/A（~7050 BP），即估计值，并非直接测年；按规则不写入。"
+  },
+  {
+   "name": "Mentesh Tepe 个体（PMC10039893，Commun Biol 2023）",
+   "reason": "可读全文中只给出新石器 Shomu-Shulaveri 时期的文化背景，未给出个体级放射性碳或其他测年数值；mtDNA（U7、K1、U1a1）与各个体的对应关系也未在可读正文中逐一写明。无法满足每条至少一个年代的要求，整体放弃。"
+  },
+  {
+   "name": "Lapita 个体 I1368、I1369、I1370 与 Tonga CP30/SK10（Skoglund et al. 2016，PMC5515717）",
+   "reason": "扩展数据表 1 给出校准年代，但正文与表中未给出单倍群（仅记录性别为 F），不满足每条须有单倍群的要求。"
+  },
+  {
+   "name": "Shomura、Neshiko 11、Neshiko 13、Neshiko 16（北部九州弥生个体，Sci Rep 2026，PMC12873284）",
+   "reason": "正文给出的个体年代为 cal BC 区间（如 506–184 cal BC），规则只允许换算 ka 或 years ago，本批不自行换算为 BP，故未写入。"
+  },
+  {
+   "name": "LMCM1、LMCM2（Loyang Mendale Cave，iScience 2026，PMC13196391）",
+   "reason": "正文给出 cal BP 区间（1,818–1,622；3,442–3,253），但正文未给出单倍群，单倍群仅可能见于补充表。"
+  },
+  {
+   "name": "IY1（绳文）与 DO（弥生）（PNAS 2026，PMC13416418）",
+   "reason": "正文与表 1 给出 cal BP 年代，但正文未写出线粒体或 Y 单倍群字母，无法核实。"
+  },
+  {
+   "name": "JA13A、JA13B（Jauranga 墓葬，Nasca 时期，PMC13778566）",
+   "reason": "年代为 325–440 CE 的考古分期，不是 BP 年代；正文未给出单倍群。"
+  },
+  {
+   "name": "MA-1（Mal'ta，Raghavan et al. 2014，PMC4105016）",
+   "reason": "Europe PMC 全文接口持续返回 500 错误，且检索元数据标注为非开放获取，不符合本批出处要求。"
+  },
+  {
+   "name": "Oakhurst 个体（Gretzinger et al. 2024，PMC11541196）",
+   "reason": "个体级年代与单倍群见补充表 1，正文仅给出总体年代范围（约 10,000–1,300 cal BP）和部分单倍群描述。"
+  },
+  {
+   "name": "Matjes River 6、Matjes River 1 等（Jakobsson et al. 2025，PMC12872451）",
+   "reason": "Matjes River 6 的 Y 单倍群见正文，但正文未给其个体年代；Matjes River 1 的年代见正文，但正文未给其个体级单倍群。两者均不满足同时具备的条件，故未写入（Great Brak River 个体已收录）。"
+  },
+  {
+   "name": "2/SE I（沙姆拉卡，Lipson et al. 2020，PMC8386425）",
+   "reason": "作者认为其直接测年结果为异常值，正文仅保留颞骨样本结果，不宜据此写入年代。"
+  },
+  {
+   "name": "Xisima 个体（商代，PMC12770819）",
+   "reason": "个体级线粒体与 Y 单倍群只在补充表 S1b 中，正文仅给出计数。"
+  },
+  {
+   "name": "Argentina 个体 LagunadelosPampas_10000BP、PeñasdelasTrampas1.1_8800BP、JesusMaria_8500BP（PMC12747222）",
+   "reason": "正文给出年代，但未给出个体级单倍群。"
+  }
+ ],
+ "_gaps": [
+  "所有 10 条都没有 geometries：可读全文（正文与表）中未给出洛施布尔、斯图加特、纳尔奇克、杰巴、杜卡内特-埃尔库蒂法、赫格拉的遗址坐标；补充表 S1 未能在本次可读的全文中核对，故不写坐标。",
+  "洛施布尔个体的 mtDNA：正文只写 Loschbour 与 Motala 个体的 mtDNA 为 U5 或 U2，未给出该个体的唯一单倍群，故不写 mtDNA 键。",
+  "斯图加特个体与纳尔奇克 42 号墓个体：正文未给出该个体单独的测年数值，年代为线形陶文化或墓地的考古背景区间，ageBasis 写为 stratigraphic。",
+  "Lipson 等 2025 的 PMC 版本为 NIH 作者稿（NIHMS），表 1 标注为 TO BECOME EXTENDED DATA，出版版的数字需要与之复核。",
+  "表 1 未注明校准区间的概率水平，date_text 中已如实写明。",
+  "Lazaridis 等 2016（PMC5003663，近东农业起源）与 2017（PMC5565772，米诺斯与迈锡尼）的 fullTextXML 接口返回 500 或空内容，未能读取，因此未纳入本批。",
+  "洛施布尔的 cal BC 区间按 BP = BC + 1950 写为 cal BP，属于单位换算，未重新校准；其余 cal BP 区间均为论文原值。",
+  "本批目标为 8–10 条，实际写入 8 条，来自 4 篇开放获取论文（Lipson et al. 2020；Lindo et al. 2026；Ferraz et al. 2023；Jakobsson et al. 2025）。亚洲大陆、大洋洲的个体级年代与单倍群在已检索的开放获取全文中多数只出现在补充表，未能达到条目要求。",
+  "所有条目的论文正文均未给出遗址坐标，因此均未写 geometries。",
+  "Salango 系列（SLG-27B、SLG-9B、SLG-12B、SLG-33B）的 mtDNA 单倍群依据表 1，而表 1 的单倍群字母在正文中仅以“A2、B2 和 D1 亚支”一句概括，表内单元格以主程核对补充表为准。",
+  "Lindo et al. (2026) 的卷、页未在全文 XML 中确认，citation 中未写卷页。"
+ ]
+}

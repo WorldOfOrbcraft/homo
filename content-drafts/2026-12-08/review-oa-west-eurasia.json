@@ -1,0 +1,170 @@
+{
+  "reviewed": "pack-oa-west-eurasia.json",
+  "items": [
+    {
+      "id": "ancient-sample-loschbour",
+      "verdict": "pass",
+      "checks": [
+        {"field": "data.date_text / older_bp / younger_bp", "draft": "AMS 放射性碳测年 7,205 ± 50 BP（OxA-7738）；校准 6,220–5,990 cal BC 换算为 8,170–7,940 cal BP", "source": "Lazaridis 2014, Online Methods「Archeological context, sampling and DNA extraction」: AMS radiocarbon dated to 7,205 ± 50 years before present (OxA-7738; 6,220-5,990 cal BC)。BC 换算正确（6220 BC = 8170 BP，5990 BC = 7940 BP）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"},
+        {"field": "summary / body 发掘信息（1935，卢森堡黑芬根洛施布尔岩棚，男性骨骼）", "draft": "男性骨骼，1935 年在卢森堡黑芬根洛施布尔岩棚发掘", "source": "Online Methods: The Loschbour sample stems from a male skeleton excavated in 1935 at the Loschbour rock shelter in Heffingen, Luxembourg.", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"},
+        {"field": "ancient_sample.yDNA", "draft": "I", "source": "Results（Y 染色体段落，SI5）: Loschbour and five Motala individuals are male (SI5) and belong to Y-chromosome haplogroup I。点名到该个体，且原句跨行，逐字核对通过", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"},
+        {"field": "ancient_sample.ageBasis", "draft": "calibrated-14c", "source": "直接 AMS 测年（同上 Methods 段）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"},
+        {"field": "summary「狩猎采集者」", "draft": "男性狩猎采集者", "source": "Results: \"Loschbour\" (22-fold), an ~8,000 year old skeleton from the Loschbour rock shelter in Luxembourg, discovered in the context of hunter-gatherer artifacts", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"},
+        {"field": "data.ancient_sample.mtDNA（未写，正确）", "draft": "不写 mtDNA", "source": "原文只写 Loschbour and all Motala individuals have the U5 or U2 haplogroups（群体级陈述），未给唯一单倍群，不写是正确的", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"},
+        {"field": "references[0].citation", "draft": "Lazaridis, I. et al. (2014). ... Nature 513, 409–413.", "source": "XML 元数据：Nature volume 513, fpage 409, lpage 413；DOI 10.1038/nature13673", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"},
+        {"field": "_evidence 4 条 quote", "draft": "三条 quote 与 claim", "source": "逐字比对通过（跨行处已按行拼接，原文无额外字符）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"}
+      ],
+      "corrections": {},
+      "remove": [],
+      "notes": "全部核对通过。geometries 缺失、mtDNA 未写均与 _gaps 一致。注意：所附 quote 中 Loschbour 段落的 locator 写的是 Results 的 Y 染色体段，与 Methods 段分开，已分别标注。"
+    },
+    {
+      "id": "ancient-sample-stuttgart",
+      "verdict": "corrected",
+      "checks": [
+        {"field": "summary / body 发掘信息（1982，维森豪泽霍夫，女性）", "draft": "1982 年在德国斯图加特-米尔豪森维森豪泽霍夫遗址发掘的女性骨骼", "source": "Online Methods: The Stuttgart sample was taken from a female skeleton excavated in 1982 at the site Viesenhäuser Hof, Stuttgart-Mühlhausen, Germany.", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"},
+        {"field": "body「据随葬陶器」", "draft": "论文据随葬陶器将其归入线形陶文化", "source": "原文为 It was attributed to the Linearbandkeramik (5,500-4,800 BC) through associated pottery artifacts。原文是「伴出（associated）陶器」，没有说明是随葬品。", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"},
+        {"field": "data.date_text / older_bp / younger_bp", "draft": "线形陶文化 5,500–4,800 BC 换算为 7,450–6,750 BP，考古背景年代，由遗址地层放射性碳测年佐证", "source": "同上: the Linearbandkeramik (5,500-4,800 BC) ... the chronology was corroborated by radiocarbon dating of the stratigraphy。换算正确（5500 BC = 7450 BP，4800 BC = 6750 BP）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"},
+        {"field": "ancient_sample.ageBasis", "draft": "stratigraphic", "source": "无该个体的直接测年，年代依据陶器文化与地层测年，属 stratigraphic 性质，与草稿如实写明的一致", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"},
+        {"field": "ancient_sample.mtDNA", "draft": "T2", "source": "Results（mtDNA 段，SI4）: Stuttgart has mtDNA haplogroup T2, typical of Neolithic Europeans。点名该个体", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"},
+        {"field": "body「T2 是新石器时代欧洲人的典型单倍群」", "draft": "并称 T2 是新石器时代欧洲人的典型单倍群", "source": "同一句 typical of Neolithic Europeans", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"},
+        {"field": "references[0].citation", "draft": "Lazaridis, I. et al. (2014) ... Nature 513, 409–413.", "source": "同洛施布尔条目", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"},
+        {"field": "_evidence 3 条 quote", "draft": "三条 quote", "source": "逐字比对通过", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4170574/fullTextXML"}
+      ],
+      "corrections": {
+        "body": "斯图加特个体（Stuttgart）是 1982 年在德国斯图加特-米尔豪森的维森豪泽霍夫（Viesenhäuser Hof）遗址发掘的一具女性骨骼。论文据遗址的伴出陶器将其归入线形陶文化（Linearbandkeramik），并称年代由遗址地层的放射性碳测年佐证。论文报告其 mtDNA 属于 T2 单倍群，并称 T2 是新石器时代欧洲人的典型单倍群。"
+      },
+      "remove": [],
+      "notes": "唯一需修正的是「随葬陶器」改为「伴出陶器」，原文未说随葬。其余数值、单倍群、引文、quote 均通过。"
+    },
+    {
+      "id": "ancient-sample-nalchik-grave-42",
+      "verdict": "corrected",
+      "checks": [
+        {"field": "body / summary 墓地与墓葬信息（1929 年，121 座墓葬，北高加索最早的埃涅奥利特集体墓地）", "draft": "1929 年发掘；北高加索最早的埃涅奥利特集体墓地，共 121 座墓葬", "source": "Introduction（Zhur 2024）: the earliest (c. 5000/4800 cal. BC) collective (121 burials) Eneolithic burial ground in the North Caucasus. Excavated in 1929, the cemetery was located on the border between the foothills of the central North Caucasus and the Fore-Caucasian edge of the Eurasian steppe.", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML"},
+        {"field": "body 行政位置（俄罗斯卡巴尔达-巴尔卡尔共和国）", "draft": "俄罗斯卡巴尔达-巴尔卡尔共和国", "source": "Methods/Archaeological 段: located within the limits of the city of Nalchik (Republic of Kabardino-Balkaria, Russia)", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML"},
+        {"field": "body 个体身份（42 号墓，样本号 NL1.2.2，男性）", "draft": "42 号墓，样本号 NL1.2.2，男性", "source": "Introduction 末段: we present the results of the genome-wide analysis of the individual from grave 42 at the Nalchik cemetery; Results: NL1.2.2 aDNA fragments ... The data suggested that the genome belonged to a man", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML"},
+        {"field": "ancient_sample.mtDNA", "draft": "T2c1a1", "source": "Results（Genome-wide sequencing and analysis of the uniparentally inherited markers）: his mitochondrial haplogroup was T2c1a1，针对该个体", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML"},
+        {"field": "ancient_sample.yDNA", "draft": "R1b1", "source": "同上: the Y chromosome haplogroup was R1b1 (R-L1068/etc)", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML"},
+        {"field": "body「论文未给出该个体单独的放射性碳年代」", "draft": "论文未给出该个体单独的放射性碳年代", "source": "全文未出现 BP 或 14C 日期（已检索）；仅有墓地年代 c. 5000/4800 cal. BC", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML"},
+        {"field": "body / data.date_text「其年代依据墓地的考古背景给出」", "draft": "年代依据墓地的考古背景给出（date_text：依据考古背景）", "source": "原文仅写墓地为 earliest (c. 5000/4800 cal. BC) collective Eneolithic burial ground，没有说明年代依据是考古背景、墓葬形制还是其他。「依据考古背景」是草稿的推断，原文未写", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML"},
+        {"field": "data.date_text 换算 6,950–6,750 BP", "draft": "c. 5000/4800 cal. BC 换算为 6,950–6,750 BP", "source": "5000 BC = 6950 BP，4800 BC = 6750 BP，换算正确", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML"},
+        {"field": "ancient_sample.ageBasis", "draft": "stratigraphic", "source": "无个体级测年，年代是墓地的年代。按规则只能用 stratigraphic 或 editorial，枚举中没有 editorial，stratigraphic 可以接受，但草稿应如实说明年代是墓地层面的", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML"},
+        {"field": "references[0].citation", "draft": "Zhur, K.V. et al. (2024). Human DNA from the oldest Eneolithic cemetery in Nalchik points the spread of farming from the Caucasus to the Eastern European steppes. iScience 27, 110963.", "source": "XML 元数据：Zhur K.V. 为第一作者；iScience volume 27，elocation-id 110963；DOI 10.1016/j.isci.2024.110963；题目一致", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML"},
+        {"field": "_evidence 4 条 quote", "draft": "四条 quote", "source": "逐字比对通过（脚本匹配，全文 XML）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11576401/fullTextXML"}
+      ],
+      "corrections": {
+        "body": "纳尔奇克 42 号墓个体（样本号 NL1.2.2）是 1929 年发掘的纳尔奇克墓地（俄罗斯卡巴尔达-巴尔卡尔共和国）中一名男性的遗骸。该墓地被论文称为北高加索最早的埃涅奥利特（Eneolithic）集体墓地，共 121 座墓葬。论文报告该个体 mtDNA 属于 T2c1a1，Y 染色体属于 R1b1；论文将墓地年代写作 c. 5000/4800 cal. BC，但未给出该个体单独的放射性碳年代，也未说明该年代的依据。",
+        "data.date_text": "原文墓地年代写作 c. 5000/4800 cal. BC，未说明测年依据，并非该个体的直接测年；按 BP = BC + 1950 写为 6,950–6,750 BP。"
+      },
+      "remove": [],
+      "notes": "身份、单倍群、墓地信息和引文均通过。需修正「依据墓地的考古背景」这一推断，原文没有写依据。fullTextXML 首次下载返回 500 错误页，重试后成功，本次核对使用的是重试得到的全文。"
+    },
+    {
+      "id": "ancient-sample-djebba-i20824",
+      "verdict": "corrected",
+      "checks": [
+        {"field": "data.date_text / older_bp / younger_bp", "draft": "直接放射性碳测年校准区间 8178–8026 cal BP", "source": "Table 1（表格，Radiocarbon dates and uniparental markers）: I20824 | Djebba | 8178–8026 cal BP | U6a3+185 | Female（表格逐格核对）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "data.ancient_sample.mtDNA", "draft": "U6a3+185", "source": "Table 1 同一行", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "body 性别（女性）", "draft": "女性个体", "source": "Table 1 同一行: Female", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "body 遗址（突尼斯西北部杰巴）", "draft": "突尼斯西北部杰巴（Djebba）遗址", "source": "Methods，Djebba (Tunisia) 小节: The shelter of Djebba is located on the Goraa plateau (900 m above sea level) in the Haut Tell (Northwestern Tunisia", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "body「杰巴两名个体与同期西马格里布群体来自同一本土来源」", "draft": "论文称杰巴两名个体与同期西马格里布群体来自同一本土来源", "source": "Discussion 首段: The two newly sampled individuals from Djebba (Tunisia), and one from ABR (Algeria), derive from the same indigenous source。原文是杰巴两名新测个体加阿尔及利亚 ABR 的一名个体，并非「同期西马格里布群体」。原文也没有写「同期」", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "ancient_sample.ageBasis", "draft": "calibrated-14c", "source": "Table 1 为直接 14C 测年（Radiocarbon dating 段：AMS at Penn State / UGA）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "references[0].citation", "draft": "Lipson, M. et al. (2025). High continuity of forager ancestry in the Neolithic of the eastern Maghreb. Nature 641, 925.", "source": "XML 元数据：题目一致，Nature volume 641，fpage 925；DOI 10.1038/s41586-025-08699-4", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "_evidence 1 条 quote（表格行）", "draft": "I20824 | Djebba | 8178–8026 cal BP | U6a3+185 | Female", "source": "表格单元格与草稿完全一致；其中 | 为表格列分隔符，非原文字符。注意该 PMC 版本为 NIHMS 作者稿", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "_evidence 3 条 claim「杰巴两名个体与西马格里布同期群体来自同一本土来源」", "draft": "杰巴两名个体与西马格里布同期群体来自同一本土来源", "source": "同 body 那一条，需同样修正", "ok": false, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"}
+      ],
+      "corrections": {
+        "body": "I20824 是突尼斯西北部杰巴（Djebba）遗址的一名女性个体。论文表 1 给出其直接放射性碳测年的校准区间为 8178–8026 cal BP，mtDNA 属于 U6a3+185。论文称杰巴两名新测个体与阿尔及利亚 ABR 的一名个体来自同一本土来源。",
+        "_evidence[2].claim": "杰巴两名新测个体与阿尔及利亚 ABR 的一名个体来自同一本土来源。"
+      },
+      "remove": [],
+      "notes": "年代、单倍群、性别、遗址和引文均与原文一致。需修正「同期西马格里布群体」这一说法，原文说的是杰巴两名新测个体加 ABR 的一名个体。"
+    },
+    {
+      "id": "ancient-sample-djebba-i20825",
+      "verdict": "pass",
+      "checks": [
+        {"field": "data.date_text / older_bp / younger_bp", "draft": "直接放射性碳测年校准区间 7971–7800 cal BP", "source": "Table 1: I20825 | Djebba | 7971–7800 cal BP | U6a | E1b1b1a1", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "data.ancient_sample.mtDNA", "draft": "U6a", "source": "Table 1 同一行", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "data.ancient_sample.yDNA", "draft": "E1b1b1a1", "source": "Table 1 同一行；Results 遗传学段: Of the five males, four can be assigned to Y chromosome haplogroup E1b1b1a1 characteristic of northern Africa", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "body「E1b1b1a1 是北非具有代表性的 Y 单倍群」", "draft": "论文称 E1b1b1a1 是北非具有代表性的 Y 单倍群", "source": "同上 characteristic of northern Africa，有依据", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "body 遗址（杰巴，与 I20824 同遗址）", "draft": "与 I20824 同出于突尼斯西北部的杰巴遗址", "source": "Table 1 Site 列均为 Djebba；Methods Djebba 小节", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "ancient_sample.ageBasis", "draft": "calibrated-14c", "source": "直接 14C 测年", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "references[0]", "draft": "Lipson 2025, Nature 641, 925; DOI 10.1038/s41586-025-08699-4", "source": "同 I20824 条目，已核对", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"}
+      ],
+      "corrections": {},
+      "remove": [],
+      "notes": "全部核对通过。Y 单倍群的「北非特征」说法有原文支持。注意「男性」由 Y 单倍群存在推出，原文 Table 1 中该个体性别列未写 Female，与男性一致。"
+    },
+    {
+      "id": "ancient-sample-dek-i22580",
+      "verdict": "pass",
+      "checks": [
+        {"field": "data.date_text / older_bp / younger_bp", "draft": "直接测年校准区间 7161–6906 cal BP", "source": "Table 1: I22580 | DEK (1) | 7161–6906 cal BP | U6d | Female", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "data.ancient_sample.mtDNA", "draft": "U6d", "source": "Table 1 同一行", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "body「在杰巴个体之外，马格里布祖先比例最高，约 92%」", "draft": "在杰巴个体之外，该个体的马格里布祖先比例最高，约为 92%", "source": "Results（qpAdm 段）: Outside of Djebba, the highest proportion of Maghrebi ancestry in any individual was ~92% in I22580", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "body「新石器时代遗址」", "draft": "杜卡内特-埃尔库蒂法为新石器时代遗址", "source": "Methods，Doukanet el Khoutifa 小节: Doukanet el Khoutifa is a Neolithic site located on a series of superposed terraces", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "ancient_sample.ageBasis", "draft": "calibrated-14c", "source": "直接 14C 测年（Table 1 有 cal BP 区间）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "性别（女性）", "draft": "女性个体", "source": "Table 1: Female", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"}
+      ],
+      "corrections": {},
+      "remove": [],
+      "notes": "全部核对通过。注意 I22862（N/A，约 7050 BP）已在 _rejected 中排除，正确。"
+    },
+    {
+      "id": "ancient-sample-dek-i22866",
+      "verdict": "pass",
+      "checks": [
+        {"field": "data.date_text / older_bp / younger_bp", "draft": "直接测年校准区间 6828–6662 cal BP", "source": "Table 1: I22866 | DEK (2) | 6828–6662 cal BP | U5b2b1 | Female", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "data.ancient_sample.mtDNA", "draft": "U5b2b1", "source": "Table 1 同一行；Results 也写 I22866 (DEK2) carried mtDNA haplogroup U5b2b1", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "body「qpAdm 拟合为马格里布祖先与莱万特或欧洲农民祖先的混合」", "draft": "用 qpAdm 将其拟合为马格里布祖先与莱万特或欧洲农民祖先的混合", "source": "Results（qpAdm 段）: I22866 (DEK) can be fit with Maghrebi plus either Levantine (p = 0.76) or European farmer (p = 0.07) ancestry (or both)", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "body「DEK(2) 组」", "draft": "归入 DEK(2) 组", "source": "Table 1: DEK (2)", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "ancient_sample.ageBasis", "draft": "calibrated-14c", "source": "直接 14C 测年", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"}
+      ],
+      "corrections": {},
+      "remove": [],
+      "notes": "全部核对通过。qpAdm 的 p 值和模型表述与原文一致。"
+    },
+    {
+      "id": "ancient-sample-dek-i22867",
+      "verdict": "pass",
+      "checks": [
+        {"field": "data.date_text / older_bp / younger_bp", "draft": "直接测年校准区间 6888–6678 cal BP", "source": "Table 1: I22867 | DEK (2) | 6888–6678 cal BP | L3f1b+16292 | E1b1b1a1", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "data.ancient_sample.mtDNA", "draft": "L3f1b+16292", "source": "Table 1 同一行", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "data.ancient_sample.yDNA", "draft": "E1b1b1a1", "source": "Table 1 同一行", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "body「五名男性中有四名属于 E1b1b1a1，被认为具有北非特征」", "draft": "论文称五名男性中有四名属于 E1b1b1a1，该单倍群被认为具有北非特征", "source": "Results（uniparental markers）: Of the five males, four can be assigned to Y chromosome haplogroup E1b1b1a1 characteristic of northern Africa", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"}
+      ],
+      "corrections": {},
+      "remove": [],
+      "notes": "全部核对通过。"
+    },
+    {
+      "id": "ancient-sample-dek-i22577",
+      "verdict": "pass",
+      "checks": [
+        {"field": "data.date_text / older_bp / younger_bp", "draft": "直接测年校准区间 6400–6305 cal BP", "source": "Table 1: I22577 | DEK (2) | 6400–6305 cal BP | U6b | E1b1b1a1", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "data.ancient_sample.mtDNA", "draft": "U6b", "source": "Table 1 同一行", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "data.ancient_sample.yDNA", "draft": "E1b1b1a1", "source": "Table 1 同一行", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "body「在表 1 所列已测年的 DEK 个体中，它的年代最晚」", "draft": "在表 1 所列已测年的 DEK 个体中，它的年代最晚", "source": "Table 1 中已测年的 DEK 个体: I22580 7161–6906，I22866 6828–6662，I22867 6888–6678，I22577 6400–6305。6400–6305 为最晚，结论成立（I22862 为 N/A，不计）", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"}
+      ],
+      "corrections": {},
+      "remove": [],
+      "notes": "全部核对通过。"
+    },
+    {
+      "id": "ancient-sample-hergla-i22852",
+      "verdict": "pass",
+      "checks": [
+        {"field": "data.date_text / older_bp / younger_bp", "draft": "直接测年校准区间 5985–5754 cal BP", "source": "Table 1: I22852 | Hergla | 5985–5754 cal BP | R0a2 | T1a1a", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "data.ancient_sample.mtDNA", "draft": "R0a2", "source": "Table 1 同一行", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "data.ancient_sample.yDNA", "draft": "T1a1a", "source": "Table 1 同一行", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "body 遗址性质（上卡普萨开放式遗址，突尼斯东部海岸）", "draft": "赫格拉（Hergla，SHM-1）遗址，上卡普萨（Upper Capsian）开放式遗址，突尼斯东部海岸", "source": "Methods，Hergla (Tunisia) 小节: Hergla (SHM-1) is an Upper Capsian open-air site located in the Hammamet Gulf, on the Eastern Tunisian coast", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"},
+        {"field": "aliases「SHM-1」", "draft": "SHM-1", "source": "Methods 同上", "ok": true, "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12094895/fullTextXML"}
+      ],
+      "corrections": {},
+      "remove": [],
+      "notes": "全部核对通过。原文另有 UGAMS-72041 的 5030±35 BP 日期（未用于草稿，且原文标注为被排除的日期），草稿只用表 1 的 cal BP 区间，正确。"
+    }
+  ]
+}
