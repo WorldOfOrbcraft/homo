@@ -38,3 +38,5 @@
 .survey-frequencies{width:100%;border-collapse:collapse;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}
 .survey-frequencies caption{text-align:left;color:var(--color-muted);padding-bottom:6px}
 .survey-frequencies th,.survey-frequencies td{padding:6px 10px;border-bottom:1px solid var(--color-border)}
+
+.data-source-notice{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:40;max-width:min(560px,calc(100vw - 32px));margin:0;padding:6px 12px;border-radius:8px;background:#3b2a0c;color:#ffe2a8;border:1px solid #a67c2a;font-size:12px;line-height:1.5;text-align:center;pointer-events:none}

@@ -38,7 +38,7 @@ export default function App(){
   const [lineageOpen,setLineageOpen]=useState(false)
   const [seaOpen,setSeaOpen]=useState(false),[paleoEnabled,setPaleoEnabled]=useState(params.get('coasts')!=='0'),[coastSourceId,setCoastSourceId]=useState(params.get('coastSource')??'')
   const [mapSize,setMapSize]=useState(()=>({width:window.innerWidth,height:window.innerHeight}))
-  const [retry,setRetry]=useState(0),{data,error}=useCatalogue(retry)
+  const [retry,setRetry]=useState(0),{data,error,source:dataSource}=useCatalogue(retry)
   const [geographySources,setGeographySources]=useState<GeographySource[]>([]),[terrainEnabled,setTerrainEnabled]=useState(true),[coastEnabled,setCoastEnabled]=useState(true),[detailEnabled,setDetailEnabled]=useState(true),[geographyStatus,setGeographyStatus]=useState('正在加载全球地理数据…')
   const [age,setAge]=useState(()=>Math.max(MIN_AGE,Math.min(MAX_AGE,initialNumber('age',70000))))
   const [politicalOverride,setPoliticalOverride]=useState<boolean|null>(null)
@@ -49,7 +49,7 @@ export default function App(){
   const [politicalRequest]=useState(()=>new LatestRequest<{features:PoliticalFeature[];status:string}>())
   // Map sources are polled without validators; a body equal to the previous one keeps the previous array, so consumers compare by identity.
   // An empty first reply also keeps the initial empty array.
-  const [mapLayers]=useState(()=>new ConditionalResource<GeographySource[]>('/api/map-layers',{init:{cache:'no-store'},equals:(previous,next)=>JSON.stringify(previous)===JSON.stringify(next),createError:()=>new Error('Map sources unavailable'),parse:async response=>await response.json() as GeographySource[]}))
+  const [mapLayers]=useState(()=>new ConditionalResource<GeographySource[]>('/api/map-layers',{equals:(previous,next)=>JSON.stringify(previous)===JSON.stringify(next),createError:()=>new Error('Map sources unavailable'),parse:async response=>await response.json() as GeographySource[]}))
   const [projection,setProjection]=useState<ProjectionId>(()=>params.get('projection')==='orthographic'?'orthographic':params.get('projection')==='mercator'?'mercator':'equal-earth')
   const [qualityPreset,setQualityPreset]=useState<QualityPreset>('balanced')
   const quality=useMemo(()=>resolveQuality({preset:qualityPreset}),[qualityPreset])
@@ -70,10 +70,11 @@ export default function App(){
   const [focusSearch]=useState(()=>frameCoalesce(()=>searchInput.current?.focus()))
   const searchInput=useRef<HTMLInputElement>(null),readerTrigger=useRef<HTMLElement|null>(null)
   // A year is requested 200 ms after the last change; only the newest year's load is shown.
+  const revisionParam=data?.revision?'&rev='+encodeURIComponent(String(data.revision)):''
   const loadPolitical=useDebouncedCallback((politicalAge:number)=>{politicalRequest.run(signal=>politicalCache.get(politicalAge,async signal=>{
         const features:PoliticalFeature[]=[];let skipped=0,offset:number|null=0
         while(offset!==null){
-          const page:{features:PoliticalFeature[];nextOffset?:number|null}=await fetchJson(`/api/political-geometry?bp=${politicalAge}&bbox=-180,-90,180,90&offset=${offset}`,{signal,maximumBytes:12_000_000,validate:value=>{if(!Array.isArray((value as {features?:unknown})?.features))throw Error('Invalid page')}})
+          const page:{features:PoliticalFeature[];nextOffset?:number|null}=await fetchJson(`/api/political-geometry?bp=${politicalAge}&bbox=-180,-90,180,90&offset=${offset}${revisionParam}`,{signal,maximumBytes:12_000_000,validate:value=>{if(!Array.isArray((value as {features?:unknown})?.features))throw Error('Invalid page')}})
           for(const feature of page.features){try{features.push({...feature,geometry:forD3(feature.geometry)})}catch{skipped++}}
           offset=page.nextOffset??null
         }
@@ -89,9 +90,9 @@ export default function App(){
     loadPolitical(politicalAge)
     return()=>{loadPolitical.cancel();politicalRequest.cancel()}
   },[politicalEnabled,politicalAge,politicalCache,politicalRequest,loadPolitical])
-  // Map sources are polled every 30 s while the page is visible, and at once when it becomes visible again; overlapping runs join.
+  // Map sources are polled every 30 minutes while the page is visible, and at once when it becomes visible again; overlapping runs join.
   useEffect(()=>{
-    const poller=poll(async signal=>{const{value}=await mapLayers.refresh(signal);setGeographySources(previous=>previous.length||value.length?value:previous)},30000,{whenVisible:true,onError:()=>setGeographyStatus('地理数据目录暂不可用')})
+    const poller=poll(async signal=>{const{value}=await mapLayers.refresh(signal);setGeographySources(previous=>previous.length||value.length?value:previous)},1_800_000,{whenVisible:true,onError:()=>setGeographyStatus('地理数据目录暂不可用')})
     return()=>poller.stop()
   },[mapLayers])
   useEffect(()=>{
@@ -166,6 +167,7 @@ export default function App(){
     </div>}{groups.map(g=><label className="layer" key={g.id}><input type="checkbox" checked={!hidden.includes(g.id)} onChange={()=>setHidden(a=>a.includes(g.id)?a.filter(v=>v!==g.id):[...a,g.id])}/><i style={{background:g.color}}/><span>{g.label}</span><small>{(()=>{const coverage=sceneCoverage(data?.entities??[],g.kinds,age);return `${coverage.records} 条 · ${coverage.datedPlaces} 处年代位置 · ${coverage.undatedPlaces} 处仅定位`})()}</small></label>)}<p>古地形和古岸线随主时间轴更新，分别显示来源。金色岸线来自独立 RSL 模型，可能与 PaleoMIST 地形边界不同；灰线始终为现代参照。</p></section>}
     <CataloguePanel open={catalogueOpen} entities={listed} groups={groups} selected={selected} focus={focus} query={query} error={error} loading={!data} searchRef={searchInput} onQuery={setQuery} onFocus={setFocus} onSelect={choose} onClose={closeCatalogue} onRetry={retryCatalogue}/>
     <div hidden={!readerOpen}>{selected&&!entity?<aside className="reader" aria-label="资料加载"><header className="reader-toolbar"><strong>阅读资料</strong><button aria-label="关闭阅读窗" onClick={closeReader}><X size={17}/></button></header><p className="empty" role="status">{error||(!data?'正在读取资料…':'未找到该资料。')}</p></aside>:<ReadingWindow entity={entity} data={readerData} loading={articleLoading} error={articleError} onClose={closeReader} onSelect={choose} onLocate={locate}/>}</div>
+    {dataSource.kind!=='live'&&<p className="data-source-notice" role="status">数据库暂不可用：正在显示{dataSource.kind==='snapshot'?`${dataSource.generated?new Date(dataSource.generated).toLocaleString('zh-CN'):''} 的静态快照`:'最近一次成功读取的副本'}，内容可能不是最新。</p>}
     <div className="scene-status"><Compass size={14}/><span>{formatAge(age)}</span><span>{count?`${count} 个可定位记录`:'尚无可定位记录'}</span><small>{spatial.status}</small><small>{projection==='equal-earth'?'Equal Earth':projection==='orthographic'?'球形 · Orthographic':'Mercator'}</small>{showModernSurveys&&surveys.length>0&&<small className="modern-survey-legend" style={{color:surveyColor}}>{surveyNotice}</small>}</div>
     <div className="political-panel"><label><input type="checkbox" checked={politicalEnabled} onChange={e=>setPoliticalEnabled(e.target.checked)}/>年度政权地图</label>{politicalEnabled&&<><PoliticalControls age={age} onAgeChange={changeAge}/><p role="status">{politicalStatus} · 实控（金） / 声索（红虚线） / 附属（紫点线） / 约略重建范围（青虚线）</p></>}</div>
     {paleoEnabled&&<div className="paleo-legend" aria-label="古海岸图例">金色：模型海陆边界 · {paleo.status}{paleo.red&&<> · 紫／粉：连通规则敏感；蓝／绿：未连通湿阈值。均非确认海陆。</>}</div>}
