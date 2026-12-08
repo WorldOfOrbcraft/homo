@@ -1,0 +1,298 @@
+{
+ "rounds": {
+  "before": 4,
+  "after": 3
+ },
+ "pages": {
+  "desktop · 默认 70 ka": {
+   "fcp": {
+    "before": 116,
+    "after": 116
+   },
+   "lcp": {
+    "before": 298,
+    "after": 280
+   },
+   "tbt": {
+    "before": 0,
+    "after": 0
+   },
+   "interactive": {
+    "before": 116,
+    "after": 116
+   },
+   "catalogueResponse": {
+    "before": 106.6,
+    "after": 90
+   },
+   "catalogueReady": {
+    "before": null,
+    "after": 163.3
+   },
+   "bytes": {
+    "before": 795246,
+    "after": 797116
+   },
+   "apiBytes": {
+    "before": 63597,
+    "after": 63597
+   },
+   "requests": {
+    "before": 15,
+    "after": 15
+   }
+  },
+  "desktop · 打开条目阅读窗": {
+   "fcp": {
+    "before": 138,
+    "after": 120
+   },
+   "lcp": {
+    "before": 444,
+    "after": 404
+   },
+   "tbt": {
+    "before": 14.5,
+    "after": 0
+   },
+   "interactive": {
+    "before": 188.3,
+    "after": 163.2
+   },
+   "catalogueResponse": {
+    "before": 131,
+    "after": 90.7
+   },
+   "catalogueReady": {
+    "before": null,
+    "after": 183.1
+   },
+   "bytes": {
+    "before": 796615,
+    "after": 798485
+   },
+   "apiBytes": {
+    "before": 64966,
+    "after": 64966
+   },
+   "requests": {
+    "before": 16,
+    "after": 16
+   }
+  },
+  "desktop · 文明史年代（公元前 500 年）": {
+   "fcp": {
+    "before": 144,
+    "after": 144
+   },
+   "lcp": {
+    "before": 144,
+    "after": 144
+   },
+   "tbt": {
+    "before": 0,
+    "after": 0
+   },
+   "interactive": {
+    "before": 144,
+    "after": 144
+   },
+   "catalogueResponse": {
+    "before": 131.2,
+    "after": 104.3
+   },
+   "catalogueReady": {
+    "before": null,
+    "after": 182.6
+   },
+   "bytes": {
+    "before": 823680,
+    "after": 825550
+   },
+   "apiBytes": {
+    "before": 92031,
+    "after": 92031
+   },
+   "requests": {
+    "before": 16,
+    "after": 16
+   }
+  },
+  "mobile · 默认 70 ka": {
+   "fcp": {
+    "before": 1320,
+    "after": 1276
+   },
+   "lcp": {
+    "before": 1320,
+    "after": 1276
+   },
+   "tbt": {
+    "before": 109,
+    "after": 40
+   },
+   "interactive": {
+    "before": 5006.45,
+    "after": 2910.9
+   },
+   "catalogueResponse": {
+    "before": 2787.7,
+    "after": 2730.8
+   },
+   "catalogueReady": {
+    "before": null,
+    "after": 2912.2
+   },
+   "bytes": {
+    "before": 796050,
+    "after": 797468
+   },
+   "apiBytes": {
+    "before": 63949,
+    "after": 63949
+   },
+   "requests": {
+    "before": 17,
+    "after": 16
+   }
+  },
+  "mobile · 打开条目阅读窗": {
+   "fcp": {
+    "before": 1364,
+    "after": 1388
+   },
+   "lcp": {
+    "before": 3172,
+    "after": 3164
+   },
+   "tbt": {
+    "before": 209,
+    "after": 188
+   },
+   "interactive": {
+    "before": 7023.9,
+    "after": 3042
+   },
+   "catalogueResponse": {
+    "before": 2793.9,
+    "after": 2823.2
+   },
+   "catalogueReady": {
+    "before": null,
+    "after": 3067
+   },
+   "bytes": {
+    "before": 797419,
+    "after": 799289
+   },
+   "apiBytes": {
+    "before": 65318,
+    "after": 65318
+   },
+   "requests": {
+    "before": 18,
+    "after": 18
+   }
+  },
+  "mobile · 文明史年代（公元前 500 年）": {
+   "fcp": {
+    "before": 1342,
+    "after": 1364
+   },
+   "lcp": {
+    "before": 1342,
+    "after": 1364
+   },
+   "tbt": {
+    "before": 51.5,
+    "after": 94
+   },
+   "interactive": {
+    "before": 7168.5,
+    "after": 3102.7
+   },
+   "catalogueResponse": {
+    "before": 2924.8,
+    "after": 2924.4
+   },
+   "catalogueReady": {
+    "before": null,
+    "after": 3104.4
+   },
+   "bytes": {
+    "before": 824484,
+    "after": 826354
+   },
+   "apiBytes": {
+    "before": 92383,
+    "after": 92383
+   },
+   "requests": {
+    "before": 18,
+    "after": 18
+   }
+  }
+ },
+ "interactions": {
+  "desktop.mapDrag": {
+   "p95": [
+    16.8,
+    16.8
+   ],
+   "p99": [
+    17,
+    17
+   ]
+  },
+  "desktop.wheelZoom": {
+   "p95": [
+    16.8,
+    16.8
+   ],
+   "p99": [
+    16.9,
+    16.9
+   ]
+  },
+  "desktop.timelineDrag": {
+   "p95": [
+    16.9,
+    17.3
+   ],
+   "p99": [
+    150,
+    150.1
+   ]
+  },
+  "mobile.mapDrag": {
+   "p95": [
+    33.4,
+    33.5
+   ],
+   "p99": [
+    41.849999999999994,
+    50.1
+   ]
+  },
+  "mobile.wheelZoom": {
+   "p95": [
+    33.4,
+    33.5
+   ],
+   "p99": [
+    41.7,
+    49.9
+   ]
+  },
+  "mobile.timelineDrag": {
+   "p95": [
+    49.95,
+    33.4
+   ],
+   "p99": [
+    66.75,
+    83.3
+   ]
+  }
+ }
+}
