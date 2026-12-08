@@ -24,7 +24,7 @@ export interface Source { id: string; title: string; url: string; publisher: str
 export interface Place { label: string; lat: number; lon: number; coordinateType: 'modern'; sourceIds: string[]; older: number|null; younger: number|null; dated:boolean;dateNote:string }
 export interface Entity {
   id: string; kind: Kind; name: string; scientificName?: string; summary: string;
-  older: number|null; younger: number|null; dateNote: string; regions: string[];
+  older: number|null; younger: number|null; dateNote: string; regions: string[]; aliases?: string[];
   sourceIds: string[]; body:string; places: Place[]; series?:EnvironmentalSeries[];updatedAt?:string;
   haplogroup?: HaplogroupRecord; haplogroupSurvey?: HaplogroupSurvey; ancestry?: AncestryRecord; ancientSample?: AncientSampleRecord;
   event?: AtlasEvent;

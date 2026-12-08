@@ -27,21 +27,22 @@ import{useCatalogue,useArticle}from'./useCatalogue'
 import{useEvent}from'./useEvent'
 import './App.css'
 import{usePaleoCoast}from'./usePaleoCoast'
+import{search}from'../shared/search'
 const LineagePanel=lazy(()=>import('./LineagePanel').then(module=>({default:module.LineagePanel})))
 const SeaLevelPanel=lazy(()=>import('./SeaLevelPanel').then(module=>({default:module.SeaLevelPanel})))
 const params=new URLSearchParams(location.search)
 const surveyNotice='现今分布，不代表迁徙路线或时间'
 const initialNumber=(key:string,fallback:number)=>{const value=Number(params.get(key)??fallback);return Number.isFinite(value)?value:fallback}
 export default function App(){
-  const [showModernSurveys,setShowModernSurveys]=useState(false)
+  const [showModernSurveys,setShowModernSurveys]=useState(()=>params.get('surveys')==='1')
   const [iceScenario,setIceScenario]=useState<IceScenario>(()=>{const value=params.get('iceScenario');return isIceScenario(value)?value:'optimal'})
-  const [lineageOpen,setLineageOpen]=useState(false)
-  const [seaOpen,setSeaOpen]=useState(false),[paleoEnabled,setPaleoEnabled]=useState(params.get('coasts')!=='0'),[coastSourceId,setCoastSourceId]=useState(params.get('coastSource')??'')
+  const [lineageOpen,setLineageOpen]=useState(()=>params.get('panel')==='lineage')
+  const [seaOpen,setSeaOpen]=useState(()=>params.get('panel')==='sea'),[paleoEnabled,setPaleoEnabled]=useState(params.get('coasts')!=='0'),[coastSourceId,setCoastSourceId]=useState(params.get('coastSource')??'')
   const [mapSize,setMapSize]=useState(()=>({width:window.innerWidth,height:window.innerHeight}))
   const [retry,setRetry]=useState(0),{data,error,source:dataSource}=useCatalogue(retry)
   const [geographySources,setGeographySources]=useState<GeographySource[]>([]),[terrainEnabled,setTerrainEnabled]=useState(true),[coastEnabled,setCoastEnabled]=useState(true),[detailEnabled,setDetailEnabled]=useState(true),[geographyStatus,setGeographyStatus]=useState('正在加载全球地理数据…')
   const [age,setAge]=useState(()=>Math.max(MIN_AGE,Math.min(MAX_AGE,initialNumber('age',70000))))
-  const [politicalOverride,setPoliticalOverride]=useState<boolean|null>(null)
+  const [politicalOverride,setPoliticalOverride]=useState<boolean|null>(()=>params.get('political')==='0'?false:params.get('political')==='1'?true:null)
   const [political,setPolitical]=useState<PoliticalFeature[]>([]),[politicalStatus,setPoliticalStatus]=useState('政权疆界覆盖尚不可用')
   // The four most recently used years, each fresh for 60 s; requests for a year already loading join that load, which is aborted once every request left.
   const [politicalCache]=useState(()=>ByteCache.count<{features:PoliticalFeature[];status:string},number>(4,{maxAgeMs:60_000}))
@@ -58,7 +59,7 @@ export default function App(){
   const [hidden,setHidden]=useState<string[]>(()=>params.get('hidden')?.split(',').filter(Boolean)??[])
   const [selected,setSelected]=useState<string|null>(()=>params.get('entity'))
   const [readerOpen,setReaderOpen]=useState(()=>!!params.get('entity')&&params.get('reading')!=='0')
-  const [catalogueOpen,setCatalogueOpen]=useState(()=>window.innerWidth>1000),[layersOpen,setLayersOpen]=useState(false),[controlsOpen,setControlsOpen]=useState(false)
+  const [catalogueOpen,setCatalogueOpen]=useState(()=>window.innerWidth>1000),[layersOpen,setLayersOpen]=useState(()=>params.get('panel')==='layers'),[controlsOpen,setControlsOpen]=useState(false)
   const [scale,setScale]=useState<TimeScale>(()=>params.get('scale')==='log'?'log':'linear')
   const [timeWindow,setTimeWindow]=useState<TimeWindow>(()=>{const older=initialNumber('older',MAX_AGE),younger=initialNumber('younger',MIN_AGE);return older>younger&&older<=MAX_AGE&&younger>=MIN_AGE?{older,younger}:{older:MAX_AGE,younger:MIN_AGE}})
   const politicalAge=Math.round(age)
@@ -109,7 +110,7 @@ export default function App(){
   },[])
   const groups=data?.categories??[]
   const deferredQuery=useDeferredValue(query)
-  const visible=useMemo(()=>{const enabled=(data?.categories??[]).filter(c=>!hidden.includes(c.id)).flatMap(c=>c.kinds);return data?.entities.filter(e=>enabled.includes(e.kind)&&`${e.name} ${e.scientificName??''} ${e.regions.join(' ')}`.toLocaleLowerCase().includes(deferredQuery.toLocaleLowerCase()))??[]},[data,hidden,deferredQuery])
+  const visible=useMemo(()=>{const enabled=(data?.categories??[]).filter(c=>!hidden.includes(c.id)).flatMap(c=>c.kinds);return search(data?.entities.filter(e=>enabled.includes(e.kind))??[],deferredQuery)},[data,hidden,deferredQuery])
   const current=useMemo(()=>visible.filter(e=>e.kind!=='haplogroup-survey'&&containsAge(e,age)),[visible,age])
   const surveys=useMemo(()=>data?.entities.filter(entity=>entity.haplogroupSurvey&&entity.places.length>0)??[],[data])
   const modernSurveyLocations=useMemo<MapLocation[]>(()=>showModernSurveys?surveys.flatMap(entity=>entity.places.map(place=>({
@@ -137,6 +138,10 @@ export default function App(){
   const onMapSize=useCallback((width:number,height:number)=>setMapSize(previous=>previous.width===width&&previous.height===height?previous:{width,height}),[])
   const locateCoast=useEvent(()=>{const fitted=coastView(paleo.source?.data.bbox,mapSize,projection);if(fitted)setView(fitted)})
   useEffect(()=>{const url=new URL(location.href);url.searchParams.set('coasts',paleoEnabled?'1':'0');if(coastSourceId)url.searchParams.set('coastSource',coastSourceId);else url.searchParams.delete('coastSource');history.replaceState(null,'',url)},[paleoEnabled,coastSourceId])
+  // Exploration state that a shared link restores: ice scenario, open side panel, political layer and modern surveys. Defaults stay out of the URL.
+  useEffect(()=>{const url=new URL(location.href),set=(key:string,value:string|null)=>{if(value)url.searchParams.set(key,value);else url.searchParams.delete(key)}
+    set('iceScenario',iceScenario==='optimal'?null:iceScenario);set('panel',layersOpen?'layers':seaOpen?'sea':lineageOpen?'lineage':null);set('political',politicalOverride===null?null:politicalOverride?'1':'0');set('surveys',showModernSurveys?'1':null)
+    history.replaceState(null,'',url)},[iceScenario,layersOpen,seaOpen,lineageOpen,politicalOverride,showModernSurveys])
   const trees=useMemo(()=>atlasLineages(data?.entities??[]),[data])
   const lineageRelations=useMemo(()=>sampleLineageRelations(data?.relations??[],data?.entities??[]),[data])
   const locateLineageSample=useEvent((sample:Entity)=>{
@@ -173,6 +178,6 @@ export default function App(){
     {paleoEnabled&&<div className="paleo-legend" aria-label="古海岸图例">金色：模型海陆边界 · {paleo.status}{paleo.red&&<> · 紫／粉：连通规则敏感；蓝／绿：未连通湿阈值。均非确认海陆。</>}</div>}
     {lineageOpen&&data&&<Suspense fallback={<p className="lineage-panel" role="status">正在加载谱系…</p>}><LineagePanel trees={trees} entities={data.entities} relations={lineageRelations} age={age} selected={selected} onSelect={entity=>{setLineageOpen(false);choose(entity)}} onLocate={locateLineageSample} onClose={()=>setLineageOpen(false)}/></Suspense>}
     {seaOpen&&<Suspense fallback={<p className="sea-panel" role="status">正在加载海平面…</p>}><SeaLevelPanel red={paleo.red} redCase={paleo.redCase} onRedCase={paleo.setRedCase} compare26={paleo.compare26} onCompare26={paleo.setCompare26} redSelection={paleo.selection} coastSource={paleo.source} coastSources={paleo.choices} onCoastSourceChange={setCoastSourceId} onCoastLocate={locateCoast} coastEnabled={paleoEnabled} onCoastChange={setPaleoEnabled} coastStatus={paleo.status} coastAvailable={paleo.available} data={data} age={age} onAgeChange={changeAge} onRead={e=>{setSeaOpen(false);choose(e)}} onClose={()=>setSeaOpen(false)}/></Suspense>}
-    <Timeline age={age} scale={scale} window={timeWindow} entities={visible} categories={groups} onAgeChange={changeAge} onWindowChange={setTimeWindow} onSelect={choose}/>
+    <Timeline age={age} scale={scale} window={timeWindow} entities={visible} categories={groups} onAgeChange={changeAge} onWindowChange={setTimeWindow} onSelect={choose} selected={selected}/>
   </main>
 }

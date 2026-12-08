@@ -10,7 +10,7 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
    WHERE g->'geometry'->>'type'='Point' AND g->>'role'='location'),'[]'::jsonb)`
  // An article: the body, references, curves and point locations; large polygons stay in the database.
  const article=sql`id,kind,category_id,name,scientific_name,summary,body,older_bp,younger_bp,updated_at::text AS updated_at,
-    jsonb_build_object('date_text',data->'date_text','regions',coalesce(data->'regions','[]'::jsonb),'references',coalesce(data->'references','[]'::jsonb),'series',coalesce(data->'series','[]'::jsonb),
+    jsonb_build_object('date_text',data->'date_text','regions',coalesce(data->'regions','[]'::jsonb),'aliases',data->'aliases','references',coalesce(data->'references','[]'::jsonb),'series',coalesce(data->'series','[]'::jsonb),
       'geometries',${locations},'haplogroup',data->'haplogroup','ancestry',data->'ancestry','ancient_sample',data->'ancient_sample','event',data->'event',
       'haplogroup_survey',data->'haplogroup_survey',
       'legs',data->'legs','dispersal_subject',data->'dispersal_subject') AS data`
@@ -29,7 +29,7 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
    const[rows,edges]=await retryRead(()=>sql.transaction([
     sql`SELECT id,kind,category_id,name,scientific_name,summary,older_bp,younger_bp,updated_at::text AS updated_at,
       CASE WHEN kind='category' THEN data ELSE jsonb_build_object(
-       'date_text',data->'date_text','regions',coalesce(data->'regions','[]'::jsonb),
+       'date_text',data->'date_text','regions',coalesce(data->'regions','[]'::jsonb),'aliases',data->'aliases',
        'geometries',${locations},'haplogroup',data->'haplogroup','ancient_sample',data->'ancient_sample',
        'haplogroup_survey',data->'haplogroup_survey',
        'legs',data->'legs','dispersal_subject',data->'dispersal_subject',
