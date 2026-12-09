@@ -1,0 +1,275 @@
+{
+ "method": "alternating before (a205228, Orbcraft 0.14.2) and after (this round, 0.14.3) on the production-scale fixture; 4 pairs x 3 runs (12 loads a side); interactions 4 runs a side",
+ "pages": {
+  "desktop · 默认 70 ka": {
+   "fcp": {
+    "before": 96,
+    "after": 96,
+    "n": 12
+   },
+   "lcp": {
+    "before": 140,
+    "after": 136,
+    "n": 12
+   },
+   "tbt": {
+    "before": 0,
+    "after": 0,
+    "n": 12
+   },
+   "longTasks": {
+    "before": 0,
+    "after": 0,
+    "n": 12
+   },
+   "catalogueReady": {
+    "before": 105.1000000089407,
+    "after": 100.90000000596046,
+    "n": 12
+   },
+   "cls": {
+    "before": 0.0004385634852698474,
+    "after": 0.0004385634852698474,
+    "n": 12
+   }
+  },
+  "desktop · 打开条目阅读窗": {
+   "fcp": {
+    "before": 104,
+    "after": 104,
+    "n": 12
+   },
+   "lcp": {
+    "before": 156,
+    "after": 152,
+    "n": 12
+   },
+   "tbt": {
+    "before": 0,
+    "after": 0,
+    "n": 12
+   },
+   "longTasks": {
+    "before": 0,
+    "after": 0,
+    "n": 12
+   },
+   "catalogueReady": {
+    "before": 120.5,
+    "after": 120.09999999403954,
+    "n": 12
+   },
+   "cls": {
+    "before": 0.0015779310605817044,
+    "after": 0.0015779310605817044,
+    "n": 12
+   }
+  },
+  "desktop · 文明史年代（公元前 500 年）": {
+   "fcp": {
+    "before": 124,
+    "after": 120,
+    "n": 12
+   },
+   "lcp": {
+    "before": 124,
+    "after": 120,
+    "n": 12
+   },
+   "tbt": {
+    "before": 0,
+    "after": 0,
+    "n": 12
+   },
+   "longTasks": {
+    "before": 1,
+    "after": 1,
+    "n": 12
+   },
+   "catalogueReady": {
+    "before": 118,
+    "after": 113.29999999701977,
+    "n": 12
+   },
+   "cls": {
+    "before": 0.0005514399105956361,
+    "after": 0.0010577016990044152,
+    "n": 12
+   }
+  },
+  "mobile · 默认 70 ka": {
+   "fcp": {
+    "before": 1256,
+    "after": 1260,
+    "n": 12
+   },
+   "lcp": {
+    "before": 1256,
+    "after": 1260,
+    "n": 12
+   },
+   "tbt": {
+    "before": 0,
+    "after": 0,
+    "n": 12
+   },
+   "longTasks": {
+    "before": 1,
+    "after": 1,
+    "n": 12
+   },
+   "catalogueReady": {
+    "before": 2045.2000000029802,
+    "after": 2041,
+    "n": 12
+   },
+   "cls": {
+    "before": 0.001407242941101261,
+    "after": 0.001407242941101261,
+    "n": 12
+   }
+  },
+  "mobile · 打开条目阅读窗": {
+   "fcp": {
+    "before": 1276,
+    "after": 1276,
+    "n": 12
+   },
+   "lcp": {
+    "before": 2056,
+    "after": 2064,
+    "n": 12
+   },
+   "tbt": {
+    "before": 4,
+    "after": 3,
+    "n": 12
+   },
+   "longTasks": {
+    "before": 2,
+    "after": 2,
+    "n": 12
+   },
+   "catalogueReady": {
+    "before": 2041,
+    "after": 2045.7000000029802,
+    "n": 12
+   },
+   "cls": {
+    "before": 0.0024705565156805864,
+    "after": 0.0024705565156805864,
+    "n": 12
+   }
+  },
+  "mobile · 文明史年代（公元前 500 年）": {
+   "fcp": {
+    "before": 1292,
+    "after": 1288,
+    "n": 12
+   },
+   "lcp": {
+    "before": 1292,
+    "after": 1288,
+    "n": 12
+   },
+   "tbt": {
+    "before": 0,
+    "after": 0,
+    "n": 12
+   },
+   "longTasks": {
+    "before": 1,
+    "after": 1,
+    "n": 12
+   },
+   "catalogueReady": {
+    "before": 1953,
+    "after": 1958.5,
+    "n": 12
+   },
+   "cls": {
+    "before": 0.0019273464618252754,
+    "after": 0.0019273464618252754,
+    "n": 12
+   }
+  }
+ },
+ "interactions": {
+  "desktop": {
+   "mapDrag": {
+    "p95": {
+     "before": 16.8,
+     "after": 16.8,
+     "n": 4
+    },
+    "p99": {
+     "before": 16.9,
+     "after": 17,
+     "n": 4
+    }
+   },
+   "wheelZoom": {
+    "p95": {
+     "before": 16.8,
+     "after": 16.8,
+     "n": 4
+    },
+    "p99": {
+     "before": 16.9,
+     "after": 16.8,
+     "n": 4
+    }
+   },
+   "timelineDrag": {
+    "p95": {
+     "before": 16.8,
+     "after": 16.8,
+     "n": 4
+    },
+    "p99": {
+     "before": 66.8,
+     "after": 66.7,
+     "n": 4
+    }
+   }
+  },
+  "mobile": {
+   "mapDrag": {
+    "p95": {
+     "before": 33.3,
+     "after": 33.3,
+     "n": 4
+    },
+    "p99": {
+     "before": 33.4,
+     "after": 33.4,
+     "n": 4
+    }
+   },
+   "wheelZoom": {
+    "p95": {
+     "before": 33.4,
+     "after": 33.3,
+     "n": 4
+    },
+    "p99": {
+     "before": 33.4,
+     "after": 33.4,
+     "n": 4
+    }
+   },
+   "timelineDrag": {
+    "p95": {
+     "before": 16.8,
+     "after": 16.8,
+     "n": 4
+    },
+    "p99": {
+     "before": 66.8,
+     "after": 83.3,
+     "n": 4
+    }
+   }
+  }
+ }
+}
