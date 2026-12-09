@@ -20,7 +20,7 @@ import{visibleBounds,type GeographySource}from'../shared/geography'
 import{GeographyLayer,type GeographyHandle}from'./geography/GeographyLayer'
 import {zoomLimits,type Camera,type ProjectionId,type Viewport} from '../shared/map'
 import{SensitivityLayer,type SensitivityRaster,type SensitivityHandle}from'./geography/SensitivityLayer'
-const grid=geoGraticule10()
+const grid=geoGraticule10(),sphere={type:'Sphere'} as const
 const tooltipOptions:OverlayOptions={offset:[12,-35],padding:8}
 export const surveyColor='#f4a7dc'
 interface MapHover {anchor:Pixel;viewport:Viewport;label:string}
@@ -35,6 +35,11 @@ const politicalStyles = {
 // Political paths through Orbcraft's drawRegions (src/politicalRegions.ts), loaded with the basemap module; until then, and
 // in the case below, the polities are drawn directly, which gives the same pixels.
 let politicalPaths:typeof import('./politicalRegions').politicalPaths|null=null
+// Orbcraft's viewGeometry, also loaded with the basemap module: for the projection of a frame as it stands, the part of the
+// graticule, land and border mesh that d3 draws anything of, with the same path command for command (until it arrives,
+// and for the sphere, the whole object goes to d3, which gives the same picture).
+let viewGeometry:typeof import('./geography/basemap').viewGeometry|null=null
+type Drawable=Parameters<ReturnType<typeof mapPath>>[0]
 // Below this zoom a moving camera shows (nearly) the whole map, nothing is left out, and recording every polity into a new
 // Path2D each frame costs more than drawing it straight onto the canvas. Drag frames' polities at 1500 CE on the 4×-slowed
 // mobile profile, Mercator and orthographic, drawRegions against drawing directly: 48 and 68 ms against 46 and 66 at zoom
@@ -53,7 +58,7 @@ export function AtlasMap(props:Props){
   useLayoutEffect(()=>{api.current?.drawPoints()},[props.locations,props.modernSurveyLocations,props.dispersals,props.age,props.selected])
   useLayoutEffect(()=>{api.current?.invalidate()},[props.spatial,props.political,props.paleoCoast,props.paleoBand,props.paleoBandFrame,props.quality])
   useLayoutEffect(()=>{api.current?.setCamera(fromLegacyView(props.view))},[props.view,props.projectionId])
-  useEffect(()=>{let live=true;void import('./geography/basemap').then(module=>{if(live){basemap.current=module.basemap;politicalPaths=module.politicalPaths;api.current?.invalidate()}});return()=>{live=false}},[])
+  useEffect(()=>{let live=true;void import('./geography/basemap').then(module=>{if(live){basemap.current=module.basemap;politicalPaths=module.politicalPaths;viewGeometry=module.viewGeometry;api.current?.invalidate()}});return()=>{live=false}},[])
   useEffect(()=>{const worker=new Worker(new URL('./workers/coast.worker.ts',import.meta.url),{type:'module'})
     // The worker serves WorkerRpc requests. A newer request is sent at once; the superseded one is aborted right after it, so tile loads both need keep running.
     // A request identical to the newest accepted one is not posted again unless it failed.
@@ -89,11 +94,13 @@ export function AtlasMap(props:Props){
     // one into one Path2D for land and the border mesh line by line into one for borders: d3 clips every polygon and line on
     // its own, so the paths hold the same commands as projecting the collections whole, and the picture is the same.
     let landShown=false,landBuild:AbortController|null=null
-    function buildLandInSlices(view:MapViewFrame,key:string,land:NonNullable<typeof basemap.current>){
+    // The border lines are wrapped once, so that viewGeometry keeps what it learns of each per line across views.
+    const borderLines=memoWeak((borders:NonNullable<typeof basemap.current>['borders'])=>borders.coordinates.map(line=>({type:'LineString',coordinates:line}) as Drawable))
+    function buildLandInSlices(view:MapViewFrame,key:string,land:NonNullable<typeof basemap.current>,needed:(object:Drawable)=>Drawable|null){
       const build=landBuild=new AbortController(),landPath=new Path2D(),borderPath=new Path2D()
       const into=(target:Path2D)=>mapPath(view,target as unknown as CanvasRenderingContext2D)
-      const units:[Path2D,Parameters<ReturnType<typeof mapPath>>[0]][]=[...land.land.features.map(feature=>[landPath,feature] as [Path2D,typeof feature]),...land.borders.coordinates.map(line=>[borderPath,{type:'LineString',coordinates:line}] as [Path2D,Parameters<ReturnType<typeof mapPath>>[0]])]
-      void eachInSlices(units,([target,object])=>{if(underlay?.key!==key)build.abort();else into(target)(object)},{signal:build.signal}).then(()=>{
+      const units:[Path2D,Drawable][]=[...land.land.features.map(feature=>[landPath,feature] as [Path2D,typeof feature]),...borderLines(land.borders).map(line=>[borderPath,line] as [Path2D,typeof line])]
+      void eachInSlices(units,([target,object])=>{if(underlay?.key!==key)build.abort();else{const left=needed(object);if(left)into(target)(left)}},{signal:build.signal}).then(()=>{
         if(landBuild!==build||underlay?.key!==key)return
         landBuild=null;underlay={...underlay,land:landPath,borders:borderPath};api.current?.invalidate()
       },()=>{})
@@ -133,6 +140,9 @@ export function AtlasMap(props:Props){
         setHover(previous=>previous?{...previous,viewport:size}:null)
       }
       const ctx=prepareMapCanvas(canvas,next),path=mapPath(next,ctx)
+      // Made for the projection as the frame gives it; the underlay below is drawn in that state, and nothing else uses it.
+      const viewed=viewGeometry?.(projection) as ((object:Drawable)=>Drawable|null)|undefined,needed=(object:Drawable)=>viewed?viewed(object):object
+      const draws=(object:Drawable)=>{const left=needed(object);if(left)path(left)}
       const camera=toLegacyView(next.camera)
       const terrainFrame={camera,projection:kind,size,pixelRatio,scale:projection.scale()}
       geography.current?.draw(terrainFrame)
@@ -142,21 +152,21 @@ export function AtlasMap(props:Props){
       if(interacting){
         // A moving camera changes every frame, and building fresh Path2D objects costs more than drawing directly.
         underlay=null
-        ctx.beginPath();path({type:'Sphere'});if(!raster){ctx.fillStyle='#0c2129';ctx.fill()}ctx.strokeStyle='#28434b';ctx.lineWidth=1;ctx.stroke()
-        ctx.beginPath();path(grid);ctx.strokeStyle='#28414b';ctx.lineWidth=.5;ctx.stroke()
-        if(!raster&&land){ctx.beginPath();path(land.land);ctx.fillStyle='#1a3c3d';ctx.fill();ctx.strokeStyle='#3a6260';ctx.lineWidth=.65;ctx.stroke()}
-        if(land){ctx.beginPath();path(land.borders);ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke();landShown=true}
+        ctx.beginPath();path(sphere);if(!raster){ctx.fillStyle='#0c2129';ctx.fill()}ctx.strokeStyle='#28434b';ctx.lineWidth=1;ctx.stroke()
+        ctx.beginPath();draws(grid);ctx.strokeStyle='#28414b';ctx.lineWidth=.5;ctx.stroke()
+        if(!raster&&land){ctx.beginPath();draws(land.land);ctx.fillStyle='#1a3c3d';ctx.fill();ctx.strokeStyle='#3a6260';ctx.lineWidth=.65;ctx.stroke()}
+        if(land){ctx.beginPath();draws(land.borders);ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke();landShown=true}
       }else{
         const underlayKey=[kind,next.camera.longitude,next.camera.latitude,next.camera.zoom,size.width,size.height,projection.precision(),land?'basemap':''].join()
         let shapes=underlay
         if(shapes?.key!==underlayKey){
-          const record=(object:Parameters<typeof path>[0])=>{const target=new Path2D();mapPath(next,target as unknown as CanvasRenderingContext2D)(object);return target}
+          const record=(object:Drawable|null)=>{const target=new Path2D();if(object)mapPath(next,target as unknown as CanvasRenderingContext2D)(object);return target}
           landBuild?.abort();landBuild=null
           // Until land has been on screen once (the basemap module has just arrived), its outlines are projected in time
           // slices while the picture without land stays up, instead of in one long task; then the view is drawn again.
           const sliced=land&&!landShown
-          underlay=shapes={key:underlayKey,sphere:record({type:'Sphere'}),grid:record(grid),land:land&&!sliced?record(land.land):undefined,borders:land&&!sliced?record(land.borders):undefined}
-          if(land&&sliced)buildLandInSlices(next,underlayKey,land)
+          underlay=shapes={key:underlayKey,sphere:record(sphere),grid:record(needed(grid)),land:land&&!sliced?record(needed(land.land)):undefined,borders:land&&!sliced?record(needed(land.borders)):undefined}
+          if(land&&sliced)buildLandInSlices(next,underlayKey,land,needed)
         }
         if(!raster){ctx.fillStyle='#0c2129';ctx.fill(shapes.sphere)}ctx.strokeStyle='#28434b';ctx.lineWidth=1;ctx.stroke(shapes.sphere)
         ctx.strokeStyle='#28414b';ctx.lineWidth=.5;ctx.stroke(shapes.grid)
