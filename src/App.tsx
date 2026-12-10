@@ -12,7 +12,7 @@ import {BookOpen,Compass,Dna,Globe2,Layers3,List,Map as MapIcon,Minus,Plus,Rotat
 import type {Entity} from '../shared/model'
 import {formatAge,containsAge,MAX_AGE,MIN_AGE,type TimeScale,type TimeWindow} from '../shared/time'
 import {calendarToBP} from '../shared/calendar'
-import {isProjectionId,normalizeCamera,projectionChoices,projectionReady,projectionShortName,type Camera,type ProjectionId} from '../shared/map'
+import {isProjectionId,normalizeCamera,projectionChoices,projectionReady,projectionShortName,switchCamera,type Camera,type ProjectionId} from '../shared/map'
 import type {GeographySource} from '../shared/geography'
 import {loadProjection} from './projectionLoader'
 import {AtlasMap,surveyColor,type PoliticalFeature} from './AtlasMap'
@@ -64,10 +64,14 @@ export default function App(){
   const [projectionStatus,setProjectionStatus]=useState('')
   const chooseProjection=useEvent((id:string)=>{
     if(!isProjectionId(id))return
-    if(projectionReady(id)){setProjection(id);setProjectionStatus('');return}
+    // The region at the view's centre keeps its size on the new map (a zoom number means another scale on each); the map
+    // shown when the chosen one is ready is the one switched from.
+    const show=()=>{const from=shownProjection.current;setProjection(id);setView(v=>switchCamera(from,id,v));setProjectionStatus('')}
+    if(projectionReady(id)){show();return}
     setProjectionStatus('正在加载投影…')
-    loadProjection(id).then(()=>{setProjection(id);setProjectionStatus('')},()=>setProjectionStatus('该投影暂时无法加载'))
+    loadProjection(id).then(show,()=>setProjectionStatus('该投影暂时无法加载'))
   })
+  const shownProjection=useRef(projection);shownProjection.current=projection
   // Map tools (src/MapTools.tsx), loaded the first time one is wanted; until then nothing of them runs or draws.
   const [toolsOpen,setToolsOpen]=useState(()=>params.get('panel')==='tools'),[measuring,setMeasuring]=useState(false)
   const [measurePoints,setMeasurePoints]=useState<LonLat[]>(initialMeasure)
