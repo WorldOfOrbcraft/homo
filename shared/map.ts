@@ -1,22 +1,51 @@
 import {
-  createProjection as projectCamera, normalizeCamera as normalize,
+  createProjection as projectCamera, normalizeCamera as normalize, registeredProjections,
   type ProjectionId as OrbcraftProjectionId,
 } from '@dajiaohuang/orbcraft'
 import {fromLegacyView,toLegacyView,type LegacyMapView} from '@dajiaohuang/orbcraft/adapters'
 import type {Viewport} from '@dajiaohuang/orbcraft'
 
-export type ProjectionId=Extract<OrbcraftProjectionId,'equal-earth'|'mercator'|'orthographic'>
+// The projections the site offers. The first four are in Orbcraft's core registry; the other three come from
+// @dajiaohuang/orbcraft/projections, which the page loads (src/projectionLoader.ts) only when one of them is first
+// asked for, and which the coastline workers' extended variants import (src/workers/*Extended.worker.ts). Each has an
+// inverse in the terrain shader (src/geography/TerrainRenderer.ts).
+const coreIds=['equal-earth','natural-earth','mercator','orthographic'] as const
+export const extendedIds=['mollweide','azimuthal-equal-area','azimuthal-equidistant'] as const
+export type ProjectionId=Extract<OrbcraftProjectionId,typeof coreIds[number]|typeof extendedIds[number]>
 export type Camera=LegacyMapView
 export type {Viewport}
 
+/** The choices of the settings panel, grouped by what the projection keeps; `short` is the status-bar text. */
+export const projectionChoices:{group:string;options:{id:ProjectionId;label:string;short:string}[]}[]=[
+  {group:'等积（面积比例正确）',options:[
+    {id:'equal-earth',label:'Equal Earth · 等积地球（默认）',short:'Equal Earth'},
+    {id:'mollweide',label:'Mollweide · 摩尔威德',short:'Mollweide'},
+  ]},
+  {group:'折中',options:[{id:'natural-earth',label:'Natural Earth · 自然地球',short:'Natural Earth'}]},
+  {group:'等角',options:[{id:'mercator',label:'Mercator · 墨卡托',short:'Mercator'}]},
+  {group:'方位（以视图中心为心）',options:[
+    {id:'orthographic',label:'球形 · 正射投影',short:'球形 · Orthographic'},
+    {id:'azimuthal-equal-area',label:'兰伯特方位等积',short:'兰伯特方位等积'},
+    {id:'azimuthal-equidistant',label:'方位等距 · 离中心的球面距离成比例',short:'方位等距'},
+  ]},
+]
+const allIds:readonly string[]=[...coreIds,...extendedIds]
+export const isProjectionId=(value:unknown):value is ProjectionId=>typeof value==='string'&&allIds.includes(value)
+export const isExtendedProjection=(id:ProjectionId)=>(extendedIds as readonly string[]).includes(id)
+export const projectionShortName=(id:ProjectionId)=>projectionChoices.flatMap(group=>group.options).find(option=>option.id===id)?.short??id
+
+/** Whether createProjection takes the id now (the extended ones only after loadProjection, src/projectionLoader.ts). */
+export const projectionReady=(id:ProjectionId)=>(registeredProjections() as string[]).includes(id)
 export const zoomLimits={min:1,max:14}
 
 export function normalizeCamera(camera:Camera,kind:ProjectionId):Camera{
   return toLegacyView(normalize(fromLegacyView(camera),kind,zoomLimits))
 }
 
+/** d3's adaptive resampling tolerance in pixels for a projection: finer on the clip circles of the globe-like ones. */
+export const projectionPrecision=(kind:ProjectionId)=>kind==='orthographic'?.3:.7
+
 export function createProjection(kind:ProjectionId,camera:Camera,size:Viewport){
   return projectCamera(kind,normalize(fromLegacyView(camera),kind,zoomLimits),size)
-    .precision(kind==='orthographic'?.3:.7)
+    .precision(projectionPrecision(kind))
 }
-

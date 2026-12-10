@@ -43,6 +43,34 @@ void main(){
   float z=sqrt(max(0.,1.-r2));
   lat=asin(clamp(y*cosAcc(center.y)+z*sinAcc(center.y),-1.,1.));
   lon=center.x+atan(x,z*cosAcc(center.y)-y*sinAcc(center.y));
+ }else if(projection>=3){
+  // The inverses of d3's raw projections (natural-earth from d3-geo, Mollweide from d3-geo-projection, the two
+  // azimuthal ones with d3's clip angle of 180° − 0.001°), then the rotation that puts the camera point at the centre.
+  float l,p;
+  if(projection==3){
+   p=y;
+   for(int i=0;i<25;i++){float p2=p*p,p4=p2*p2;p-=(p*(1.007226+p2*(.015085+p4*(-.044475+.028874*p2-.005916*p4)))-y)/(1.007226+p2*(.015085*3.+p4*(-.044475*7.+.028874*9.*p2-.005916*11.*p4)));}
+   if(abs(p)>PI*.5)discard;
+   float p2=p*p;
+   l=x/(.8707+p2*(-.131979+p2*(-.013791+p2*p2*p2*(.003971-.001529*p2))));
+   if(abs(l)>PI)discard;
+  }else if(projection==4){
+   if(abs(y)>1.4142135623730951)discard;
+   float t=asin(y/1.4142135623730951);
+   l=x/(.9003163161571061*cosAcc(t));
+   if(abs(l)>PI)discard;
+   p=asin(clamp((2.*t+sinAcc(2.*t))/PI,-1.,1.));
+  }else{
+   float z=sqrt(x*x+y*y);
+   if(projection==5&&z>2.)discard;
+   float angle=projection==5?2.*asin(z*.5):z;
+   if(angle>3.1415752002)discard;
+   float s=sinAcc(angle),k=cosAcc(angle);
+   l=atan(x*s,z*k);p=z>0.?asin(clamp(y*s/z,-1.,1.)):0.;
+  }
+  float a=cosAcc(l)*cosAcc(p),b=sinAcc(l)*cosAcc(p),c=sinAcc(p);
+  lon=atan(b,a*cosAcc(center.y)-c*sinAcc(center.y))+center.x;
+  lat=asin(clamp(c*cosAcc(center.y)+a*sinAcc(center.y),-1.,1.));
  }else{
   if(abs(x)>PI)discard;
   lon=x+center.x;lat=asin(tanh(y+mercatorOffset));
@@ -64,6 +92,8 @@ void main(){
  if(color.a<.01)discard;
  outputColor=vec4(color.rgb*.78,color.a);
 }`
+// The branch of the fragment shader that inverts each projection.
+const shaderProjection:Record<ProjectionId,number>={'equal-earth':0,mercator:1,orthographic:2,'natural-earth':3,mollweide:4,'azimuthal-equal-area':5,'azimuthal-equidistant':6}
 export class TerrainRenderer{
  private paleoDetailReady=0
  private paleoDetailBounds:Bounds=[-180,-90,180,90]
@@ -102,7 +132,7 @@ export class TerrainRenderer{
   const {width,height}=this.canvas
   gl.viewport(0,0,width,height);gl.useProgram(this.program)
   gl.uniform1i(this.uniforms.maskOnly,this.maskOnly);gl.uniform1i(this.uniforms.paleoReady,this.paleoReady);gl.uniform1i(this.uniforms.paleoDetailReady,this.paleoDetailReady);gl.uniform4fv(this.uniforms.paleoDetailBounds,this.paleoDetailBounds)
-  gl.uniform2f(this.uniforms.viewport,size.width,size.height);gl.uniform2f(this.uniforms.framebuffer,width,height);gl.uniform1f(this.uniforms.scale,scale);gl.uniform2f(this.uniforms.center,camera.center[1]*Math.PI/180,camera.center[0]*Math.PI/180);gl.uniform1i(this.uniforms.projection,kind==='equal-earth'?0:kind==='orthographic'?2:1)
+  gl.uniform2f(this.uniforms.viewport,size.width,size.height);gl.uniform2f(this.uniforms.framebuffer,width,height);gl.uniform1f(this.uniforms.scale,scale);gl.uniform2f(this.uniforms.center,camera.center[1]*Math.PI/180,camera.center[0]*Math.PI/180);gl.uniform1i(this.uniforms.projection,shaderProjection[kind])
   if(kind==='mercator')gl.uniform1f(this.uniforms.mercatorOffset,Math.log(Math.tan(Math.PI/4+camera.center[0]*Math.PI/360)))
   gl.uniform3fv(this.uniforms.ready,this.ready);gl.uniform4fv(this.uniforms.regionalBounds,this.bounds[1]);gl.uniform4fv(this.uniforms.detailBounds,this.bounds[2]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,6)
  }
