@@ -39,6 +39,9 @@ export default defineConfig({
         // With splitModules() d3-geo's parts that only a lazy chunk uses stay in that chunk either way: taking d3-geo out of
         // this group keeps 4 requests but moves the same d3 (25.2 against 25.3 KB raw) into the entry, which grows 158.0 to
         // 165.9 KB, and the first screen is 0.2 KB brotli larger (docs/performance.md, tenth round), so it stays here.
+        // Orbcraft 0.15.4 (eleventh round): this pattern matches d3-geo's split parts by the module path their ids begin with,
+        // not by the part number; written as a test on splitSource(id) it gives the same files byte for byte, and taking
+        // d3-geo out still grows the entry from 158.0 to 165.8 KB and the first screen from 119.7 to 120.0 KB brotli.
         advancedChunks: { groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|d3-geo)[\\/]|orbcraft[\\/]dist[\\/]core[\\/](projection|projectionIds|angles|types)\.js$|shared[\\/]time\.ts$/ }] },
       },
     },
