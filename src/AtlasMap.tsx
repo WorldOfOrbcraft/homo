@@ -1,7 +1,7 @@
 import{iceStyles,type SpatialFeature}from'./useSpatialScene'
 import{mapPointGroups}from'../shared/mapPoints'
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {geoGraticule10,type GeoProjection} from 'd3-geo'
+import {geoGraticule10} from 'd3-geo'
 import type {Pixel,QualitySettings} from '@dajiaohuang/orbcraft'
 import {fromLegacyView,toLegacyView} from '@dajiaohuang/orbcraft/adapters'
 import {mapPath,mountMapView,prepareMapCanvas,type MapViewFrame} from '@dajiaohuang/orbcraft/view'
@@ -40,16 +40,6 @@ let politicalPaths:typeof import('./politicalRegions').politicalPaths|null=null
 // and for the sphere, the whole object goes to d3, which gives the same picture).
 let viewGeometry:typeof import('./geography/basemap').viewGeometry|null=null
 type Drawable=Parameters<ReturnType<typeof mapPath>>[0]
-// Off unless the page is opened with ?coastCull=1: coastlines (drawn at precision(0), below) are first passed through
-// viewGeometry read at the coarsest precision at which Orbcraft still reads the clip rectangle (4 px, or a thirty-second
-// of the rectangle's shorter side). That pairing is outside the library's guarantee: it judges the arcs between samples,
-// and precision(0) draws the chords. On 234 desktop and 115 mobile random views it gave the same pixels as drawing every
-// coast whole (docs/performance.md, fifth round); it stays off until the library has a rule for precision(0).
-const coastCulling=typeof location!=='undefined'&&new URLSearchParams(location.search).get('coastCull')==='1'
-function cullingPrecision(projection:GeoProjection){
-  const extent=projection.clipExtent()
-  return extent?Math.min(4,Math.min(extent[1][0]-extent[0][0],extent[1][1]-extent[0][1])/32):0
-}
 // Below this zoom a moving camera shows (nearly) the whole map, nothing is left out, and recording every polity into a new
 // Path2D each frame costs more than drawing it straight onto the canvas. Drag frames' polities at 1500 CE on the 4×-slowed
 // mobile profile, Mercator and orthographic, drawRegions against drawing directly: 48 and 68 ms against 46 and 66 at zoom
@@ -228,11 +218,16 @@ export function AtlasMap(props:Props){
         ctx.setLineDash(line?[6,4]:[]);ctx.stroke();ctx.setLineDash([])
       }
       // LOD is measured in projected pixels. Draw its chords directly rather
-      // than introducing new great-circle bows between the retained samples.
+      // than introducing new great-circle bows between the retained samples. Since Orbcraft 0.14.4 viewGeometry reads the
+      // clip rectangle at precision(0) on the globe and on Mercator maps, so it is made in that state and the coasts are
+      // drawn in it: d3 is given only the stretches it draws anything of, with the same path (docs/performance.md, sixth round).
+      // Not on a Mercator map whose canvas covers half the map's square or more: little is left out there, and on the
+      // 4×-slowed mobile profile the drag frame's coastline took 10.6 instead of 9.4 ms (zoom 1.2; desktop 5.3 against 4.1).
       if(latest.current.coastEnabled){
-        let coastViewed:((object:Drawable)=>Drawable|null)|undefined
-        if(coastCulling&&viewGeometry){projection.precision(cullingPrecision(projection));coastViewed=viewGeometry(projection) as typeof coastViewed}
-        projection.precision(0);ctx.beginPath()
+        projection.precision(0)
+        const side=2*Math.PI*projection.scale(),mostOfMercator=kind==='mercator'&&Math.min(1,size.width/side)*Math.min(1,size.height/side)>=.5
+        const coastViewed=mostOfMercator?undefined:viewGeometry?.(projection) as ((object:Drawable)=>Drawable|null)|undefined
+        ctx.beginPath()
         for(const shape of coasts.current){const left=coastViewed?coastViewed(shape):shape;if(left)path(left)}
         ctx.strokeStyle='#c8dcc280';ctx.lineWidth=.75;ctx.stroke()
       }
