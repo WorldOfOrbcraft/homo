@@ -1,0 +1,114 @@
+{
+ "profile": "mobile",
+ "rounds": 4,
+ "runsPerRound": 3,
+ "before": "0.15.3 upgrade build (5028321)",
+ "after": "d8426f0",
+ "summary": {
+  "mobile · 默认 70 ka": {
+   "fcp": {
+    "before": 1348,
+    "after": 1344,
+    "pairedDiff": 6,
+    "diffs": [
+     -168,
+     -48,
+     60,
+     112
+    ]
+   },
+   "lcp": {
+    "before": 1348,
+    "after": 1344,
+    "pairedDiff": 6,
+    "diffs": [
+     -168,
+     -48,
+     60,
+     112
+    ]
+   },
+   "tbt": {
+    "before": 0,
+    "after": 0,
+    "pairedDiff": 0,
+    "diffs": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "mobile · 打开条目阅读窗": {
+   "fcp": {
+    "before": 1352,
+    "after": 1370,
+    "pairedDiff": 16,
+    "diffs": [
+     40,
+     -16,
+     -8,
+     124
+    ]
+   },
+   "lcp": {
+    "before": 2066,
+    "after": 2020,
+    "pairedDiff": -24,
+    "diffs": [
+     -40,
+     -8,
+     -108,
+     28
+    ]
+   },
+   "tbt": {
+    "before": 13.5,
+    "after": 21,
+    "pairedDiff": 10.5,
+    "diffs": [
+     4,
+     0,
+     17,
+     72
+    ]
+   }
+  },
+  "mobile · 文明史年代（公元前 500 年）": {
+   "fcp": {
+    "before": 1370,
+    "after": 1360,
+    "pairedDiff": -14,
+    "diffs": [
+     -32,
+     4,
+     -192,
+     52
+    ]
+   },
+   "lcp": {
+    "before": 1370,
+    "after": 1360,
+    "pairedDiff": -14,
+    "diffs": [
+     -32,
+     4,
+     -192,
+     52
+    ]
+   },
+   "tbt": {
+    "before": 0,
+    "after": 0,
+    "pairedDiff": 0,
+    "diffs": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ }
+}
