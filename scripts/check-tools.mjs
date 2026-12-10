@@ -5,6 +5,8 @@ import assert from'node:assert/strict'
 import{readGpx,readKml,readPointTable}from'@dajiaohuang/orbcraft/data/points'
 import{importPoints,placesOnMap,placesToCsv,placesToGpx,placesToKml}from'../shared/placeFiles.ts'
 import{formatDistance,geodesicLine,lineLength,measurePath,meanEarthRadius,wgs84}from'../shared/measure.ts'
+import{cullingState}from'@dajiaohuang/orbcraft/overlays'
+import{createProjection,projectionChoices}from'../shared/map.ts'
 
 const place=(label,lon,lat,older,younger,extra={})=>({label,lon,lat,coordinateType:'modern',sourceIds:[],older,younger,dated:older!==null||younger!==null,dateNote:'',...extra})
 const entities=[
@@ -75,4 +77,11 @@ assert.ok(line.coordinates.length>measured.total/50000)
 close(meanEarthRadius,6371008.7714,1e-3,'WGS84 mean radius')
 assert.equal(formatDistance(5554539.9),'5,555 km');assert.equal(formatDistance(1234),'1.2 km');assert.equal(formatDistance(850.4),'850 m')
 assert.equal(wgs84.inverse([0,0],[0,0]).distance,0)
+// The basemap's viewGeometry culls every projection the site offers, at the projection's own precision, the gesture's 2
+// and the coasts' 0 (src/AtlasMap.tsx): Orbcraft's cullingState says 'frame' (a registered formula), not 'off'.
+for(const id of['mollweide','azimuthal-equal-area','azimuthal-equidistant'])(await import(`@dajiaohuang/orbcraft/projections/${id}`)).register()
+for(const{id}of projectionChoices.flatMap(group=>group.options))for(const zoom of[1,3,6]){
+ const projection=createProjection(id,{center:[20,30],zoom},{width:390,height:844}),own=projection.precision()
+ for(const precision of[own,2,0])assert.deepEqual(cullingState(projection.precision(precision)),{mode:'frame',reason:null},id+' at zoom '+zoom+', precision '+precision)
+}
 console.log('check-tools: ok')
