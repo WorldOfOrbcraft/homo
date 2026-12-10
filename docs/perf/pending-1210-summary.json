@@ -1,0 +1,584 @@
+{
+ "generated": "2026-12-10",
+ "note": "base = f49f55a; t = shared/time.ts in its own chunk; r = reading window lazy; r2 = lazy, chunk requested at evaluation when the link opens an entry; e = catalogue index requested from the first effect. c40/c35 = coast tile threshold 4 / 3.5, mobile 4x, age 70 ka.",
+ "pagesRound1": {
+  "mobile": {
+   "mobile · 默认 70 ka": {
+    "base": {
+     "n": 12,
+     "fcp": 1728,
+     "lcp": 1728,
+     "tbt": 35,
+     "longTasks": 6,
+     "requests": 18,
+     "cls": 0.001,
+     "catalogueReady": 1942.7000000178814,
+     "catalogueReadyN": 12
+    },
+    "e": {
+     "n": 12,
+     "fcp": 1696,
+     "lcp": 1696,
+     "tbt": 5,
+     "longTasks": 4,
+     "requests": 14,
+     "cls": 0.001,
+     "catalogueReady": 2985.0999999940395,
+     "catalogueReadyN": 5
+    },
+    "r": {
+     "n": 12,
+     "fcp": 1720,
+     "lcp": 1720,
+     "tbt": 37,
+     "longTasks": 5,
+     "requests": 20,
+     "cls": 0.001,
+     "catalogueReady": 1908,
+     "catalogueReadyN": 12
+    },
+    "t": {
+     "n": 12,
+     "fcp": 1744,
+     "lcp": 1744,
+     "tbt": 33,
+     "longTasks": 6,
+     "requests": 19,
+     "cls": 0.001,
+     "catalogueReady": 1904.800000011921,
+     "catalogueReadyN": 12
+    }
+   },
+   "mobile · 打开条目阅读窗": {
+    "base": {
+     "n": 12,
+     "fcp": 1740,
+     "lcp": 2140,
+     "tbt": 187,
+     "longTasks": 6,
+     "requests": 19,
+     "cls": 0.002,
+     "catalogueReady": 2120.0999999940395,
+     "catalogueReadyN": 12
+    },
+    "e": {
+     "n": 12,
+     "fcp": 1768,
+     "lcp": 1768,
+     "tbt": 4,
+     "longTasks": 4,
+     "requests": 14,
+     "cls": 0.001,
+     "catalogueReady": 2848.300000011921,
+     "catalogueReadyN": 1
+    },
+    "r": {
+     "n": 12,
+     "fcp": 1724,
+     "lcp": 2928,
+     "tbt": 89,
+     "longTasks": 6,
+     "requests": 21,
+     "cls": 0.001,
+     "catalogueReady": 1988.199999988079,
+     "catalogueReadyN": 12
+    },
+    "t": {
+     "n": 12,
+     "fcp": 1736,
+     "lcp": 2156,
+     "tbt": 212,
+     "longTasks": 6,
+     "requests": 20,
+     "cls": 0.002,
+     "catalogueReady": 2128.300000011921,
+     "catalogueReadyN": 12
+    }
+   },
+   "mobile · 文明史年代（公元前 500 年）": {
+    "base": {
+     "n": 12,
+     "fcp": 1772,
+     "lcp": 1772,
+     "tbt": 66,
+     "longTasks": 7,
+     "requests": 19,
+     "cls": 0.002,
+     "catalogueReady": 1980.4000000059605,
+     "catalogueReadyN": 12
+    },
+    "e": {
+     "n": 12,
+     "fcp": 1796,
+     "lcp": 1796,
+     "tbt": 5,
+     "longTasks": 4,
+     "requests": 14,
+     "cls": 0.001,
+     "catalogueReady": null,
+     "catalogueReadyN": 0
+    },
+    "r": {
+     "n": 12,
+     "fcp": 1772,
+     "lcp": 1772,
+     "tbt": 81,
+     "longTasks": 7,
+     "requests": 21,
+     "cls": 0.002,
+     "catalogueReady": 1960.199999988079,
+     "catalogueReadyN": 12
+    },
+    "t": {
+     "n": 12,
+     "fcp": 1788,
+     "lcp": 1788,
+     "tbt": 94,
+     "longTasks": 7,
+     "requests": 20,
+     "cls": 0.002,
+     "catalogueReady": 1968.7000000178814,
+     "catalogueReadyN": 12
+    }
+   }
+  },
+  "desktop": {
+   "desktop · 默认 70 ka": {
+    "base": {
+     "n": 12,
+     "fcp": 160,
+     "lcp": 200,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 15,
+     "cls": 0,
+     "catalogueReady": 166.7000000178814,
+     "catalogueReadyN": 12
+    },
+    "e": {
+     "n": 12,
+     "fcp": 160,
+     "lcp": 212,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 15,
+     "cls": 0,
+     "catalogueReady": 181,
+     "catalogueReadyN": 12
+    },
+    "r": {
+     "n": 12,
+     "fcp": 160,
+     "lcp": 212,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 16,
+     "cls": 0,
+     "catalogueReady": 190.2000000178814,
+     "catalogueReadyN": 12
+    },
+    "t": {
+     "n": 12,
+     "fcp": 176,
+     "lcp": 224,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 16,
+     "cls": 0,
+     "catalogueReady": 192.40000000596046,
+     "catalogueReadyN": 12
+    }
+   },
+   "desktop · 打开条目阅读窗": {
+    "base": {
+     "n": 12,
+     "fcp": 156,
+     "lcp": 224,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 16,
+     "cls": 0.002,
+     "catalogueReady": 188.7000000178814,
+     "catalogueReadyN": 12
+    },
+    "e": {
+     "n": 12,
+     "fcp": 160,
+     "lcp": 240,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 16,
+     "cls": 0.002,
+     "catalogueReady": 206.7999999821186,
+     "catalogueReadyN": 12
+    },
+    "r": {
+     "n": 12,
+     "fcp": 168,
+     "lcp": 288,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 18,
+     "cls": 0,
+     "catalogueReady": 173.2999999821186,
+     "catalogueReadyN": 12
+    },
+    "t": {
+     "n": 12,
+     "fcp": 184,
+     "lcp": 252,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 17,
+     "cls": 0.002,
+     "catalogueReady": 220.2000000178814,
+     "catalogueReadyN": 12
+    }
+   },
+   "desktop · 文明史年代（公元前 500 年）": {
+    "base": {
+     "n": 12,
+     "fcp": 172,
+     "lcp": 172,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 16,
+     "cls": 0.001,
+     "catalogueReady": 175.69999998807907,
+     "catalogueReadyN": 12
+    },
+    "e": {
+     "n": 12,
+     "fcp": 176,
+     "lcp": 176,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 16,
+     "cls": 0.001,
+     "catalogueReady": 192.09999999403954,
+     "catalogueReadyN": 12
+    },
+    "r": {
+     "n": 12,
+     "fcp": 180,
+     "lcp": 180,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 17,
+     "cls": 0.001,
+     "catalogueReady": 183.59999999403954,
+     "catalogueReadyN": 12
+    },
+    "t": {
+     "n": 12,
+     "fcp": 188,
+     "lcp": 188,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 17,
+     "cls": 0.001,
+     "catalogueReady": 195.30000001192093,
+     "catalogueReadyN": 12
+    }
+   }
+  }
+ },
+ "pagesRound2": {
+  "mobile": {
+   "mobile · 默认 70 ka": {
+    "base": {
+     "n": 12,
+     "fcp": 1352,
+     "lcp": 1352,
+     "tbt": 0,
+     "longTasks": 2,
+     "requests": 18,
+     "cls": 0.001,
+     "catalogueReady": 1878.2999999821186,
+     "catalogueReadyN": 12
+    },
+    "r": {
+     "n": 12,
+     "fcp": 1408,
+     "lcp": 1408,
+     "tbt": 0,
+     "longTasks": 2,
+     "requests": 20,
+     "cls": 0.001,
+     "catalogueReady": 1763.0999999940395,
+     "catalogueReadyN": 12
+    },
+    "r2": {
+     "n": 12,
+     "fcp": 1376,
+     "lcp": 1376,
+     "tbt": 0,
+     "longTasks": 2,
+     "requests": 20,
+     "cls": 0.001,
+     "catalogueReady": 1868.7999999821186,
+     "catalogueReadyN": 12
+    }
+   },
+   "mobile · 打开条目阅读窗": {
+    "base": {
+     "n": 12,
+     "fcp": 1360,
+     "lcp": 1992,
+     "tbt": 18,
+     "longTasks": 3,
+     "requests": 19,
+     "cls": 0.002,
+     "catalogueReady": 1976.199999988079,
+     "catalogueReadyN": 12
+    },
+    "r": {
+     "n": 12,
+     "fcp": 1368,
+     "lcp": 2500,
+     "tbt": 17,
+     "longTasks": 2,
+     "requests": 21,
+     "cls": 0.001,
+     "catalogueReady": 1808.699999988079,
+     "catalogueReadyN": 12
+    },
+    "r2": {
+     "n": 12,
+     "fcp": 1324,
+     "lcp": 2388,
+     "tbt": 36,
+     "longTasks": 3,
+     "requests": 21,
+     "cls": 0.001,
+     "catalogueReady": 2025.7999999821186,
+     "catalogueReadyN": 12
+    }
+   },
+   "mobile · 文明史年代（公元前 500 年）": {
+    "base": {
+     "n": 12,
+     "fcp": 1372,
+     "lcp": 1372,
+     "tbt": 0,
+     "longTasks": 2,
+     "requests": 19,
+     "cls": 0.002,
+     "catalogueReady": 1847.800000011921,
+     "catalogueReadyN": 12
+    },
+    "r": {
+     "n": 12,
+     "fcp": 1356,
+     "lcp": 1356,
+     "tbt": 0,
+     "longTasks": 2,
+     "requests": 21,
+     "cls": 0.002,
+     "catalogueReady": 1792.9000000059605,
+     "catalogueReadyN": 12
+    },
+    "r2": {
+     "n": 12,
+     "fcp": 1324,
+     "lcp": 1324,
+     "tbt": 0,
+     "longTasks": 2,
+     "requests": 21,
+     "cls": 0.002,
+     "catalogueReady": 1847.4000000059605,
+     "catalogueReadyN": 12
+    }
+   }
+  },
+  "desktop": {
+   "desktop · 默认 70 ka": {
+    "base": {
+     "n": 12,
+     "fcp": 132,
+     "lcp": 184,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 15,
+     "cls": 0,
+     "catalogueReady": 142.80000001192093,
+     "catalogueReadyN": 12
+    },
+    "r": {
+     "n": 12,
+     "fcp": 140,
+     "lcp": 188,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 16,
+     "cls": 0,
+     "catalogueReady": 149.89999997615814,
+     "catalogueReadyN": 12
+    },
+    "r2": {
+     "n": 12,
+     "fcp": 140,
+     "lcp": 184,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 16,
+     "cls": 0,
+     "catalogueReady": 156,
+     "catalogueReadyN": 12
+    }
+   },
+   "desktop · 打开条目阅读窗": {
+    "base": {
+     "n": 12,
+     "fcp": 124,
+     "lcp": 204,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 16,
+     "cls": 0.002,
+     "catalogueReady": 161.90000000596046,
+     "catalogueReadyN": 12
+    },
+    "r": {
+     "n": 12,
+     "fcp": 148,
+     "lcp": 260,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 18,
+     "cls": 0,
+     "catalogueReady": 154.09999999403954,
+     "catalogueReadyN": 12
+    },
+    "r2": {
+     "n": 12,
+     "fcp": 144,
+     "lcp": 220,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 18,
+     "cls": 0.002,
+     "catalogueReady": 151.5,
+     "catalogueReadyN": 12
+    }
+   },
+   "desktop · 文明史年代（公元前 500 年）": {
+    "base": {
+     "n": 12,
+     "fcp": 156,
+     "lcp": 156,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 16,
+     "cls": 0.001,
+     "catalogueReady": 155.2999999821186,
+     "catalogueReadyN": 12
+    },
+    "r": {
+     "n": 12,
+     "fcp": 160,
+     "lcp": 160,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 17,
+     "cls": 0.001,
+     "catalogueReady": 159.90000000596046,
+     "catalogueReadyN": 12
+    },
+    "r2": {
+     "n": 12,
+     "fcp": 160,
+     "lcp": 160,
+     "tbt": 0,
+     "longTasks": 1,
+     "requests": 17,
+     "cls": 0.001,
+     "catalogueReady": 164,
+     "catalogueReadyN": 12
+    }
+   }
+  }
+ },
+ "coastThreshold": {
+  "mercator-3.6 c40": {
+   "gestureN": 382,
+   "settleN": 12,
+   "gestureCoastMs": 19.6,
+   "settleCoastMs": 22.8,
+   "gestureTotalMs": 25.7,
+   "settleTotalMs": 52.6,
+   "gesturePoints": 5775,
+   "settlePoints": 5978
+  },
+  "mercator-3.6 c35": {
+   "gestureN": 384,
+   "settleN": 12,
+   "gestureCoastMs": 24.2,
+   "settleCoastMs": 24.7,
+   "gestureTotalMs": 30.2,
+   "settleTotalMs": 58.8,
+   "gesturePoints": 13082,
+   "settlePoints": 13730
+  },
+  "mercator-3.9 c40": {
+   "gestureN": 383,
+   "settleN": 12,
+   "gestureCoastMs": 21.4,
+   "settleCoastMs": 25.3,
+   "gestureTotalMs": 27.5,
+   "settleTotalMs": 58.1,
+   "gesturePoints": 4025,
+   "settlePoints": 4734
+  },
+  "mercator-3.9 c35": {
+   "gestureN": 381,
+   "settleN": 12,
+   "gestureCoastMs": 22.4,
+   "settleCoastMs": 25.6,
+   "gestureTotalMs": 27.9,
+   "settleTotalMs": 58.8,
+   "gesturePoints": 9873,
+   "settlePoints": 11991
+  },
+  "orthographic-3.6 c40": {
+   "gestureN": 383,
+   "settleN": 12,
+   "gestureCoastMs": 28.2,
+   "settleCoastMs": 27.8,
+   "gestureTotalMs": 37.5,
+   "settleTotalMs": 63,
+   "gesturePoints": 3812,
+   "settlePoints": 4200
+  },
+  "orthographic-3.6 c35": {
+   "gestureN": 380,
+   "settleN": 12,
+   "gestureCoastMs": 29.7,
+   "settleCoastMs": 28.3,
+   "gestureTotalMs": 36.2,
+   "settleTotalMs": 57.5,
+   "gesturePoints": 9716,
+   "settlePoints": 10775
+  },
+  "orthographic-3.9 c40": {
+   "gestureN": 384,
+   "settleN": 12,
+   "gestureCoastMs": 28.6,
+   "settleCoastMs": 25.2,
+   "gestureTotalMs": 37,
+   "settleTotalMs": 68.1,
+   "gesturePoints": 2285,
+   "settlePoints": 2466
+  },
+  "orthographic-3.9 c35": {
+   "gestureN": 384,
+   "settleN": 12,
+   "gestureCoastMs": 29.8,
+   "settleCoastMs": 31.5,
+   "gestureTotalMs": 37.7,
+   "settleTotalMs": 73.5,
+   "gesturePoints": 6177,
+   "settlePoints": 7227
+  }
+ }
+}
