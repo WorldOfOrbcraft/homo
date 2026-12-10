@@ -1,0 +1,47 @@
+{
+ "mobile · 默认 70 ka fcp": {
+  "before": 1356,
+  "after": 1484,
+  "rounds": 8
+ },
+ "mobile · 默认 70 ka lcp": {
+  "before": 1356,
+  "after": 1484,
+  "rounds": 8
+ },
+ "mobile · 默认 70 ka tbt": {
+  "before": 0,
+  "after": 0,
+  "rounds": 8
+ },
+ "mobile · 打开条目阅读窗 fcp": {
+  "before": 1552,
+  "after": 1460,
+  "rounds": 8
+ },
+ "mobile · 打开条目阅读窗 lcp": {
+  "before": 2008,
+  "after": 1972,
+  "rounds": 8
+ },
+ "mobile · 打开条目阅读窗 tbt": {
+  "before": 71,
+  "after": 64,
+  "rounds": 8
+ },
+ "mobile · 文明史年代（公元前 500 年） fcp": {
+  "before": 1464,
+  "after": 1468,
+  "rounds": 8
+ },
+ "mobile · 文明史年代（公元前 500 年） lcp": {
+  "before": 1464,
+  "after": 1468,
+  "rounds": 8
+ },
+ "mobile · 文明史年代（公元前 500 年） tbt": {
+  "before": 9,
+  "after": 0,
+  "rounds": 8
+ }
+}

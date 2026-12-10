@@ -1,0 +1,265 @@
+{
+ "dist": ".local/round9/dist-tools",
+ "files": 22,
+ "total": {
+  "raw": 1742657,
+  "gzip": 634007,
+  "brotli": 522293
+ },
+ "firstScreen": {
+  "requests": 4,
+  "raw": 435618,
+  "gzip": 143761,
+  "brotli": 123450,
+  "files": [
+   "assets/index-BGCp79OQ.js",
+   "assets/index-CjNYtziA.css",
+   "assets/react-DI6Bb0fp.js",
+   "index.html"
+  ]
+ },
+ "entries": [
+  {
+   "file": "assets/paleoTerrain.worker-BiLG0PQ5.js",
+   "raw": 320208,
+   "gzip": 117010,
+   "brotli": 87510
+  },
+  {
+   "file": "assets/dem.worker-DKXuaNsu.js",
+   "raw": 313850,
+   "gzip": 114541,
+   "brotli": 85353
+  },
+  {
+   "file": "assets/LineagePanel-CqTVWzo1.js",
+   "raw": 260083,
+   "gzip": 99373,
+   "brotli": 85522
+  },
+  {
+   "file": "assets/react-DI6Bb0fp.js",
+   "raw": 252653,
+   "gzip": 80276,
+   "brotli": 69513
+  },
+  {
+   "file": "assets/index-BGCp79OQ.js",
+   "raw": 161534,
+   "gzip": 58170,
+   "brotli": 49394
+  },
+  {
+   "file": "assets/basemap-CnlDZj89.js",
+   "raw": 149147,
+   "gzip": 54113,
+   "brotli": 47671
+  },
+  {
+   "file": "assets/coastExtended.worker-B9zA_bHU.js",
+   "raw": 58563,
+   "gzip": 22138,
+   "brotli": 19594
+  },
+  {
+   "file": "assets/paleoCoastExtended.worker-DP9PG6A2.js",
+   "raw": 55309,
+   "gzip": 21291,
+   "brotli": 18753
+  },
+  {
+   "file": "assets/coast.worker-D8LinAZv.js",
+   "raw": 38484,
+   "gzip": 14774,
+   "brotli": 13349
+  },
+  {
+   "file": "assets/MapTools-m9vDG6HP.js",
+   "raw": 36299,
+   "gzip": 15882,
+   "brotli": 13827
+  },
+  {
+   "file": "assets/paleoCoast.worker-ju2o88xf.js",
+   "raw": 35232,
+   "gzip": 13867,
+   "brotli": 12528
+  },
+  {
+   "file": "assets/index-CjNYtziA.css",
+   "raw": 20610,
+   "gzip": 4799,
+   "brotli": 4209
+  },
+  {
+   "file": "assets/projections-SQtuVtYU.js",
+   "raw": 16923,
+   "gzip": 6920,
+   "brotli": 5965
+  },
+  {
+   "file": "assets/SeaLevelPanel-PiBvh5RR.js",
+   "raw": 9855,
+   "gzip": 4374,
+   "brotli": 3643
+  },
+  {
+   "file": "assets/SeriesChart-6e3wXyV6.js",
+   "raw": 2387,
+   "gzip": 1290,
+   "brotli": 1094
+  },
+  {
+   "file": "assets/MapTools-BsiY58Nd.css",
+   "raw": 1868,
+   "gzip": 709,
+   "brotli": 581
+  },
+  {
+   "file": "assets/SeaLevelPanel-D9vJluxn.css",
+   "raw": 1792,
+   "gzip": 731,
+   "brotli": 595
+  },
+  {
+   "file": "assets/LineagePanel-CjFout9p.css",
+   "raw": 1160,
+   "gzip": 511,
+   "brotli": 414
+  },
+  {
+   "file": "index.html",
+   "raw": 821,
+   "gzip": 516,
+   "brotli": 334
+  },
+  {
+   "file": "assets/series-4jLLTp7W.js",
+   "raw": 642,
+   "gzip": 439,
+   "brotli": 406
+  }
+ ],
+ "largest": [
+  {
+   "file": "assets/paleoTerrain.worker-BiLG0PQ5.js",
+   "raw": 320208,
+   "gzip": 117010,
+   "brotli": 87510
+  },
+  {
+   "file": "assets/dem.worker-DKXuaNsu.js",
+   "raw": 313850,
+   "gzip": 114541,
+   "brotli": 85353
+  },
+  {
+   "file": "assets/LineagePanel-CqTVWzo1.js",
+   "raw": 260083,
+   "gzip": 99373,
+   "brotli": 85522
+  },
+  {
+   "file": "assets/react-DI6Bb0fp.js",
+   "raw": 252653,
+   "gzip": 80276,
+   "brotli": 69513
+  },
+  {
+   "file": "assets/index-BGCp79OQ.js",
+   "raw": 161534,
+   "gzip": 58170,
+   "brotli": 49394
+  },
+  {
+   "file": "assets/basemap-CnlDZj89.js",
+   "raw": 149147,
+   "gzip": 54113,
+   "brotli": 47671
+  },
+  {
+   "file": "assets/coastExtended.worker-B9zA_bHU.js",
+   "raw": 58563,
+   "gzip": 22138,
+   "brotli": 19594
+  },
+  {
+   "file": "assets/paleoCoastExtended.worker-DP9PG6A2.js",
+   "raw": 55309,
+   "gzip": 21291,
+   "brotli": 18753
+  },
+  {
+   "file": "assets/coast.worker-D8LinAZv.js",
+   "raw": 38484,
+   "gzip": 14774,
+   "brotli": 13349
+  },
+  {
+   "file": "assets/MapTools-m9vDG6HP.js",
+   "raw": 36299,
+   "gzip": 15882,
+   "brotli": 13827
+  },
+  {
+   "file": "assets/paleoCoast.worker-ju2o88xf.js",
+   "raw": 35232,
+   "gzip": 13867,
+   "brotli": 12528
+  },
+  {
+   "file": "assets/index-CjNYtziA.css",
+   "raw": 20610,
+   "gzip": 4799,
+   "brotli": 4209
+  },
+  {
+   "file": "assets/projections-SQtuVtYU.js",
+   "raw": 16923,
+   "gzip": 6920,
+   "brotli": 5965
+  },
+  {
+   "file": "assets/SeaLevelPanel-PiBvh5RR.js",
+   "raw": 9855,
+   "gzip": 4374,
+   "brotli": 3643
+  },
+  {
+   "file": "icons.svg",
+   "raw": 5031,
+   "gzip": 2104,
+   "brotli": 1886
+  },
+  {
+   "file": "assets/SeriesChart-6e3wXyV6.js",
+   "raw": 2387,
+   "gzip": 1290,
+   "brotli": 1094
+  },
+  {
+   "file": "assets/MapTools-BsiY58Nd.css",
+   "raw": 1868,
+   "gzip": 709,
+   "brotli": 581
+  },
+  {
+   "file": "assets/SeaLevelPanel-D9vJluxn.css",
+   "raw": 1792,
+   "gzip": 731,
+   "brotli": 595
+  },
+  {
+   "file": "assets/LineagePanel-CjFout9p.css",
+   "raw": 1160,
+   "gzip": 511,
+   "brotli": 414
+  },
+  {
+   "file": "index.html",
+   "raw": 821,
+   "gzip": 516,
+   "brotli": 334
+  }
+ ]
+}
