@@ -1,0 +1,315 @@
+{
+ "note": "coast part of each frame, ms; lib = library 55% rule only, exc = 0.15.2 site exceptions; f1 first view of fresh coasts, f2 second, gn steady drag frames, sn steady settled; medians over 10 alternating rounds of per-round medians",
+ "mobile": {
+  "mercator-1.2 lib": {
+   "f1": 6.4,
+   "f1N": 30,
+   "f2": 5.8,
+   "f2N": 30,
+   "gn": 5,
+   "gnN": 923,
+   "sn": 5.8,
+   "snN": 30,
+   "whole": true
+  },
+  "mercator-1.2 exc": {
+   "f1": 5.5,
+   "f1N": 30,
+   "f2": 5.3,
+   "f2N": 29,
+   "gn": 4.9,
+   "gnN": 917,
+   "sn": 5.5,
+   "snN": 30,
+   "whole": true
+  },
+  "mercator-1.4 lib": {
+   "f1": 6.7,
+   "f1N": 30,
+   "f2": 7.6,
+   "f2N": 30,
+   "gn": 5.9,
+   "gnN": 922,
+   "sn": 6.5,
+   "snN": 30,
+   "whole": true
+  },
+  "mercator-1.4 exc": {
+   "f1": 6,
+   "f1N": 30,
+   "f2": 7.6,
+   "f2N": 30,
+   "gn": 6.5,
+   "gnN": 917,
+   "sn": 8.3,
+   "snN": 30,
+   "whole": true
+  },
+  "mercator-1.6 lib": {
+   "f1": 17.1,
+   "f1N": 30,
+   "f2": 8.5,
+   "f2N": 30,
+   "gn": 6.3,
+   "gnN": 918,
+   "sn": 7.6,
+   "snN": 30,
+   "whole": false
+  },
+  "mercator-1.6 exc": {
+   "f1": 7.2,
+   "f1N": 30,
+   "f2": 8.6,
+   "f2N": 30,
+   "gn": 6.8,
+   "gnN": 919,
+   "sn": 6.7,
+   "snN": 30,
+   "whole": true
+  },
+  "mercator-1.8 lib": {
+   "f1": 21.4,
+   "f1N": 30,
+   "f2": 8.8,
+   "f2N": 29,
+   "gn": 7,
+   "gnN": 922,
+   "sn": 7.5,
+   "snN": 30,
+   "whole": false
+  },
+  "mercator-1.8 exc": {
+   "f1": 21,
+   "f1N": 29,
+   "f2": 12.1,
+   "f2N": 30,
+   "gn": 7.9,
+   "gnN": 917,
+   "sn": 7.6,
+   "snN": 30,
+   "whole": false
+  },
+  "equal-earth-1.2 lib": {
+   "f1": 7.3,
+   "f1N": 30,
+   "f2": 11.6,
+   "f2N": 30,
+   "gn": 8.3,
+   "gnN": 925,
+   "sn": 7.7,
+   "snN": 30,
+   "whole": true
+  },
+  "equal-earth-1.2 exc": {
+   "f1": 7.2,
+   "f1N": 30,
+   "f2": 9.7,
+   "f2N": 30,
+   "gn": 7.1,
+   "gnN": 919,
+   "sn": 7.1,
+   "snN": 30,
+   "whole": true
+  },
+  "equal-earth-1.4 lib": {
+   "f1": 10.1,
+   "f1N": 30,
+   "f2": 12.7,
+   "f2N": 30,
+   "gn": 8.9,
+   "gnN": 917,
+   "sn": 10.2,
+   "snN": 30,
+   "whole": true
+  },
+  "equal-earth-1.4 exc": {
+   "f1": 8.2,
+   "f1N": 30,
+   "f2": 11.6,
+   "f2N": 30,
+   "gn": 8.9,
+   "gnN": 923,
+   "sn": 10.7,
+   "snN": 30,
+   "whole": true
+  },
+  "equal-earth-1.6 lib": {
+   "f1": 12.3,
+   "f1N": 30,
+   "f2": 14.6,
+   "f2N": 30,
+   "gn": 11.7,
+   "gnN": 923,
+   "sn": 10.3,
+   "snN": 30,
+   "whole": true
+  },
+  "equal-earth-1.6 exc": {
+   "f1": 9.8,
+   "f1N": 30,
+   "f2": 12.7,
+   "f2N": 30,
+   "gn": 11.3,
+   "gnN": 921,
+   "sn": 10.7,
+   "snN": 30,
+   "whole": true
+  },
+  "equal-earth-1.8 lib": {
+   "f1": 23.4,
+   "f1N": 30,
+   "f2": 16.7,
+   "f2N": 30,
+   "gn": 13,
+   "gnN": 923,
+   "sn": 12.4,
+   "snN": 30,
+   "whole": false
+  },
+  "equal-earth-1.8 exc": {
+   "f1": 18.8,
+   "f1N": 30,
+   "f2": 16.9,
+   "f2N": 30,
+   "gn": 12.6,
+   "gnN": 920,
+   "sn": 11.5,
+   "snN": 30,
+   "whole": false
+  }
+ },
+ "desktop": {
+  "mercator-2.6 lib": {
+   "f1": 3.1,
+   "f1N": 30,
+   "f2": 3.9,
+   "f2N": 30,
+   "gn": 3.1,
+   "gnN": 904,
+   "sn": 3.1,
+   "snN": 30,
+   "whole": true
+  },
+  "mercator-2.6 exc": {
+   "f1": 3.4,
+   "f1N": 30,
+   "f2": 4.2,
+   "f2N": 30,
+   "gn": 3.1,
+   "gnN": 904,
+   "sn": 3.2,
+   "snN": 30,
+   "whole": true
+  },
+  "mercator-3 lib": {
+   "f1": 3.6,
+   "f1N": 30,
+   "f2": 4.8,
+   "f2N": 30,
+   "gn": 3.6,
+   "gnN": 907,
+   "sn": 3.4,
+   "snN": 30,
+   "whole": true
+  },
+  "mercator-3 exc": {
+   "f1": 3.5,
+   "f1N": 30,
+   "f2": 4.6,
+   "f2N": 30,
+   "gn": 3.6,
+   "gnN": 902,
+   "sn": 3.5,
+   "snN": 30,
+   "whole": true
+  },
+  "mercator-3.4 lib": {
+   "f1": 7.7,
+   "f1N": 30,
+   "f2": 2.8,
+   "f2N": 30,
+   "gn": 2.8,
+   "gnN": 906,
+   "sn": 2.9,
+   "snN": 30,
+   "whole": false
+  },
+  "mercator-3.4 exc": {
+   "f1": 6.6,
+   "f1N": 30,
+   "f2": 3,
+   "f2N": 30,
+   "gn": 2.7,
+   "gnN": 903,
+   "sn": 2.8,
+   "snN": 30,
+   "whole": false
+  },
+  "equal-earth-2.6 lib": {
+   "f1": 4.8,
+   "f1N": 30,
+   "f2": 5.9,
+   "f2N": 30,
+   "gn": 5,
+   "gnN": 904,
+   "sn": 5,
+   "snN": 30,
+   "whole": true
+  },
+  "equal-earth-2.6 exc": {
+   "f1": 4.7,
+   "f1N": 30,
+   "f2": 5.4,
+   "f2N": 30,
+   "gn": 4.9,
+   "gnN": 905,
+   "sn": 5,
+   "snN": 30,
+   "whole": true
+  },
+  "equal-earth-3 lib": {
+   "f1": 6.9,
+   "f1N": 30,
+   "f2": 7.2,
+   "f2N": 30,
+   "gn": 6.7,
+   "gnN": 905,
+   "sn": 6.9,
+   "snN": 30,
+   "whole": true
+  },
+  "equal-earth-3 exc": {
+   "f1": 6.2,
+   "f1N": 30,
+   "f2": 7.5,
+   "f2N": 30,
+   "gn": 6.5,
+   "gnN": 901,
+   "sn": 6.7,
+   "snN": 30,
+   "whole": true
+  },
+  "equal-earth-3.4 lib": {
+   "f1": 8.7,
+   "f1N": 30,
+   "f2": 7.5,
+   "f2N": 30,
+   "gn": 5,
+   "gnN": 907,
+   "sn": 5.2,
+   "snN": 30,
+   "whole": false
+  },
+  "equal-earth-3.4 exc": {
+   "f1": 9.1,
+   "f1N": 30,
+   "f2": 6.6,
+   "f2N": 29,
+   "gn": 5.1,
+   "gnN": 904,
+   "sn": 5.4,
+   "snN": 30,
+   "whole": false
+  }
+ }
+}

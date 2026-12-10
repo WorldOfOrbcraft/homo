@@ -6,7 +6,7 @@ import{readFileSync,readdirSync,statSync,writeFileSync}from'node:fs'
 import{join,relative,dirname}from'node:path'
 import{gzipSync,brotliCompressSync,constants}from'node:zlib'
 const args=process.argv.slice(2),jsonAt=args.indexOf('--json'),out=jsonAt>=0?args[jsonAt+1]:null
-const dist=args.find((a,i)=>!a.startsWith('--')&&i!==jsonAt+1)??'dist'
+const dist=args.find((a,i)=>!a.startsWith('--')&&(jsonAt<0||i!==jsonAt+1))??'dist'
 const walk=dir=>readdirSync(dir).flatMap(name=>{const path=join(dir,name);return statSync(path).isDirectory()?walk(path):[path]})
 const files=walk(dist).map(path=>{const bytes=readFileSync(path);return{file:relative(dist,path).replaceAll('\\','/'),raw:bytes.length,gzip:gzipSync(bytes,{level:9}).length,brotli:brotliCompressSync(bytes,{params:{[constants.BROTLI_PARAM_QUALITY]:11}}).length}})
 const byName=new Map(files.map(f=>[f.file,f]))
