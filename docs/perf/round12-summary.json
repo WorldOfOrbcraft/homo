@@ -1,0 +1,2399 @@
+{
+ "bench": {
+  "note": "Basemap part of drag frames, ms; a = Orbcraft 0.15.4, b = 0.15.5, same site code, alternated ABBA; per-round medians of steady interacting frames (age >= 2)",
+  "desktop": [
+   {
+    "round": 0,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "a",
+    "n": 124,
+    "total": 6.699999988079071,
+    "lines": 3,
+    "coast": 3.5999999940395355,
+    "first": null,
+    "settled": 6.5
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "b",
+    "n": 124,
+    "total": 6.600000023841858,
+    "lines": 2.9000000059604645,
+    "coast": 3.5,
+    "first": null,
+    "settled": 5.800000011920929
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equidistant@3",
+    "build": "a",
+    "n": 125,
+    "total": 13.800000011920929,
+    "lines": 3.600000023841858,
+    "coast": 9.800000011920929,
+    "first": null,
+    "settled": 18.5
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equidistant@3",
+    "build": "b",
+    "n": 125,
+    "total": 13.099999994039536,
+    "lines": 3.2000000178813934,
+    "coast": 9.599999994039536,
+    "first": null,
+    "settled": 16.5
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "a",
+    "n": 124,
+    "total": 9.5,
+    "lines": 3.5999999940395355,
+    "coast": 6.4000000059604645,
+    "first": null,
+    "settled": 12.5
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "b",
+    "n": 124,
+    "total": 10.399999976158142,
+    "lines": 3.2000000178813934,
+    "coast": 6.5999999940395355,
+    "first": null,
+    "settled": 10.399999976158142
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equal-area@3",
+    "build": "a",
+    "n": 124,
+    "total": 11.599999994039536,
+    "lines": 3.4000000059604645,
+    "coast": 7.700000017881393,
+    "first": null,
+    "settled": 16.799999982118607
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equal-area@3",
+    "build": "b",
+    "n": 124,
+    "total": 9.400000005960464,
+    "lines": 2.5,
+    "coast": 6.5999999940395355,
+    "first": null,
+    "settled": 15.199999988079071
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "a",
+    "n": 125,
+    "total": 4.9000000059604645,
+    "lines": 1.5999999940395355,
+    "coast": 2.800000011920929,
+    "first": null,
+    "settled": 8.900000005960464
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "b",
+    "n": 125,
+    "total": 4.300000011920929,
+    "lines": 1.5,
+    "coast": 2.5,
+    "first": null,
+    "settled": 6.0999999940395355
+   },
+   {
+    "round": 0,
+    "view": "equal-earth@3",
+    "build": "a",
+    "n": 124,
+    "total": 8.900000005960464,
+    "lines": 2.300000011920929,
+    "coast": 6.4000000059604645,
+    "first": null,
+    "settled": 11.199999988079071
+   },
+   {
+    "round": 0,
+    "view": "equal-earth@3",
+    "build": "b",
+    "n": 125,
+    "total": 9.5,
+    "lines": 2.5999999940395355,
+    "coast": 6.800000011920929,
+    "first": null,
+    "settled": 11.5
+   },
+   {
+    "round": 0,
+    "view": "mercator@3",
+    "build": "a",
+    "n": 124,
+    "total": 5.199999988079071,
+    "lines": 1.300000011920929,
+    "coast": 3.699999988079071,
+    "first": null,
+    "settled": 6.200000017881393
+   },
+   {
+    "round": 0,
+    "view": "mercator@3",
+    "build": "b",
+    "n": 126,
+    "total": 5.5,
+    "lines": 1.5999999940395355,
+    "coast": 3.7999999821186066,
+    "first": null,
+    "settled": 6.199999988079071
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "b",
+    "n": 125,
+    "total": 6.800000011920929,
+    "lines": 3,
+    "coast": 3.699999988079071,
+    "first": null,
+    "settled": 5.9000000059604645
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "a",
+    "n": 125,
+    "total": 6.300000011920929,
+    "lines": 2.800000011920929,
+    "coast": 3.300000011920929,
+    "first": null,
+    "settled": 6.200000017881393
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equidistant@3",
+    "build": "b",
+    "n": 124,
+    "total": 14,
+    "lines": 3.5,
+    "coast": 9.900000005960464,
+    "first": null,
+    "settled": 17.900000005960464
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equidistant@3",
+    "build": "a",
+    "n": 125,
+    "total": 14.199999988079071,
+    "lines": 3.800000011920929,
+    "coast": 9.800000011920929,
+    "first": null,
+    "settled": 17.599999994039536
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "b",
+    "n": 125,
+    "total": 8.299999982118607,
+    "lines": 2.7999999821186066,
+    "coast": 4.4000000059604645,
+    "first": null,
+    "settled": 13.200000017881393
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "a",
+    "n": 124,
+    "total": 7.299999982118607,
+    "lines": 2.300000011920929,
+    "coast": 4.899999976158142,
+    "first": null,
+    "settled": 12.200000017881393
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equal-area@3",
+    "build": "b",
+    "n": 124,
+    "total": 8.5,
+    "lines": 2.300000011920929,
+    "coast": 6,
+    "first": null,
+    "settled": 14.099999994039536
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equal-area@3",
+    "build": "a",
+    "n": 124,
+    "total": 9.300000011920929,
+    "lines": 2.300000011920929,
+    "coast": 6.800000011920929,
+    "first": null,
+    "settled": 11
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "b",
+    "n": 125,
+    "total": 4,
+    "lines": 1.5,
+    "coast": 2.4000000059604645,
+    "first": null,
+    "settled": 5.9000000059604645
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "a",
+    "n": 124,
+    "total": 5.0999999940395355,
+    "lines": 1.7999999821186066,
+    "coast": 2.9000000059604645,
+    "first": null,
+    "settled": 6.800000011920929
+   },
+   {
+    "round": 1,
+    "view": "equal-earth@3",
+    "build": "b",
+    "n": 124,
+    "total": 8.900000005960464,
+    "lines": 2.2000000178813934,
+    "coast": 6.399999976158142,
+    "first": null,
+    "settled": 11.899999976158142
+   },
+   {
+    "round": 1,
+    "view": "equal-earth@3",
+    "build": "a",
+    "n": 125,
+    "total": 9.900000005960464,
+    "lines": 2.5999999940395355,
+    "coast": 6.699999988079071,
+    "first": null,
+    "settled": 11.400000005960464
+   },
+   {
+    "round": 1,
+    "view": "mercator@3",
+    "build": "b",
+    "n": 126,
+    "total": 5.0999999940395355,
+    "lines": 1.399999976158142,
+    "coast": 3.5999999940395355,
+    "first": null,
+    "settled": 6.5
+   },
+   {
+    "round": 1,
+    "view": "mercator@3",
+    "build": "a",
+    "n": 124,
+    "total": 4.9000000059604645,
+    "lines": 1.300000011920929,
+    "coast": 3.5,
+    "first": null,
+    "settled": 6.100000023841858
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "a",
+    "n": 125,
+    "total": 6.100000023841858,
+    "lines": 2.7000000178813934,
+    "coast": 3.300000011920929,
+    "first": null,
+    "settled": 5.899999976158142
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "b",
+    "n": 125,
+    "total": 6.5,
+    "lines": 2.800000011920929,
+    "coast": 3.5999999940395355,
+    "first": null,
+    "settled": 5.899999976158142
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equidistant@3",
+    "build": "a",
+    "n": 125,
+    "total": 12.900000005960464,
+    "lines": 3.199999988079071,
+    "coast": 9.400000005960464,
+    "first": null,
+    "settled": 18.5
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equidistant@3",
+    "build": "b",
+    "n": 124,
+    "total": 13.200000017881393,
+    "lines": 3.199999988079071,
+    "coast": 9.799999982118607,
+    "first": null,
+    "settled": 16.69999998807907
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "a",
+    "n": 125,
+    "total": 11,
+    "lines": 3.5999999940395355,
+    "coast": 7.199999988079071,
+    "first": null,
+    "settled": 11.400000005960464
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "b",
+    "n": 124,
+    "total": 8.699999988079071,
+    "lines": 3.5,
+    "coast": 5.0999999940395355,
+    "first": null,
+    "settled": 13.900000005960464
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equal-area@3",
+    "build": "a",
+    "n": 125,
+    "total": 9.699999988079071,
+    "lines": 2.5,
+    "coast": 7,
+    "first": null,
+    "settled": 15.300000011920929
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equal-area@3",
+    "build": "b",
+    "n": 124,
+    "total": 13.700000017881393,
+    "lines": 3.7000000178813934,
+    "coast": 9.400000005960464,
+    "first": null,
+    "settled": 17.099999994039536
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "a",
+    "n": 124,
+    "total": 5.300000011920929,
+    "lines": 1.7000000178813934,
+    "coast": 3.2000000178813934,
+    "first": null,
+    "settled": 8.799999982118607
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "b",
+    "n": 125,
+    "total": 4.800000011920929,
+    "lines": 1.7999999821186066,
+    "coast": 2.9000000059604645,
+    "first": null,
+    "settled": 6.9000000059604645
+   },
+   {
+    "round": 2,
+    "view": "equal-earth@3",
+    "build": "a",
+    "n": 124,
+    "total": 10.799999982118607,
+    "lines": 2.800000011920929,
+    "coast": 7.9000000059604645,
+    "first": null,
+    "settled": 12.099999994039536
+   },
+   {
+    "round": 2,
+    "view": "equal-earth@3",
+    "build": "b",
+    "n": 125,
+    "total": 9.799999982118607,
+    "lines": 2.7000000178813934,
+    "coast": 6.700000017881393,
+    "first": null,
+    "settled": 11
+   },
+   {
+    "round": 2,
+    "view": "mercator@3",
+    "build": "a",
+    "n": 125,
+    "total": 5.299999982118607,
+    "lines": 1.4000000059604645,
+    "coast": 3.7000000178813934,
+    "first": null,
+    "settled": 6.200000017881393
+   },
+   {
+    "round": 2,
+    "view": "mercator@3",
+    "build": "b",
+    "n": 125,
+    "total": 5.0999999940395355,
+    "lines": 1.4000000059604645,
+    "coast": 3.5999999940395355,
+    "first": null,
+    "settled": 6
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "b",
+    "n": 126,
+    "total": 7,
+    "lines": 3.0999999940395355,
+    "coast": 3.5,
+    "first": null,
+    "settled": 6.199999988079071
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "a",
+    "n": 124,
+    "total": 6.0999999940395355,
+    "lines": 2.7000000178813934,
+    "coast": 3.2999999821186066,
+    "first": null,
+    "settled": 5.700000017881393
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equidistant@3",
+    "build": "b",
+    "n": 125,
+    "total": 13.399999976158142,
+    "lines": 3.2999999821186066,
+    "coast": 9.799999982118607,
+    "first": null,
+    "settled": 16.5
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equidistant@3",
+    "build": "a",
+    "n": 124,
+    "total": 13.5,
+    "lines": 3.300000011920929,
+    "coast": 9.900000005960464,
+    "first": null,
+    "settled": 19.200000017881393
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "b",
+    "n": 124,
+    "total": 10.300000011920929,
+    "lines": 3.699999988079071,
+    "coast": 6.5,
+    "first": null,
+    "settled": 10.800000011920929
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "a",
+    "n": 126,
+    "total": 8.300000011920929,
+    "lines": 2.9000000059604645,
+    "coast": 5.4000000059604645,
+    "first": null,
+    "settled": 12.099999994039536
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equal-area@3",
+    "build": "b",
+    "n": 124,
+    "total": 9,
+    "lines": 2.5,
+    "coast": 6.200000017881393,
+    "first": null,
+    "settled": 15
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equal-area@3",
+    "build": "a",
+    "n": 124,
+    "total": 9.400000005960464,
+    "lines": 2.300000011920929,
+    "coast": 6.9000000059604645,
+    "first": null,
+    "settled": 14.799999982118607
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "b",
+    "n": 126,
+    "total": 4.200000017881393,
+    "lines": 1.5,
+    "coast": 2.5,
+    "first": null,
+    "settled": 5.9000000059604645
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "a",
+    "n": 124,
+    "total": 5.0999999940395355,
+    "lines": 2,
+    "coast": 2.9000000059604645,
+    "first": null,
+    "settled": 6
+   },
+   {
+    "round": 3,
+    "view": "equal-earth@3",
+    "build": "b",
+    "n": 126,
+    "total": 8.899999976158142,
+    "lines": 2.300000011920929,
+    "coast": 6.4000000059604645,
+    "first": null,
+    "settled": 11.099999994039536
+   },
+   {
+    "round": 3,
+    "view": "equal-earth@3",
+    "build": "a",
+    "n": 124,
+    "total": 8.699999988079071,
+    "lines": 2.199999988079071,
+    "coast": 6.299999982118607,
+    "first": null,
+    "settled": 12.099999994039536
+   },
+   {
+    "round": 3,
+    "view": "mercator@3",
+    "build": "b",
+    "n": 125,
+    "total": 5.4000000059604645,
+    "lines": 1.4000000059604645,
+    "coast": 3.7000000178813934,
+    "first": null,
+    "settled": 6.0999999940395355
+   },
+   {
+    "round": 3,
+    "view": "mercator@3",
+    "build": "a",
+    "n": 125,
+    "total": 5.299999982118607,
+    "lines": 1.4000000059604645,
+    "coast": 3.600000023841858,
+    "first": null,
+    "settled": 6.0999999940395355
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "a",
+    "n": 125,
+    "total": 6.200000017881393,
+    "lines": 2.800000011920929,
+    "coast": 3.2999999821186066,
+    "first": null,
+    "settled": 5.699999988079071
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "b",
+    "n": 124,
+    "total": 6.200000017881393,
+    "lines": 2.7000000178813934,
+    "coast": 3.399999976158142,
+    "first": null,
+    "settled": 6.0999999940395355
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equidistant@3",
+    "build": "a",
+    "n": 124,
+    "total": 20.799999982118607,
+    "lines": 5.300000011920929,
+    "coast": 15.099999994039536,
+    "first": null,
+    "settled": 18.5
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equidistant@3",
+    "build": "b",
+    "n": 125,
+    "total": 14.199999988079071,
+    "lines": 3.4000000059604645,
+    "coast": 10.400000005960464,
+    "first": null,
+    "settled": 17.900000005960464
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "a",
+    "n": 124,
+    "total": 11.5,
+    "lines": 3.699999988079071,
+    "coast": 7.600000023841858,
+    "first": null,
+    "settled": 15
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "b",
+    "n": 125,
+    "total": 7.199999988079071,
+    "lines": 2.5999999940395355,
+    "coast": 4.5,
+    "first": null,
+    "settled": 11
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equal-area@3",
+    "build": "a",
+    "n": 124,
+    "total": 18,
+    "lines": 4.5,
+    "coast": 13.200000017881393,
+    "first": null,
+    "settled": 18.5
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equal-area@3",
+    "build": "b",
+    "n": 125,
+    "total": 14.699999988079071,
+    "lines": 4.300000011920929,
+    "coast": 10.099999994039536,
+    "first": null,
+    "settled": 19.19999998807907
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "a",
+    "n": 124,
+    "total": 7.800000011920929,
+    "lines": 2.7000000178813934,
+    "coast": 4.9000000059604645,
+    "first": null,
+    "settled": 8.599999994039536
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "b",
+    "n": 125,
+    "total": 6.5999999940395355,
+    "lines": 2.5,
+    "coast": 3.5,
+    "first": null,
+    "settled": 9.099999994039536
+   },
+   {
+    "round": 4,
+    "view": "equal-earth@3",
+    "build": "a",
+    "n": 124,
+    "total": 12,
+    "lines": 4,
+    "coast": 8.099999994039536,
+    "first": null,
+    "settled": 12.399999976158142
+   },
+   {
+    "round": 4,
+    "view": "equal-earth@3",
+    "build": "b",
+    "n": 125,
+    "total": 14,
+    "lines": 4,
+    "coast": 9.599999994039536,
+    "first": null,
+    "settled": 12
+   },
+   {
+    "round": 4,
+    "view": "mercator@3",
+    "build": "a",
+    "n": 125,
+    "total": 8.599999994039536,
+    "lines": 2.5,
+    "coast": 5.9000000059604645,
+    "first": null,
+    "settled": 7.299999982118607
+   },
+   {
+    "round": 4,
+    "view": "mercator@3",
+    "build": "b",
+    "n": 124,
+    "total": 9.200000017881393,
+    "lines": 2.5,
+    "coast": 6.4000000059604645,
+    "first": null,
+    "settled": 6.5999999940395355
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "b",
+    "n": 124,
+    "total": 11,
+    "lines": 4.899999976158142,
+    "coast": 5.799999982118607,
+    "first": null,
+    "settled": 6.799999982118607
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "a",
+    "n": 124,
+    "total": 11.299999982118607,
+    "lines": 5,
+    "coast": 6,
+    "first": null,
+    "settled": 6.5999999940395355
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equidistant@3",
+    "build": "b",
+    "n": 125,
+    "total": 13.200000017881393,
+    "lines": 3.2999999821186066,
+    "coast": 9.700000017881393,
+    "first": null,
+    "settled": 17.299999982118607
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equidistant@3",
+    "build": "a",
+    "n": 125,
+    "total": 17.099999994039536,
+    "lines": 5.300000011920929,
+    "coast": 11.300000011920929,
+    "first": null,
+    "settled": 19.69999998807907
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "b",
+    "n": 125,
+    "total": 10.699999988079071,
+    "lines": 3.600000023841858,
+    "coast": 6.799999982118607,
+    "first": null,
+    "settled": 13
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "a",
+    "n": 124,
+    "total": 8.5,
+    "lines": 2.9000000059604645,
+    "coast": 5.700000017881393,
+    "first": 8.800000011920929,
+    "settled": 12
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equal-area@3",
+    "build": "b",
+    "n": 125,
+    "total": 9.900000005960464,
+    "lines": 3,
+    "coast": 6.5,
+    "first": null,
+    "settled": 15
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equal-area@3",
+    "build": "a",
+    "n": 125,
+    "total": 10.100000023841858,
+    "lines": 2.5999999940395355,
+    "coast": 7.300000011920929,
+    "first": null,
+    "settled": 16.30000001192093
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "b",
+    "n": 125,
+    "total": 4.4000000059604645,
+    "lines": 1.5,
+    "coast": 2.699999988079071,
+    "first": null,
+    "settled": 6.4000000059604645
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "a",
+    "n": 124,
+    "total": 4.5999999940395355,
+    "lines": 1.5999999940395355,
+    "coast": 2.899999976158142,
+    "first": null,
+    "settled": 6.5999999940395355
+   },
+   {
+    "round": 5,
+    "view": "equal-earth@3",
+    "build": "b",
+    "n": 125,
+    "total": 8.899999976158142,
+    "lines": 2.399999976158142,
+    "coast": 6.399999976158142,
+    "first": null,
+    "settled": 12.199999988079071
+   },
+   {
+    "round": 5,
+    "view": "equal-earth@3",
+    "build": "a",
+    "n": 124,
+    "total": 8.900000005960464,
+    "lines": 2.300000011920929,
+    "coast": 6.4000000059604645,
+    "first": null,
+    "settled": 11.200000017881393
+   },
+   {
+    "round": 5,
+    "view": "mercator@3",
+    "build": "b",
+    "n": 125,
+    "total": 4.9000000059604645,
+    "lines": 1.300000011920929,
+    "coast": 3.5,
+    "first": null,
+    "settled": 5.9000000059604645
+   },
+   {
+    "round": 5,
+    "view": "mercator@3",
+    "build": "a",
+    "n": 124,
+    "total": 5,
+    "lines": 1.300000011920929,
+    "coast": 3.5,
+    "first": null,
+    "settled": 5.9000000059604645
+   }
+  ],
+  "mobile4x": [
+   {
+    "round": 0,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "a",
+    "n": 126,
+    "total": 30.099999994039536,
+    "lines": 12.799999982118607,
+    "coast": 16.599999994039536,
+    "first": null,
+    "settled": 29.80000001192093
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "b",
+    "n": 127,
+    "total": 51,
+    "lines": 21.599999994039536,
+    "coast": 27.900000005960464,
+    "first": null,
+    "settled": 33.099999994039536
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equidistant@3",
+    "build": "a",
+    "n": 125,
+    "total": 57.69999998807907,
+    "lines": 14.800000011920929,
+    "coast": 39.599999994039536,
+    "first": null,
+    "settled": 57.30000001192093
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equidistant@3",
+    "build": "b",
+    "n": 127,
+    "total": 45.30000001192093,
+    "lines": 15.099999994039536,
+    "coast": 27.799999982118607,
+    "first": null,
+    "settled": 68.7000000178814
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "a",
+    "n": 127,
+    "total": 30.5,
+    "lines": 12.800000011920929,
+    "coast": 15.5,
+    "first": null,
+    "settled": 28.5
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "b",
+    "n": 125,
+    "total": 23.400000005960464,
+    "lines": 11.099999994039536,
+    "coast": 13,
+    "first": null,
+    "settled": 29.700000017881393
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equal-area@3",
+    "build": "a",
+    "n": 126,
+    "total": 38.70000001788139,
+    "lines": 8.400000005960464,
+    "coast": 29.69999998807907,
+    "first": null,
+    "settled": 51.70000001788139
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equal-area@3",
+    "build": "b",
+    "n": 126,
+    "total": 32.099999994039536,
+    "lines": 11.699999988079071,
+    "coast": 20.19999998807907,
+    "first": null,
+    "settled": 57.5
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "a",
+    "n": 126,
+    "total": 9.699999988079071,
+    "lines": 5.0999999940395355,
+    "coast": 3.699999988079071,
+    "first": null,
+    "settled": 16
+   },
+   {
+    "round": 0,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "b",
+    "n": 126,
+    "total": 10.099999994039536,
+    "lines": 5,
+    "coast": 4,
+    "first": null,
+    "settled": 16.30000001192093
+   },
+   {
+    "round": 0,
+    "view": "equal-earth@3",
+    "build": "a",
+    "n": 128,
+    "total": 26.400000005960464,
+    "lines": 8.899999976158142,
+    "coast": 16.400000005960464,
+    "first": null,
+    "settled": 45.900000005960464
+   },
+   {
+    "round": 0,
+    "view": "equal-earth@3",
+    "build": "b",
+    "n": 128,
+    "total": 21.899999976158142,
+    "lines": 7.5,
+    "coast": 14.200000017881393,
+    "first": null,
+    "settled": 42
+   },
+   {
+    "round": 0,
+    "view": "mercator@3",
+    "build": "a",
+    "n": 128,
+    "total": 11.900000005960464,
+    "lines": 4,
+    "coast": 6.600000023841858,
+    "first": null,
+    "settled": 27.400000005960464
+   },
+   {
+    "round": 0,
+    "view": "mercator@3",
+    "build": "b",
+    "n": 125,
+    "total": 11.700000017881393,
+    "lines": 4,
+    "coast": 6.5,
+    "first": null,
+    "settled": 33.20000001788139
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "b",
+    "n": 126,
+    "total": 36.599999994039536,
+    "lines": 17.69999998807907,
+    "coast": 21.700000017881393,
+    "first": null,
+    "settled": 33.400000005960464
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "a",
+    "n": 127,
+    "total": 48.099999994039536,
+    "lines": 21.099999994039536,
+    "coast": 28.100000023841858,
+    "first": null,
+    "settled": 34.69999998807907
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equidistant@3",
+    "build": "b",
+    "n": 126,
+    "total": 35.70000001788139,
+    "lines": 10.900000005960464,
+    "coast": 22.299999982118607,
+    "first": null,
+    "settled": 52.20000001788139
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equidistant@3",
+    "build": "a",
+    "n": 126,
+    "total": 50.900000005960464,
+    "lines": 14.5,
+    "coast": 35.19999998807907,
+    "first": null,
+    "settled": 60.599999994039536
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "b",
+    "n": 126,
+    "total": 26.5,
+    "lines": 10.400000005960464,
+    "coast": 13.900000005960464,
+    "first": 30,
+    "settled": 28.5
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "a",
+    "n": 127,
+    "total": 20,
+    "lines": 8.099999994039536,
+    "coast": 10.399999976158142,
+    "first": null,
+    "settled": 29.5
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equal-area@3",
+    "build": "b",
+    "n": 128,
+    "total": 33.29999998211861,
+    "lines": 11.5,
+    "coast": 19.80000001192093,
+    "first": null,
+    "settled": 42.19999998807907
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equal-area@3",
+    "build": "a",
+    "n": 127,
+    "total": 49.5,
+    "lines": 10.699999988079071,
+    "coast": 34.60000002384186,
+    "first": null,
+    "settled": 47.900000005960464
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "b",
+    "n": 127,
+    "total": 9.700000017881393,
+    "lines": 4.9000000059604645,
+    "coast": 4.0999999940395355,
+    "first": null,
+    "settled": 16.200000017881393
+   },
+   {
+    "round": 1,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "a",
+    "n": 125,
+    "total": 17.099999994039536,
+    "lines": 9.199999988079071,
+    "coast": 6.799999982118607,
+    "first": null,
+    "settled": 17.30000001192093
+   },
+   {
+    "round": 1,
+    "view": "equal-earth@3",
+    "build": "b",
+    "n": 126,
+    "total": 17.899999976158142,
+    "lines": 5.4000000059604645,
+    "coast": 11.800000011920929,
+    "first": null,
+    "settled": 36.30000001192093
+   },
+   {
+    "round": 1,
+    "view": "equal-earth@3",
+    "build": "a",
+    "n": 127,
+    "total": 30.19999998807907,
+    "lines": 9,
+    "coast": 18.099999994039536,
+    "first": null,
+    "settled": 50.599999994039536
+   },
+   {
+    "round": 1,
+    "view": "mercator@3",
+    "build": "b",
+    "n": 127,
+    "total": 17.899999976158142,
+    "lines": 6.299999982118607,
+    "coast": 10.699999988079071,
+    "first": null,
+    "settled": 43.400000005960464
+   },
+   {
+    "round": 1,
+    "view": "mercator@3",
+    "build": "a",
+    "n": 128,
+    "total": 15.300000011920929,
+    "lines": 5.4000000059604645,
+    "coast": 9.099999994039536,
+    "first": null,
+    "settled": 41.20000001788139
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "a",
+    "n": 127,
+    "total": 48.89999997615814,
+    "lines": 21.099999994039536,
+    "coast": 26.900000005960464,
+    "first": null,
+    "settled": 36.099999994039536
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "b",
+    "n": 126,
+    "total": 41,
+    "lines": 16.900000005960464,
+    "coast": 22.5,
+    "first": null,
+    "settled": 29.69999998807907
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equidistant@3",
+    "build": "a",
+    "n": 127,
+    "total": 58.400000005960464,
+    "lines": 15.099999994039536,
+    "coast": 38.400000005960464,
+    "first": null,
+    "settled": 66.40000000596046
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equidistant@3",
+    "build": "b",
+    "n": 128,
+    "total": 47.70000001788139,
+    "lines": 15.199999988079071,
+    "coast": 29.400000005960464,
+    "first": null,
+    "settled": 88.30000001192093
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "a",
+    "n": 126,
+    "total": 21.30000001192093,
+    "lines": 9.699999988079071,
+    "coast": 10.599999994039536,
+    "first": null,
+    "settled": 28.900000005960464
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "b",
+    "n": 127,
+    "total": 26.299999982118607,
+    "lines": 11.199999988079071,
+    "coast": 13.699999988079071,
+    "first": null,
+    "settled": 30.900000005960464
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equal-area@3",
+    "build": "a",
+    "n": 127,
+    "total": 40.39999997615814,
+    "lines": 9.300000011920929,
+    "coast": 32.10000002384186,
+    "first": null,
+    "settled": 55.80000001192093
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equal-area@3",
+    "build": "b",
+    "n": 127,
+    "total": 25.80000001192093,
+    "lines": 8.5,
+    "coast": 15.700000017881393,
+    "first": null,
+    "settled": 43.19999998807907
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "a",
+    "n": 126,
+    "total": 9.5,
+    "lines": 5.0999999940395355,
+    "coast": 3.5999999940395355,
+    "first": null,
+    "settled": 16.599999994039536
+   },
+   {
+    "round": 2,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "b",
+    "n": 127,
+    "total": 12.5,
+    "lines": 6.200000017881393,
+    "coast": 4.200000017881393,
+    "first": null,
+    "settled": 17.100000023841858
+   },
+   {
+    "round": 2,
+    "view": "equal-earth@3",
+    "build": "a",
+    "n": 126,
+    "total": 28.099999994039536,
+    "lines": 8.699999988079071,
+    "coast": 18,
+    "first": null,
+    "settled": 44.89999997615814
+   },
+   {
+    "round": 2,
+    "view": "equal-earth@3",
+    "build": "b",
+    "n": 126,
+    "total": 27.80000001192093,
+    "lines": 8.5,
+    "coast": 17.5,
+    "first": null,
+    "settled": 45.30000001192093
+   },
+   {
+    "round": 2,
+    "view": "mercator@3",
+    "build": "a",
+    "n": 126,
+    "total": 12.5,
+    "lines": 4.699999988079071,
+    "coast": 6.699999988079071,
+    "first": null,
+    "settled": 37.30000001192093
+   },
+   {
+    "round": 2,
+    "view": "mercator@3",
+    "build": "b",
+    "n": 127,
+    "total": 9.300000011920929,
+    "lines": 3.5,
+    "coast": 5.199999988079071,
+    "first": null,
+    "settled": 27.599999994039536
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "b",
+    "n": 128,
+    "total": 51.099999994039536,
+    "lines": 21.099999994039536,
+    "coast": 28.30000001192093,
+    "first": 14.899999976158142,
+    "settled": 62.69999998807907
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "a",
+    "n": 127,
+    "total": 48.900000005960464,
+    "lines": 20.80000001192093,
+    "coast": 27,
+    "first": null,
+    "settled": 33.5
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equidistant@3",
+    "build": "b",
+    "n": 125,
+    "total": 48.400000005960464,
+    "lines": 15.400000005960464,
+    "coast": 32.29999998211861,
+    "first": null,
+    "settled": 66.2999999821186
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equidistant@3",
+    "build": "a",
+    "n": 128,
+    "total": 63.599999994039536,
+    "lines": 16.80000001192093,
+    "coast": 45.29999998211861,
+    "first": null,
+    "settled": 88.90000000596046
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "b",
+    "n": 127,
+    "total": 27.69999998807907,
+    "lines": 11.599999994039536,
+    "coast": 14.400000005960464,
+    "first": null,
+    "settled": 32.099999994039536
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "a",
+    "n": 127,
+    "total": 28.100000023841858,
+    "lines": 11.699999988079071,
+    "coast": 15.5,
+    "first": null,
+    "settled": 30.799999982118607
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equal-area@3",
+    "build": "b",
+    "n": 127,
+    "total": 32.900000005960464,
+    "lines": 11.799999982118607,
+    "coast": 20.099999994039536,
+    "first": null,
+    "settled": 58.099999994039536
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equal-area@3",
+    "build": "a",
+    "n": 127,
+    "total": 53.5,
+    "lines": 12.300000011920929,
+    "coast": 40.20000001788139,
+    "first": null,
+    "settled": 63.900000005960464
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "b",
+    "n": 125,
+    "total": 9.600000023841858,
+    "lines": 4.5999999940395355,
+    "coast": 3.9000000059604645,
+    "first": null,
+    "settled": 18.799999982118607
+   },
+   {
+    "round": 3,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "a",
+    "n": 125,
+    "total": 10.5,
+    "lines": 5.399999976158142,
+    "coast": 4.4000000059604645,
+    "first": null,
+    "settled": 16.80000001192093
+   },
+   {
+    "round": 3,
+    "view": "equal-earth@3",
+    "build": "b",
+    "n": 126,
+    "total": 20.299999982118607,
+    "lines": 6.200000017881393,
+    "coast": 14.399999976158142,
+    "first": null,
+    "settled": 36.20000001788139
+   },
+   {
+    "round": 3,
+    "view": "equal-earth@3",
+    "build": "a",
+    "n": 127,
+    "total": 25.5,
+    "lines": 8,
+    "coast": 15.800000011920929,
+    "first": 31.5,
+    "settled": 45.5
+   },
+   {
+    "round": 3,
+    "view": "mercator@3",
+    "build": "b",
+    "n": 126,
+    "total": 11.300000011920929,
+    "lines": 3.300000011920929,
+    "coast": 6.799999982118607,
+    "first": null,
+    "settled": 24.200000017881393
+   },
+   {
+    "round": 3,
+    "view": "mercator@3",
+    "build": "a",
+    "n": 127,
+    "total": 9.399999976158142,
+    "lines": 3,
+    "coast": 5.5999999940395355,
+    "first": null,
+    "settled": 29.19999998807907
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "a",
+    "n": 128,
+    "total": 48.5,
+    "lines": 20.700000017881393,
+    "coast": 25.5,
+    "first": 15.200000017881393,
+    "settled": 62.19999998807907
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "b",
+    "n": 127,
+    "total": 49.5,
+    "lines": 20.900000005960464,
+    "coast": 27.399999976158142,
+    "first": null,
+    "settled": 29.5
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equidistant@3",
+    "build": "a",
+    "n": 126,
+    "total": 59.599999994039536,
+    "lines": 15.099999994039536,
+    "coast": 41.400000005960464,
+    "first": 67,
+    "settled": 61
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equidistant@3",
+    "build": "b",
+    "n": 126,
+    "total": 46.39999997615814,
+    "lines": 14.700000017881393,
+    "coast": 28.099999994039536,
+    "first": null,
+    "settled": 65
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "a",
+    "n": 126,
+    "total": 27.5,
+    "lines": 12,
+    "coast": 14.5,
+    "first": null,
+    "settled": 32.5
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "b",
+    "n": 125,
+    "total": 25.400000005960464,
+    "lines": 10.800000011920929,
+    "coast": 12.900000005960464,
+    "first": null,
+    "settled": 27.299999982118607
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equal-area@3",
+    "build": "a",
+    "n": 127,
+    "total": 45.5,
+    "lines": 11.399999976158142,
+    "coast": 33.69999998807907,
+    "first": null,
+    "settled": 48.60000002384186
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equal-area@3",
+    "build": "b",
+    "n": 125,
+    "total": 27.700000017881393,
+    "lines": 10.300000011920929,
+    "coast": 16.700000017881393,
+    "first": null,
+    "settled": 39.80000001192093
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "a",
+    "n": 125,
+    "total": 9.400000005960464,
+    "lines": 5.200000017881393,
+    "coast": 3.5,
+    "first": null,
+    "settled": 16.900000005960464
+   },
+   {
+    "round": 4,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "b",
+    "n": 125,
+    "total": 9.199999988079071,
+    "lines": 4.799999982118607,
+    "coast": 3.4000000059604645,
+    "first": null,
+    "settled": 17.30000001192093
+   },
+   {
+    "round": 4,
+    "view": "equal-earth@3",
+    "build": "a",
+    "n": 128,
+    "total": 24.5,
+    "lines": 7.699999988079071,
+    "coast": 14.900000005960464,
+    "first": null,
+    "settled": 43.099999994039536
+   },
+   {
+    "round": 4,
+    "view": "equal-earth@3",
+    "build": "b",
+    "n": 128,
+    "total": 23.900000005960464,
+    "lines": 7.800000011920929,
+    "coast": 14.200000017881393,
+    "first": null,
+    "settled": 40
+   },
+   {
+    "round": 4,
+    "view": "mercator@3",
+    "build": "a",
+    "n": 125,
+    "total": 12.5,
+    "lines": 4.199999988079071,
+    "coast": 7.199999988079071,
+    "first": null,
+    "settled": 36.79999998211861
+   },
+   {
+    "round": 4,
+    "view": "mercator@3",
+    "build": "b",
+    "n": 126,
+    "total": 10.699999988079071,
+    "lines": 4.199999988079071,
+    "coast": 5.699999988079071,
+    "first": null,
+    "settled": 32.30000001192093
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "b",
+    "n": 126,
+    "total": 28.900000005960464,
+    "lines": 12.400000005960464,
+    "coast": 15.899999976158142,
+    "first": null,
+    "settled": 29.900000005960464
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equidistant@1.6",
+    "build": "a",
+    "n": 125,
+    "total": 41.400000005960464,
+    "lines": 16.799999982118607,
+    "coast": 23,
+    "first": null,
+    "settled": 28.700000017881393
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equidistant@3",
+    "build": "b",
+    "n": 126,
+    "total": 36.80000001192093,
+    "lines": 13.700000017881393,
+    "coast": 25.899999976158142,
+    "first": null,
+    "settled": 55.70000001788139
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equidistant@3",
+    "build": "a",
+    "n": 129,
+    "total": 56.79999998211861,
+    "lines": 15.200000017881393,
+    "coast": 39.400000005960464,
+    "first": 62.29999998211861,
+    "settled": 89.69999998807907
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "b",
+    "n": 126,
+    "total": 25.200000017881393,
+    "lines": 10.900000005960464,
+    "coast": 12.600000023841858,
+    "first": 16.5,
+    "settled": 30.80000001192093
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equidistant@4.5",
+    "build": "a",
+    "n": 126,
+    "total": 27.69999998807907,
+    "lines": 11.900000005960464,
+    "coast": 14.400000005960464,
+    "first": null,
+    "settled": 29.400000005960464
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equal-area@3",
+    "build": "b",
+    "n": 126,
+    "total": 31.099999994039536,
+    "lines": 11.299999982118607,
+    "coast": 18.19999998807907,
+    "first": null,
+    "settled": 39.900000005960464
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equal-area@3",
+    "build": "a",
+    "n": 124,
+    "total": 43.29999998211861,
+    "lines": 11.300000011920929,
+    "coast": 31.69999998807907,
+    "first": null,
+    "settled": 52.20000001788139
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "b",
+    "n": 126,
+    "total": 9.199999988079071,
+    "lines": 4.700000017881393,
+    "coast": 3.5999999940395355,
+    "first": null,
+    "settled": 16.900000005960464
+   },
+   {
+    "round": 5,
+    "view": "azimuthal-equal-area@4.5",
+    "build": "a",
+    "n": 125,
+    "total": 9.599999994039536,
+    "lines": 5.300000011920929,
+    "coast": 3.5999999940395355,
+    "first": 16.299999982118607,
+    "settled": 15.400000005960464
+   },
+   {
+    "round": 5,
+    "view": "equal-earth@3",
+    "build": "b",
+    "n": 127,
+    "total": 20.19999998807907,
+    "lines": 6.4000000059604645,
+    "coast": 13.100000023841858,
+    "first": 42.69999998807907,
+    "settled": 35
+   },
+   {
+    "round": 5,
+    "view": "equal-earth@3",
+    "build": "a",
+    "n": 127,
+    "total": 20.30000001192093,
+    "lines": 6,
+    "coast": 12.900000005960464,
+    "first": null,
+    "settled": 35.70000001788139
+   },
+   {
+    "round": 5,
+    "view": "mercator@3",
+    "build": "b",
+    "n": 128,
+    "total": 8.400000005960464,
+    "lines": 2.800000011920929,
+    "coast": 4.799999982118607,
+    "first": 22.5,
+    "settled": 27.80000001192093
+   },
+   {
+    "round": 5,
+    "view": "mercator@3",
+    "build": "a",
+    "n": 127,
+    "total": 7.699999988079071,
+    "lines": 2.7000000178813934,
+    "coast": 4.5,
+    "first": null,
+    "settled": 23.400000005960464
+   }
+  ]
+ },
+ "exportComparison": {
+  "fixture": {
+   "cases": 54,
+   "exports": 36,
+   "quoteChars": 0,
+   "P=W": {
+    "csv": 36,
+    "kml": 36,
+    "gpx": 36
+   },
+   "P=H": {
+    "csv": 36,
+    "kml": 36,
+    "gpx": 36
+   },
+   "P0=W": {
+    "csv": 36,
+    "kml": 36,
+    "gpx": 36
+   }
+  },
+  "edge": {
+   "site-a": {
+    "P=W": {
+     "csv": 1,
+     "kml": 0,
+     "gpx": 0
+    },
+    "P=H": {
+     "csv": 1,
+     "kml": 0,
+     "gpx": 0
+    },
+    "P0=W": {
+     "csv": 1,
+     "kml": 1,
+     "gpx": 1
+    }
+   },
+   "cr": {
+    "P=W": {
+     "csv": 0,
+     "kml": 0,
+     "gpx": 0
+    },
+    "P=H": {
+     "csv": 1,
+     "kml": 0,
+     "gpx": 0
+    },
+    "P0=W": {
+     "csv": 0,
+     "kml": 0,
+     "gpx": 0
+    }
+   },
+   "zero": {
+    "P=W": {
+     "csv": 0,
+     "kml": 0,
+     "gpx": 0
+    },
+    "P=H": {
+     "csv": 1,
+     "kml": 1,
+     "gpx": 1
+    },
+    "P0=W": {
+     "csv": 0,
+     "kml": 0,
+     "gpx": 0
+    }
+   }
+  },
+  "random": {
+   "CR+apostrophe+quote": {
+    "tables": 376,
+    "P=W csv": 376,
+    "P=H csv": 376,
+    "P0=W csv": 376,
+    "P0=W kml": 376,
+    "P0=W gpx": 376,
+    "P=H kml but CR": 376,
+    "P=H gpx but CR": 376
+   },
+   "plain": {
+    "tables": 525,
+    "P=W csv": 525,
+    "P=W kml": 525,
+    "P=W gpx": 525,
+    "P=H csv": 525,
+    "P=H kml": 525,
+    "P=H gpx": 525,
+    "P0=W csv": 525,
+    "P0=W kml": 525,
+    "P0=W gpx": 525,
+    "P=H kml but CR": 525,
+    "P=H gpx but CR": 525
+   },
+   "apostrophe+quote": {
+    "tables": 422,
+    "P=W csv": 422,
+    "P=H csv": 422,
+    "P=H kml": 422,
+    "P=H gpx": 422,
+    "P0=W csv": 422,
+    "P0=W kml": 422,
+    "P0=W gpx": 422,
+    "P=H kml but CR": 422,
+    "P=H gpx but CR": 422
+   },
+   "CR": {
+    "tables": 476,
+    "P=W csv": 476,
+    "P=W kml": 476,
+    "P=W gpx": 476,
+    "P=H csv": 476,
+    "P0=W csv": 476,
+    "P0=W kml": 476,
+    "P0=W gpx": 476,
+    "P=H kml but CR": 476,
+    "P=H gpx but CR": 476
+   },
+   "apostrophe": {
+    "tables": 51,
+    "P=W csv": 51,
+    "P=H csv": 51,
+    "P=H kml": 51,
+    "P=H gpx": 51,
+    "P0=W csv": 51,
+    "P0=W kml": 51,
+    "P0=W gpx": 51,
+    "P=H kml but CR": 51,
+    "P=H gpx but CR": 51,
+    "P=W gpx": 24
+   },
+   "quote": {
+    "tables": 100,
+    "P=W csv": 100,
+    "P=H csv": 100,
+    "P=H kml": 100,
+    "P=H gpx": 100,
+    "P0=W csv": 100,
+    "P0=W kml": 100,
+    "P0=W gpx": 100,
+    "P=H kml but CR": 100,
+    "P=H gpx but CR": 100
+   },
+   "CR+apostrophe": {
+    "tables": 25,
+    "P=W csv": 25,
+    "P=H csv": 25,
+    "P=H gpx": 1,
+    "P0=W csv": 25,
+    "P0=W kml": 25,
+    "P0=W gpx": 25,
+    "P=H kml but CR": 25,
+    "P=H gpx but CR": 25
+   },
+   "CR+quote": {
+    "tables": 25,
+    "P=W csv": 25,
+    "P=H csv": 25,
+    "P0=W csv": 25,
+    "P0=W kml": 25,
+    "P0=W gpx": 25,
+    "P=H kml but CR": 25,
+    "P=H gpx but CR": 25
+   }
+  },
+  "all": {
+   "P=W": {
+    "csv": 1,
+    "kml": 1,
+    "gpx": 1
+   },
+   "P=H": {
+    "csv": 1,
+    "kml": 1,
+    "gpx": 1
+   },
+   "P0=W": {
+    "csv": 1,
+    "kml": 1,
+    "gpx": 1
+   }
+  }
+ },
+ "labels": "views 252 {\"site\":{\"labels\":4301,\"overlaps\":121,\"views\":94},\"lib\":{\"labels\":4245,\"overlaps\":0,\"seam\":10,\"views\":0},\"adopted\":{\"labels\":4142,\"overlaps\":0,\"seam\":8,\"views\":0,\"dropped\":167}}",
+ "bundles": {
+  "0.15.4 (990473b)": {
+   "firstScreenBrotli": 122510,
+   "requests": 4,
+   "totalRaw": 1698193,
+   "entries": [
+    {
+     "file": "assets/paleoTerrain.worker.js",
+     "raw": 320208,
+     "brotli": 87510
+    },
+    {
+     "file": "assets/dem.worker.js",
+     "raw": 313850,
+     "brotli": 85353
+    },
+    {
+     "file": "assets/LineagePanel.js",
+     "raw": 260083,
+     "brotli": 85510
+    },
+    {
+     "file": "assets/react.js",
+     "raw": 249654,
+     "brotli": 68536
+    },
+    {
+     "file": "assets/index.js",
+     "raw": 161678,
+     "brotli": 49431
+    },
+    {
+     "file": "assets/basemap.js",
+     "raw": 153517,
+     "brotli": 49216
+    },
+    {
+     "file": "assets/MapTools.js",
+     "raw": 42374,
+     "brotli": 15489
+    },
+    {
+     "file": "assets/coastExtended.worker.js",
+     "raw": 40390,
+     "brotli": 13897
+    },
+    {
+     "file": "assets/coast.worker.js",
+     "raw": 37750,
+     "brotli": 13101
+    },
+    {
+     "file": "assets/paleoCoastExtended.worker.js",
+     "raw": 37137,
+     "brotli": 13060
+    },
+    {
+     "file": "assets/paleoCoast.worker.js",
+     "raw": 34499,
+     "brotli": 12266
+    },
+    {
+     "file": "assets/index.css",
+     "raw": 20610,
+     "brotli": 4209
+    },
+    {
+     "file": "assets/SeaLevelPanel.js",
+     "raw": 9855,
+     "brotli": 3638
+    },
+    {
+     "file": "assets/SeriesChart.js",
+     "raw": 2387,
+     "brotli": 1092
+    },
+    {
+     "file": "assets/MapTools.css",
+     "raw": 1868,
+     "brotli": 581
+    },
+    {
+     "file": "assets/SeaLevelPanel.css",
+     "raw": 1792,
+     "brotli": 595
+    },
+    {
+     "file": "assets/LineagePanel.css",
+     "raw": 1160,
+     "brotli": 414
+    },
+    {
+     "file": "assets/mollweide.js",
+     "raw": 1081,
+     "brotli": 611
+    },
+    {
+     "file": "index.html",
+     "raw": 821,
+     "brotli": 334
+    },
+    {
+     "file": "assets/azimuthal-equidistant.js",
+     "raw": 819,
+     "brotli": 468
+    },
+    {
+     "file": "assets/azimuthal-equal-area.js",
+     "raw": 781,
+     "brotli": 458
+    },
+    {
+     "file": "assets/series.js",
+     "raw": 642,
+     "brotli": 406
+    }
+   ]
+  },
+  "0.15.5 upgrade (f0bb77c)": {
+   "firstScreenBrotli": 122507,
+   "requests": 4,
+   "totalRaw": 1700755,
+   "entries": [
+    {
+     "file": "assets/paleoTerrain.worker.js",
+     "raw": 320208,
+     "brotli": 87510
+    },
+    {
+     "file": "assets/dem.worker.js",
+     "raw": 313850,
+     "brotli": 85353
+    },
+    {
+     "file": "assets/LineagePanel.js",
+     "raw": 260083,
+     "brotli": 85505
+    },
+    {
+     "file": "assets/react.js",
+     "raw": 249696,
+     "brotli": 68573
+    },
+    {
+     "file": "assets/index.js",
+     "raw": 161683,
+     "brotli": 49392
+    },
+    {
+     "file": "assets/basemap.js",
+     "raw": 155548,
+     "brotli": 49852
+    },
+    {
+     "file": "assets/MapTools.js",
+     "raw": 42715,
+     "brotli": 15623
+    },
+    {
+     "file": "assets/coastExtended.worker.js",
+     "raw": 40427,
+     "brotli": 13905
+    },
+    {
+     "file": "assets/coast.worker.js",
+     "raw": 37794,
+     "brotli": 13118
+    },
+    {
+     "file": "assets/paleoCoastExtended.worker.js",
+     "raw": 37179,
+     "brotli": 13046
+    },
+    {
+     "file": "assets/paleoCoast.worker.js",
+     "raw": 34543,
+     "brotli": 12281
+    },
+    {
+     "file": "assets/index.css",
+     "raw": 20610,
+     "brotli": 4209
+    },
+    {
+     "file": "assets/SeaLevelPanel.js",
+     "raw": 9855,
+     "brotli": 3647
+    },
+    {
+     "file": "assets/SeriesChart.js",
+     "raw": 2387,
+     "brotli": 1090
+    },
+    {
+     "file": "assets/MapTools.css",
+     "raw": 1868,
+     "brotli": 581
+    },
+    {
+     "file": "assets/SeaLevelPanel.css",
+     "raw": 1792,
+     "brotli": 595
+    },
+    {
+     "file": "assets/LineagePanel.css",
+     "raw": 1160,
+     "brotli": 414
+    },
+    {
+     "file": "assets/mollweide.js",
+     "raw": 1081,
+     "brotli": 610
+    },
+    {
+     "file": "assets/azimuthal-equidistant.js",
+     "raw": 839,
+     "brotli": 464
+    },
+    {
+     "file": "index.html",
+     "raw": 821,
+     "brotli": 333
+    },
+    {
+     "file": "assets/azimuthal-equal-area.js",
+     "raw": 737,
+     "brotli": 450
+    },
+    {
+     "file": "assets/series.js",
+     "raw": 642,
+     "brotli": 406
+    }
+   ]
+  },
+  "round 12 (a94094e)": {
+   "firstScreenBrotli": 123086,
+   "requests": 4,
+   "totalRaw": 1702324,
+   "entries": [
+    {
+     "file": "assets/paleoTerrain.worker.js",
+     "raw": 320208,
+     "brotli": 87510
+    },
+    {
+     "file": "assets/dem.worker.js",
+     "raw": 313850,
+     "brotli": 85353
+    },
+    {
+     "file": "assets/LineagePanel.js",
+     "raw": 260083,
+     "brotli": 85525
+    },
+    {
+     "file": "assets/react.js",
+     "raw": 250798,
+     "brotli": 69012
+    },
+    {
+     "file": "assets/index.js",
+     "raw": 161844,
+     "brotli": 49527
+    },
+    {
+     "file": "assets/basemap.js",
+     "raw": 155548,
+     "brotli": 49864
+    },
+    {
+     "file": "assets/MapTools.js",
+     "raw": 43021,
+     "brotli": 15996
+    },
+    {
+     "file": "assets/coastExtended.worker.js",
+     "raw": 40427,
+     "brotli": 13905
+    },
+    {
+     "file": "assets/coast.worker.js",
+     "raw": 37794,
+     "brotli": 13118
+    },
+    {
+     "file": "assets/paleoCoastExtended.worker.js",
+     "raw": 37179,
+     "brotli": 13046
+    },
+    {
+     "file": "assets/paleoCoast.worker.js",
+     "raw": 34543,
+     "brotli": 12281
+    },
+    {
+     "file": "assets/index.css",
+     "raw": 20610,
+     "brotli": 4209
+    },
+    {
+     "file": "assets/SeaLevelPanel.js",
+     "raw": 9855,
+     "brotli": 3645
+    },
+    {
+     "file": "assets/SeriesChart.js",
+     "raw": 2387,
+     "brotli": 1087
+    },
+    {
+     "file": "assets/MapTools.css",
+     "raw": 1868,
+     "brotli": 581
+    },
+    {
+     "file": "assets/SeaLevelPanel.css",
+     "raw": 1792,
+     "brotli": 595
+    },
+    {
+     "file": "assets/LineagePanel.css",
+     "raw": 1160,
+     "brotli": 414
+    },
+    {
+     "file": "assets/mollweide.js",
+     "raw": 1081,
+     "brotli": 614
+    },
+    {
+     "file": "assets/azimuthal-equidistant.js",
+     "raw": 839,
+     "brotli": 469
+    },
+    {
+     "file": "index.html",
+     "raw": 821,
+     "brotli": 338
+    },
+    {
+     "file": "assets/azimuthal-equal-area.js",
+     "raw": 737,
+     "brotli": 446
+    },
+    {
+     "file": "assets/series.js",
+     "raw": 642,
+     "brotli": 406
+    }
+   ]
+  }
+ }
+}
