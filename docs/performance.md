@@ -1369,3 +1369,116 @@ react 组的匹配都锚定在目录上（`node_modules/react|react-dom|schedule
 node node_modules/typescript/bin/tsc -b; node node_modules/vite/bin/vite.js build
 node scripts/perf/fixture-server.mjs --catalogue .local/catalogue-full.json --layers .local/live-layers.json --polities .local/focus-data/cliopatria-full.ndjson --port 38643
 ```
+
+## 第十三轮：升级 Orbcraft 0.15.6，经纬网按步长标注、库的首屏守卫与接缝标注朝内（2026-12-11）
+
+基线是 `c9d3a5e`（Orbcraft 0.15.5，第十二轮）。本轮的提交：升级 `42b4902`，经纬网改用 `step` `4cf2f61`，首屏守卫 `5827c97`，接缝标注朝内 `51a1379`，筛选状态检查 `2ebffe8`，本节是最后一条。原始结果：`docs/perf/round13-summary.json`。生产库仍不可用（Neon 配额）：全部在本地夹具上测，没有连库，没有部署。测量时机器 CPU 负载 0%。
+
+### 逐项盘点
+
+| 0.15.6 的项 | 结论 | 理由 |
+| --- | --- | --- |
+| `graticuleLabels` 的 `step` | **采用**（`4cf2f61`） | 删掉 `linesAt()` 和按步长缓存的短线（13 行），改为一份 `graticule({step: [10, 10]})` 加 `step: [经线步长, 纬线步长]`。 |
+| `graticuleLabels` 的 `side` | **采用**（`51a1379`） | 接缝两侧的标注原来以锚点居中，半个文字落到地图边缘之外，手机上左侧的被画布截掉（Equal Earth 1 档、中心 180° 时只剩「°」）。现在左侧向右排、右侧向左排，`measure` 的框跟着移。 |
+| `order: 'parallels-first'` | 不采用 | 本站的规则是「最圆的值优先」（第十二轮），换顺序会改变留下哪些标注，没有理由要换。 |
+| `seamLabels: 'both'` 下按 `stream` 判断锚点（#54）、平面框两端（#56） | 不适用 | 本站传给库的是自己的 `place()` 函数（裁剪角减 0.5°、画布内），没有 `stream`；没有平面框。 |
+| 相接的框算重叠（#55） | 自动生效，无可见变化 | 升级后 28 个带标注的投影视图与 0.15.5 只有已知噪声；3,560 个视图（见下）的标注在升级前后的短线写法与新写法之间逐字节相同。 |
+| `VectorEditor` 的 `keepSelection` | 不适用 | 站点没有矢量编辑。 |
+| 边界细化（loximuthal、Bonne、polyconic） | 不适用 | 本站不提供这三种投影；本站投影没有自建 definition。 |
+| `centreScale`、`matchZoom` 变小 | 自动生效 | react 分块 250,798 → 250,261 B（原始），换投影的缩放与上一轮相同（`check-tools-browser` 58 项，其中 7 次切换按 `matchZoom` 核对）。 |
+| `measureCentreScale` | 不适用 | 没有自建 definition。 |
+| `register()` 不再经 `registerProjection`（#51） | 自动生效 | 三个投影分块各 +154 至 +190 B 原始（自己注册），扩展投影的海岸 Worker +329 B，基础海岸 Worker −12 B。 |
+| `cullingState` | **采用为检查**（`2ebffe8`） | `scripts/check-tools.mjs` 断言七种投影在 1、3、6 档、自身精度与手势精度 2、海岸精度 0 下都是 `{mode: 'frame', reason: null}`（63 项）。改成每次新包一层 `projection.stream` 时检查失败（Equal Earth 1 档 `own-stream`）。不进产物。 |
+| 开发构建的筛选警告 | 自动生效 | 七种投影都已带帧，开发时不会警告；生产产物里没有警告文字（核对过）。 |
+| 带帧地图不再发裁剪圆检查点（#49） | 自动生效 | 每帧交给 d3 的点在正射、方位地图上少 42–58 个，见下。 |
+| `planeFrameProjection` 的 Sphere | 不适用 | 不用平面框。 |
+| `/bundler` `firstScreenGuard()` | **采用**（`5827c97`） | 替换站内的 `firstScreenStaysStatic`（19 行加说明）。需要 `allow: /^\0/`，见下。 |
+| `/bundler` `copySharedChunks()` | 不采用 | 试过：海平面面板和曲线图各从 2 个请求变 1 个，但打开面板的时间没有可测变化，首屏 +41 B brotli，见下。 |
+| 站点配方：构建期 q11 预压缩、`vercel.json` 改写 | 不适用 | 本站不部署（Neon 停），没有线上首屏可测。 |
+| 站点配方：HTTP/2 下地图预取等入口到齐 | 不适用 | 本站首屏不预取底图块与目录（第四轮起），只预取 `/api/map-layers`；不部署，无法在线上测。 |
+
+### 升级本身（`42b4902`）
+
+`npm ci` 后类型、构建、`perf/check`、`check-tools`、`check-drafts` 通过，`check-tools-browser` 58 项通过。与 0.15.5 的构建逐像素比较：
+- 12 个固定视图、28 个投影视图、28 个带标注的投影视图：桌面最多 1–12 个角落像素差 1–4 级（同第十二轮的噪声）。
+- 手机 3 档的几个视图偶尔整片差约 3.8 万个像素（最多 21 级），位置是阅读窗与时间轴后面的模糊背景（两种状态）；同一组视图重拍 3 次只出现 1 次，同一构建自比也出现过 1,380 个像素。按噪声看待。
+
+### 经纬网改用 `step`（`4cf2f61`）
+
+逐字节对照（`.local/round13/stepcmp.mjs`，两种写法都在 0.15.6 上，按站点自己的步长、锚点、`place()` 和文字框规则）：7 种投影 × 桌面与手机 × 8 档缩放 × 5 个中心，加 3,000 个随机相机，共 3,560 个视图，标注的 JSON 全部相同（27,610 个标注，涵盖 15 种步长组合）。28 个带标注的投影视图与升级后的构建只有已知噪声。
+
+一份 10° 网格 53 条线、12,653 个点，只在第一次打开标注时建一次（0.6 ms）。每次放置标注的耗时（252 个视图，8 轮交替中位数）：短线 32.0 µs，新写法 28.2 µs，在噪声内。代价：工具分块 43,726 → 44,498 B 原始（16,227 → 16,487 B brotli），是 `graticule()` 本身。
+
+### 接缝标注朝内（`51a1379`）
+
+只改接缝两侧成对的标注：带标注的 28 个投影视图里有 4 个变化（Equal Earth、Natural Earth、墨卡托、Mollweide 的 1.6 档），另加 8 个接缝视图（`.local/round13/screens-seam.mjs`），差异只在这些标注处。手机 Equal Earth 1 档、中心 180° 的对照截图：`.local/round13/seam-crop-m-ee-1-180.png`（上为原来，左侧只剩「°」；下为现在）。工具分块 +89 B 原始、+19 B brotli。
+
+### 首屏守卫改用库的 `firstScreenGuard`（`5827c97`）
+
+- 直接替换时正常构建失败：库的守卫不跳过虚拟模块，报出 react 分块里的 Rolldown 运行时（`\0rolldown/runtime.js`，没有任何 import 到达它）。站内守卫原来跳过 `\0` 开头的 id，所以加 `allow: /^\0/`。
+- 产物与上一提交逐字节相同。
+- 把 react 组加宽一个裸 `[\\/]data[\\/]`，构建仍然失败，列出库的 `dist/data/pointWriters.js` 和 `dist/data/xml.js`（同第十二轮）。
+- 没有加进 `worker.plugins`：Vite 把每个 Worker 打成一个文件，`import()` 被内联，守卫会把 `paleoTerrain.worker` 内联的 float16 模块报成错放，实际没有错放。
+
+### `copySharedChunks()`：试过，不采用
+
+本站懒加载块中唯一共享的小块是 `shared/series.ts`（642 B），海平面面板和阅读窗的曲线图都用它。加上插件（主构建与 Worker）后：
+- 这个块被复制进两个面板，各少一个请求（8 → 7 个脚本请求）；面板与曲线的画面相同（5 个视图，差异只有已知噪声），没有报错。
+- 懒加载字节：海平面面板 3,649 + 406 → 3,929 B brotli，曲线图 1,088 + 406 → 1,397 B。
+- 首屏：入口原始小 33 B，但 Vite 的预加载表重新编号，brotli 大 41 B。
+- 打开海平面面板到曲线画出的时间（手机、150 ms 往返、1.6 Mbps、不缓存，8 轮交替）：中位数都是 365 ms，新构建只在 3/8 轮更快。
+
+没有可测收益，也不减少站内代码，所以撤回。另外，插件改了入口和两个面板的内容却不改文件名（库的已知问题，下一版修）：将来若采用，部署前要核对被改分块的文件名不与线上旧文件重名。
+
+### 筛选：交替测量（库，0.15.5 对 0.15.6）
+
+`.local/round13/vgbench.mjs`：两个库各用自己的注册表与帧，每帧 `viewGeometry(projection)` 一次，经纬网、陆地、国界（world-atlas 50m）经过它交给 d3（计数用按 sink 缓存的包装）。手机尺寸，每视图 60 帧，8 轮 ABBA，中位数：
+
+| 视图 | 0.15.5 ms | 0.15.6 ms | 配对差 | 0.15.6 更快 | 每帧点数 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| orthographic@1.6 | 21.03 | 21.17 | −0.43 | 5/8 | 57,655 → 57,607 |
+| orthographic@3 | 10.38 | 10.51 | −0.08 | 4/8 | 27,769 → 27,711 |
+| azimuthal-equal-area@3 | 15.23 | 15.24 | +0.33 | 2/8 | 33,058 → 33,016 |
+| azimuthal-equidistant@3 | 22.70 | 22.04 | −0.74 | 5/8 | 46,410 → 46,368 |
+| azimuthal-equidistant@4.5 | 14.26 | 14.47 | +0.18 | 1/8 | 26,522 → 26,480 |
+| equal-earth@3 | 13.34 | 13.56 | +0.16 | 2/8 | 38,970 → 38,970 |
+| mercator@3 | 10.23 | 10.14 | +0.11 | 4/8 | 35,379 → 35,379 |
+
+正射和方位地图每帧少交 42–58 个点（#49，裁剪圆检查点），耗时都在噪声内；Equal Earth 与墨卡托点数不变。
+
+### 体积与预算
+
+| 文件 | 0.15.5（`c9d3a5e`） | 本轮 |
+| --- | ---: | ---: |
+| 首屏传输（brotli） | 120.2 KB | 120.0 KB |
+| 应用入口（原始） | 158.1 KB | 158.0 KB |
+| react 分块（原始） | 244.9 KB | 244.4 KB |
+| 底图块（原始） | 151.9 KB | 152.2 KB |
+| 工具分块（原始 / brotli） | 42.0 / 15.6 KB | 43.5 / 16.1 KB |
+| 产物总量（原始） | 1,662.4 KB | 1,664.9 KB |
+
+工具分块的增长：库 +0.7 KB 原始（`graticuleLabels` 的 `order`、`step`、`side`），`graticule()` +0.8 KB，`side` +0.1 KB。
+
+预算不变，全部有余量：首屏 122 KB（余 1.6%）、入口 160 KB、单个懒加载脚本 317 KB、底图 154 KB（余 1.2%）、产物总量 1,690 KB（余 1.5%）、首屏请求 4。
+
+### 删掉与新增的站内代码
+
+- `src/tools/guides.ts`：`step` 一条 +5 / −18 行（删 `linesAt()` 与缓存）；`side` 一条 +6 / −5 行。
+- `vite.config.ts`：+7 / −24 行（删 `firstScreenStaysStatic` 与说明，加库的守卫、`allow` 与说明）。
+- `scripts/check-tools.mjs`：+9 行检查（不进产物）。
+
+### 给库的需求
+
+- **`firstScreenGuard` 应默认跳过虚拟模块**（`\0` 开头的 id）。Vite 8 / Rolldown 把运行时放进首屏分块，没有 import 到达它，库的守卫在普通构建上就会失败；本站用 `allow: /^\0/` 绕过。
+- **`firstScreenGuard` 在 Worker 里不可用**：Vite 的 Worker 是单文件输出，`import()` 被内联，守卫会误报。文档说「Under Vite, add it to `worker.plugins` too」，对单文件 Worker 应跳过（或识别 `inlineDynamicImports`）。
+- **`copySharedChunks` 改了内容不改文件名**（已知，下一版修）。
+- 投影的 GLSL 反解片段（同前几轮）。
+
+### 本地静态预览
+
+与上一轮相同：
+
+```powershell
+node node_modules/typescript/bin/tsc -b; node node_modules/vite/bin/vite.js build
+node scripts/perf/fixture-server.mjs --catalogue .local/catalogue-full.json --layers .local/live-layers.json --polities .local/focus-data/cliopatria-full.ndjson --port 38643
+```
