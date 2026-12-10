@@ -2,7 +2,8 @@ import{iceStyles,type SpatialFeature}from'./useSpatialScene'
 import{mapPointGroups}from'../shared/mapPoints'
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {geoGraticule10} from 'd3-geo'
-import type {Pixel,QualitySettings} from '@dajiaohuang/orbcraft'
+import type {LonLat,Pixel,QualitySettings} from '@dajiaohuang/orbcraft'
+import type {GeoProjection} from 'd3-geo'
 import {fromLegacyView,toLegacyView} from '@dajiaohuang/orbcraft/adapters'
 import {mapPath,mountMapView,prepareMapCanvas,type MapViewFrame} from '@dajiaohuang/orbcraft/view'
 import {drawDispersals,drawPointBubbles,pickMapPath,pickMapPoint,projectMapPoints,type OverlayOptions} from '@dajiaohuang/orbcraft/overlays'
@@ -18,7 +19,7 @@ import{frameMatches,type SundaFrame}from'../shared/sundaFrame'
 import type{MultiLineString,Feature,Polygon,MultiPolygon}from'geojson'
 import{visibleBounds,type GeographySource}from'../shared/geography'
 import{GeographyLayer,type GeographyHandle}from'./geography/GeographyLayer'
-import {zoomLimits,type Camera,type ProjectionId,type Viewport} from '../shared/map'
+import {isExtendedProjection,projectionPrecision,zoomLimits,type Camera,type ProjectionId,type Viewport} from '../shared/map'
 import{SensitivityLayer,type SensitivityRaster,type SensitivityHandle}from'./geography/SensitivityLayer'
 const grid=geoGraticule10(),sphere={type:'Sphere'} as const
 const tooltipOptions:OverlayOptions={offset:[12,-35],padding:8}
@@ -45,7 +46,11 @@ type Drawable=Parameters<ReturnType<typeof mapPath>>[0]
 // mobile profile, Mercator and orthographic, drawRegions against drawing directly: 48 and 68 ms against 46 and 66 at zoom
 // 2.2, 48 and 61 against 49 and 64 at zoom 3, 43 and 47 against 47 and 68 at zoom 3.6 (docs/performance.md, fourth round).
 const politicalDirectBelowZoom=3
-interface Props {quality:QualitySettings;paleoTerrainEnabled?:boolean;spatial:SpatialFeature[];paleoRaster?:SensitivityRaster;paleoBand?:MultiPolygon;paleoBandFrame?:SundaFrame;paleoCoast?:MultiLineString;locations:MapLocation[];modernSurveyLocations:MapLocation[];dispersals:Dispersal[];political:PoliticalFeature[];age:number;selected:string|null;view:Camera;projectionId:ProjectionId;onViewChange:(view:Camera)=>void;onMapSize:(width:number,height:number)=>void;onSelect:(id:string)=>void;sources:GeographySource[];terrainEnabled:boolean;coastEnabled:boolean;detailEnabled:boolean;onGeographyStatus:(status:string)=>void}
+interface Props {quality:QualitySettings;paleoTerrainEnabled?:boolean;spatial:SpatialFeature[];paleoRaster?:SensitivityRaster;paleoBand?:MultiPolygon;paleoBandFrame?:SundaFrame;paleoCoast?:MultiLineString;locations:MapLocation[];modernSurveyLocations:MapLocation[];dispersals:Dispersal[];political:PoliticalFeature[];age:number;selected:string|null;view:Camera;projectionId:ProjectionId;onViewChange:(view:Camera)=>void;onMapSize:(width:number,height:number)=>void;onSelect:(id:string)=>void;sources:GeographySource[];terrainEnabled:boolean;coastEnabled:boolean;detailEnabled:boolean;onGeographyStatus:(status:string)=>void
+  /** Drawn over the point bubbles (the map tools: measured line, imported points, scale bar, graticule labels). */
+  overlay?:(ctx:CanvasRenderingContext2D,projection:GeoProjection,viewport:Viewport)=>void
+  /** While set, a click on the map gives its position here (a point bubble's own position when one is hit) instead of selecting. */
+  onMapPoint?:(point:LonLat)=>void}
 export function AtlasMap(props:Props){
   const host=useRef<HTMLDivElement>(null),base=useRef<HTMLCanvasElement>(null),points=useRef<HTMLCanvasElement>(null)
   const latest=useRef(props),api=useRef<(ReturnType<typeof mountMapView>&{drawPoints:()=>void})|null>(null)
@@ -55,11 +60,14 @@ export function AtlasMap(props:Props){
   const basemap=useRef<typeof import('./geography/basemap').basemap|null>(null)
   const [hover,setHover]=useState<MapHover|null>(null)
   useLayoutEffect(()=>{latest.current=props},[props])
-  useLayoutEffect(()=>{api.current?.drawPoints()},[props.locations,props.modernSurveyLocations,props.dispersals,props.age,props.selected])
+  useLayoutEffect(()=>{api.current?.drawPoints()},[props.locations,props.modernSurveyLocations,props.dispersals,props.age,props.selected,props.overlay])
   useLayoutEffect(()=>{api.current?.invalidate()},[props.spatial,props.political,props.paleoCoast,props.paleoBand,props.paleoBandFrame,props.quality])
   useLayoutEffect(()=>{api.current?.setCamera(fromLegacyView(props.view))},[props.view,props.projectionId])
+  useEffect(()=>{const canvas=base.current;if(!canvas)return;if(props.onMapPoint)canvas.dataset.measuring='true';else delete canvas.dataset.measuring},[props.onMapPoint])
   useEffect(()=>{let live=true;void import('./geography/basemap').then(module=>{if(live){basemap.current=module.basemap;politicalPaths=module.politicalPaths;viewGeometry=module.viewGeometry;api.current?.invalidate()}});return()=>{live=false}},[])
-  useEffect(()=>{const worker=new Worker(new URL('./workers/coast.worker.ts',import.meta.url),{type:'module'})
+  // An extended projection (shared/map.ts) needs the worker variant that registers it; the default one carries none.
+  const extendedProjection=isExtendedProjection(props.projectionId)
+  useEffect(()=>{const worker=extendedProjection?new Worker(new URL('./workers/coastExtended.worker.ts',import.meta.url),{type:'module'}):new Worker(new URL('./workers/coast.worker.ts',import.meta.url),{type:'module'})
     // The worker serves WorkerRpc requests. A newer request is sent at once; the superseded one is aborted right after it, so tile loads both need keep running.
     // A request identical to the newest accepted one is not posted again unless it failed.
     const frames=new LatestFrameScheduler<CoastRequest,{shapes:MultiLineString[];vertices:number}>({preempt:true,abortAfterSend:true,abortOnCancel:true,abort:id=>worker.postMessage({id,cancel:true}),
@@ -70,7 +78,7 @@ export function AtlasMap(props:Props){
     // A failure is reported only while it belongs to the current, uncancelled request.
     worker.onmessage=event=>{const{id,data,error}=event.data;if(error===undefined)return frames.complete(id,data);if(frames.fail(id))latest.current.onGeographyStatus('海岸线细节暂不可用')}
     return()=>{worker.terminate();frames.dispose();coastFrames.current=null}
-  },[])
+  },[extendedProjection])
   // Rapid camera commits coalesce into one trailing request.
   const requestCoast=useDebouncedCallback((request:CoastRequest)=>coastFrames.current?.request(request),180)
   useEffect(()=>{
@@ -121,6 +129,7 @@ export function AtlasMap(props:Props){
       drawPointBubbles(ctx,pointGroups,{selected:p.selected,radius:5,selectedRadius:8,clusterRadius:9,fill:'#6ddab1',stroke:'#d5f7e8',countColor:'#071c18',font:'10px sans-serif'})
       surveyGroups=mapPointGroups(projectMapPoints(frame.projection,p.modernSurveyLocations),frame.camera.zoom,p.selected)
       drawPointBubbles(ctx,surveyGroups,{selected:p.selected,radius:6,selectedRadius:8,clusterRadius:9,fill:surveyColor,stroke:'#fff0fa',countColor:'#231421',font:'10px sans-serif'})
+      p.overlay?.(ctx,frame.projection,frame.viewport)
     }
     function buildHits(next:MapViewFrame){
       const hitPath=mapPath(next),hits:NonNullable<typeof spatialHits>=[]
@@ -260,7 +269,7 @@ export function AtlasMap(props:Props){
         return {
           camera:fromLegacyView(view),projection:projectionId,zoomLimits,
           pixelRatio:interacting&&quality.adaptiveResolution?1:quality.pixelRatio,
-          precision:projectionId==='orthographic'?.3:.7,
+          precision:projectionPrecision(projectionId),
           refineDelayMs:quality.refineDelayMs,homeCamera:{longitude:0,latitude:0,zoom:2},
           zoomStep:.5,wheelSensitivity:.002,pinchWheelSensitivity:.01,wheelMaxDelta:240,pickTravelLimit:4,
         }
@@ -273,6 +282,13 @@ export function AtlasMap(props:Props){
         if(active)setHover(null)
       },
       onPick:([x,y])=>{
+        const measure=latest.current.onMapPoint
+        if(measure){
+          const group=pickMapPoint(surveyGroups,[x,y],12)??pickMapPoint(pointGroups,[x,y],12)
+          const position=(group?.count===1?group.point.position:undefined)??frame?.projection.invert?.([x,y])
+          if(position&&position.every(Number.isFinite))measure([position[0],position[1]])
+          return
+        }
         const point=hit(x,y)
         if(!point)return
         if(point.count===1){latest.current.onSelect(point.id);return}

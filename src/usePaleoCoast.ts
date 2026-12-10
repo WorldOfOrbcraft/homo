@@ -3,7 +3,7 @@ import{coastSource}from'../shared/coastSource'
 import{useEffect,useMemo,useRef,useState}from'react'
 import type{MultiLineString,MultiPolygon}from'geojson'
 import type{GeographySource}from'../shared/geography'
-import type{Camera,ProjectionId}from'../shared/map'
+import{isExtendedProjection,type Camera,type ProjectionId}from'../shared/map'
 import type{SensitivityRaster}from'./geography/SensitivityLayer'
 import{coastEpoch}from'../shared/coastEpoch'
 import{redSelection,type RedCase}from'../shared/redSeaMask'
@@ -26,7 +26,9 @@ export function usePaleoCoast(sources:GeographySource[],enabled:boolean,age:numb
  const[state,setState]=useState<{id:number;key:string;displayBp?:number;shape?:MultiLineString;band?:MultiPolygon;bandImage?:ImageBitmap;bandRaster?:SensitivityRaster;frameKey?:string;error?:string;backgroundError?:string;bandError?:string}>({id:0,key:''})
  const frameKey=JSON.stringify([view.center,view.zoom,projection,viewport.width,viewport.height])
  useEffect(()=>()=>state.bandImage?.close(),[state.bandImage])
- useEffect(()=>{if(!enabled)return;const w=new Worker(new URL('./workers/paleoCoast.worker.ts',import.meta.url),{type:'module'})
+ // An extended projection (shared/map.ts) needs the worker variant that registers it; the default one carries none.
+ const extended=isExtendedProjection(projection)
+ useEffect(()=>{if(!enabled)return;const w=extended?new Worker(new URL('./workers/paleoCoastExtended.worker.ts',import.meta.url),{type:'module'}):new Worker(new URL('./workers/paleoCoast.worker.ts',import.meta.url),{type:'module'})
   const show=(id:number,{key,bp,frameKey}:PaleoRequest,result:PaleoResult)=>setState({id,key,displayBp:bp,frameKey,shape:result.shape,band:result.band,bandImage:result.bandImage,bandRaster:result.bandRaster,error:result.error,backgroundError:result.backgroundError,bandError:result.bandError})
   // The worker serves WorkerRpc requests. A newer request is sent at once and the superseded one aborted right after it, so asset loads both need keep running;
   // a request identical to the newest accepted one is not posted again unless it failed.
@@ -38,7 +40,7 @@ export function usePaleoCoast(sources:GeographySource[],enabled:boolean,age:numb
    // A current failure is shown, then forgotten so an identical request may be posted again.
    if(error!==undefined)scheduler.fail(id,{error});else if(data)scheduler.complete(id,data)}
   return()=>{w.terminate();scheduler.dispose();frames.current=null}
- },[enabled])
+ },[enabled,extended])
  // Rapid camera commits coalesce into one trailing request.
  const requestCoast=useDebouncedCallback((request:PaleoRequest)=>frames.current?.request(request),180)
  useEffect(()=>{if(!enabled||bp===null||typeof base!=='string')return

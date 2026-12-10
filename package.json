@@ -7,7 +7,7 @@
     "dev": "node scripts/dev.mjs",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
-    "check": "tsc -b && vite build && node scripts/perf/check.mjs && node scripts/content/check-drafts.mjs",
+    "check": "tsc -b && vite build && node scripts/perf/check.mjs && node scripts/check-tools.mjs && node scripts/content/check-drafts.mjs",
     "check:api": "node scripts/check-api.mjs",
     "perf:check": "node scripts/perf/check.mjs",
     "perf:bundle": "node scripts/perf/bundle.mjs dist",
@@ -20,7 +20,9 @@
     "db:snapshot:verify": "node scripts/snapshot-verify.mjs",
     "api": "node scripts/server.mjs",
     "preview": "vite preview",
-    "check:shared": "node scripts/check-shared.mjs"
+    "check:shared": "node scripts/check-shared.mjs",
+    "check:tools": "node scripts/check-tools.mjs",
+    "check:tools:browser": "node scripts/check-tools-browser.mjs"
   },
   "engines": {
     "node": "24.x"
