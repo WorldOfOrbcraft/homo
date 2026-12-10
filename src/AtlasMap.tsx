@@ -230,16 +230,17 @@ export function AtlasMap(props:Props){
       // than introducing new great-circle bows between the retained samples. Since Orbcraft 0.14.4 viewGeometry reads the
       // clip rectangle at precision(0) on the globe and on Mercator maps, so it is made in that state and the coasts are
       // drawn in it: d3 is given only the stretches it draws anything of, with the same path (docs/performance.md, sixth round).
-      // Not on a Mercator map whose canvas covers half the map's square or more: little is left out there, and on the
-      // 4×-slowed mobile profile the drag frame's coastline took 10.6 instead of 9.4 ms (zoom 1.2; desktop 5.3 against 4.1).
-      // Since Orbcraft 0.15.0 viewGeometry also judges Equal Earth maps; the same holds there for a canvas that covers half
-      // the map's bounding box (5.4133 × 2.6347 times the scale) or more: 12.7 against 11.9 ms at zoom 1.2 on the slowed
-      // phone, 18.2 against 12.7 at 1.6, 4.4 against 3.2 on the desktop at 2.1 (docs/performance.md, eighth round).
+      // Not on a Mercator map whose canvas covers half the map's square or more: little is left out there. Since Orbcraft
+      // 0.15.3 viewGeometry gives every line back whole where a view shows 55% of the sphere or more, which replaces the
+      // site's Equal Earth exception (there half the map's box is 57% of the sphere or more) and the Mercator one from 55%,
+      // but on the phone a Mercator canvas over half its square shows 50-55%: at zoom 1.6 on the 4×-slowed phone the first
+      // frame of fresh coasts took 17.1 instead of 7.2 ms when judged (steady drag frames 6.3 against 6.8), so whole stays
+      // whole there (docs/performance.md, tenth round).
       if(latest.current.coastEnabled){
         projection.precision(0)
-        const scale=projection.scale(),mapWidth=kind==='mercator'?2*Math.PI*scale:kind==='equal-earth'?5.4133*scale:0,mapHeight=kind==='mercator'?mapWidth:2.6347*scale
-        const mostOfMap=mapWidth>0&&Math.min(1,size.width/mapWidth)*Math.min(1,size.height/mapHeight)>=.5
-        const coastViewed=mostOfMap?undefined:viewGeometry?.(projection) as ((object:Drawable)=>Drawable|null)|undefined
+        const side=kind==='mercator'?2*Math.PI*projection.scale():0
+        const mostOfMercator=side>0&&Math.min(1,size.width/side)*Math.min(1,size.height/side)>=.5
+        const coastViewed=mostOfMercator?undefined:viewGeometry?.(projection) as ((object:Drawable)=>Drawable|null)|undefined
         ctx.beginPath()
         for(const shape of coasts.current){const left=coastViewed?coastViewed(shape):shape;if(left)path(left)}
         ctx.strokeStyle='#c8dcc280';ctx.lineWidth=.75;ctx.stroke()
