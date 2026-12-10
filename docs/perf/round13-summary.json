@@ -1,0 +1,176 @@
+{
+ "round": 13,
+ "base": "c9d3a5e",
+ "library": "0.15.6",
+ "commits": {
+  "upgrade": "42b4902",
+  "step": "4cf2f61",
+  "guard": "5827c97",
+  "side": "51a1379",
+  "culling": "2ebffe8"
+ },
+ "labels": {
+  "views": 3560,
+  "identical": 3560,
+  "labels": 27610,
+  "placementUsMedian": {
+   "stubs": 32,
+   "step": 28.2
+  },
+  "grid": {
+   "lines": 53,
+   "positions": 12653,
+   "ms": 0.55
+  }
+ },
+ "copySharedChunks": {
+  "adopted": false,
+  "requestsPerPanel": [
+   2,
+   1
+  ],
+  "brotli": {
+   "seaPanel": [
+    4055,
+    3929
+   ],
+   "seriesChart": [
+    1494,
+    1397
+   ],
+   "entry": [
+    49447,
+    49488
+   ]
+  },
+  "openSeaPanelMs": {
+   "rounds": 8,
+   "A": [
+    345,
+    365,
+    353,
+    370,
+    351,
+    365,
+    365,
+    365
+   ],
+   "B": [
+    366,
+    398,
+    364,
+    347,
+    350,
+    362,
+    367,
+    369
+   ],
+   "medianA": 365,
+   "medianB": 365,
+   "bFaster": 3
+  }
+ },
+ "culling": {
+  "framesPerView": 60,
+  "rounds": 8,
+  "rows": {
+   "orthographic@1.6": [
+    21.032,
+    21.172,
+    -0.43,
+    5,
+    57655,
+    57607
+   ],
+   "orthographic@3": [
+    10.384,
+    10.511,
+    -0.077,
+    4,
+    27769,
+    27711
+   ],
+   "azimuthal-equal-area@3": [
+    15.229,
+    15.235,
+    0.329,
+    2,
+    33058,
+    33016
+   ],
+   "azimuthal-equidistant@3": [
+    22.697,
+    22.036,
+    -0.741,
+    5,
+    46410,
+    46368
+   ],
+   "azimuthal-equidistant@4.5": [
+    14.255,
+    14.47,
+    0.181,
+    1,
+    26522,
+    26480
+   ],
+   "equal-earth@3": [
+    13.343,
+    13.562,
+    0.162,
+    2,
+    38970,
+    38970
+   ],
+   "mercator@3": [
+    10.226,
+    10.139,
+    0.105,
+    4,
+    35379,
+    35379
+   ]
+  },
+  "columns": [
+   "ms 0.15.5",
+   "ms 0.15.6",
+   "paired diff",
+   "0.15.6 faster of 8",
+   "points 0.15.5",
+   "points 0.15.6"
+  ]
+ },
+ "sizes": {
+  "firstScreenBrKB": [
+   120.2,
+   120
+  ],
+  "entryKB": [
+   158.1,
+   158
+  ],
+  "reactKB": [
+   244.9,
+   244.4
+  ],
+  "basemapKB": [
+   151.9,
+   152.2
+  ],
+  "toolsKB": [
+   [
+    42,
+    15.6
+   ],
+   [
+    43.5,
+    16.1
+   ]
+  ],
+  "totalKB": [
+   1662.4,
+   1664.9
+  ]
+ },
+ "cpuLoadPercent": 0
+}
