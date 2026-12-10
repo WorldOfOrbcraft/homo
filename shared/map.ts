@@ -5,13 +5,14 @@ import {
 import {fromLegacyView,toLegacyView,type LegacyMapView} from '@dajiaohuang/orbcraft/adapters'
 import type {Viewport} from '@dajiaohuang/orbcraft'
 
-// The projections the site offers. The first four are in Orbcraft's core registry; the other three come from
-// @dajiaohuang/orbcraft/projections, which the page loads (src/projectionLoader.ts) only when one of them is first
-// asked for, and which the coastline workers' extended variants import (src/workers/*Extended.worker.ts). Each has an
+// The projections the site offers. The first four are in Orbcraft's core registry; the other three come from their
+// own @dajiaohuang/orbcraft/projections/<id> entries, which the page loads (src/projectionLoader.ts) one by one when
+// first asked for, and which the coastline workers' extended variants import (src/workers/*Extended.worker.ts). Each has an
 // inverse in the terrain shader (src/geography/TerrainRenderer.ts).
 const coreIds=['equal-earth','natural-earth','mercator','orthographic'] as const
 export const extendedIds=['mollweide','azimuthal-equal-area','azimuthal-equidistant'] as const
 export type ProjectionId=Extract<OrbcraftProjectionId,typeof coreIds[number]|typeof extendedIds[number]>
+export type ExtendedProjectionId=typeof extendedIds[number]
 export type Camera=LegacyMapView
 export type {Viewport}
 
