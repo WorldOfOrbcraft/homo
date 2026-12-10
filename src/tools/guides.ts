@@ -2,7 +2,7 @@
 // the measured line and its vertices, the reader's imported points, graticule labels and a scale bar. Loaded with the
 // tools chunk; nothing here runs until a tool is in use.
 import {geoDistance,geoPath,type GeoProjection} from 'd3-geo'
-import {graticuleText,scaleBar} from '@dajiaohuang/orbcraft/guides'
+import {graticuleLabels as placeLabels,scaleBar,type GraticuleLine} from '@dajiaohuang/orbcraft/guides'
 import type {LonLat} from '@dajiaohuang/orbcraft'
 import type {LineString} from 'geojson'
 import {formatDistance,geodesicLine,meanEarthRadius,measurePath} from '../../shared/measure'
@@ -44,8 +44,26 @@ function text(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,color:
 }
 
 const steps=[10,20,30,60,90]
-// Labels of the lines of the site's 10° graticule (d3's geoGraticule10: parallels to 80°): meridians along a parallel
-// near the bottom of the free map, parallels along the central meridian, thinned so they do not crowd.
+// The lines of the site's 10° graticule (d3's geoGraticule10: parallels to 80°) whose values are multiples of the steps,
+// meridians west to east, then parallels south to north, as graticule() gives them. graticuleLabels reads a line's kind
+// and value, and its first position only for an anchor not given, so each line is a stub between two of its points.
+const chosen=new Map<string,GraticuleLine[]>()
+function linesAt(meridianStep:number,parallelStep:number){
+  const key=meridianStep+' '+parallelStep
+  let lines=chosen.get(key)
+  if(!lines){
+    const line=(kind:'meridian'|'parallel',value:number):GraticuleLine=>({type:'Feature',properties:{kind,value},geometry:{type:'LineString',coordinates:kind==='meridian'?[[value,-90],[value,90]]:[[-180,value],[180,value]]}})
+    lines=[]
+    for(let value=-180;value<180;value+=meridianStep)lines.push(line('meridian',value))
+    for(let value=-80+80%parallelStep;value<=80;value+=parallelStep)lines.push(line('parallel',value))
+    chosen.set(key,lines)
+  }
+  return lines
+}
+// Labels of the graticule: meridians along a parallel near the bottom of the free map, parallels along the central
+// meridian, every 10, 20, 30, 60 or 90 degrees as the map's scale allows. Orbcraft's graticuleLabels leaves out a label
+// whose text box would overlap one kept before it (where the row of meridians crosses the column of parallels; roundest
+// values first) and labels a meridian on the map's seam on both edges.
 function graticuleLabels(ctx:CanvasRenderingContext2D,projection:GeoProjection,size:Size,center:LonLat){
   const bottom=Math.max(size.height/2,freeBottom(size)-36)
   const along=invert(projection,[size.width/2,bottom])?.[1]??center[1]
@@ -53,10 +71,14 @@ function graticuleLabels(ctx:CanvasRenderingContext2D,projection:GeoProjection,s
   const east=spacing([center[0]-5,along],[center[0]+5,along]),north=spacing([center[0],Math.max(-85,center[1]-5)],[center[0],Math.min(85,center[1]+5)])
   const meridianStep=steps.find(step=>east*step/10>=56)??90,parallelStep=steps.find(step=>north*step/10>=26)??90
   ctx.font='10px ui-monospace,monospace';ctx.textBaseline='middle'
-  ctx.textAlign='center'
-  for(let lon=-180;lon<180;lon+=meridianStep){const at=place(projection,center,[lon,along],size);if(at)text(ctx,graticuleText('meridian',lon),at[0],at[1],'#a9c3c3')}
-  ctx.textAlign='left'
-  for(let lat=-80;lat<=80;lat+=parallelStep){const at=place(projection,center,[center[0],lat],size);if(at)text(ctx,graticuleText('parallel',lat),at[0]+4,at[1],'#a9c3c3')}
+  // The box of the text and its 3 px halo: centred on a meridian's anchor, from 4 px right of a parallel's.
+  const measure=(value:string,label:{kind:'meridian'|'parallel'})=>{const width=ctx.measureText(value).width+3;return label.kind==='meridian'?[width,13] as const:[width,13,4+width/2,0] as const}
+  const labels=placeLabels(linesAt(meridianStep,parallelStep),{meridianLatitude:along,parallelLongitude:center[0],projection:position=>place(projection,center,position,size),measure,seamLabels:'both'})
+  for(const label of labels){
+    const at=place(projection,center,label.position,size);if(!at)continue
+    const meridian=label.kind==='meridian';ctx.textAlign=meridian?'center':'left'
+    text(ctx,label.text,meridian?at[0]:at[0]+4,at[1],'#a9c3c3')
+  }
 }
 
 function scale(ctx:CanvasRenderingContext2D,projection:GeoProjection,size:Size,center:LonLat){
