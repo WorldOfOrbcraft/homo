@@ -17,11 +17,33 @@ function firstScreenPreloads(): Plugin {
   }
 }
 
+// A chunk group that matches by file name can pull a module the site loads with import() into the first screen with no
+// warning (Orbcraft docs/bundling.md, "Chunk groups that match a file name"). This fails the build when a chunk the entry
+// loads statically holds a module the entry does not reach through static imports. Widening the react group below by a
+// bare [\\/]data[\\/] puts Orbcraft's point writers and XML escaping (the tools chunk's) there, 3.0 KB brotli more.
+function firstScreenStaysStatic(): Plugin {
+  return {
+    name: 'first-screen-stays-static',
+    apply: 'build',
+    generateBundle(_, bundle) {
+      const chunks = new Map(Object.values(bundle).flatMap(file => file.type === 'chunk' ? [[file.fileName, file] as const] : []))
+      const entry = [...chunks.values()].find(chunk => chunk.isEntry)
+      if (!entry?.facadeModuleId) return
+      const reached = new Set<string>(), modules = [entry.facadeModuleId]
+      for (let id; (id = modules.pop()) !== undefined;) if (!reached.has(id)) { reached.add(id); modules.push(...this.getModuleInfo(id)?.importedIds ?? []) }
+      const first = new Set<string>(), files = [entry.fileName]
+      for (let file; (file = files.pop()) !== undefined;) if (!first.has(file)) { first.add(file); files.push(...chunks.get(file)?.imports ?? []) }
+      const misplaced = [...first].flatMap(file => Object.keys(chunks.get(file)!.modules).filter(id => !id.startsWith('\0') && !reached.has(id)).map(id => file + ': ' + id))
+      if (misplaced.length) this.error('modules loaded only with import() are in first-screen chunks:\n' + misplaced.join('\n'))
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   // Orbcraft's splitModules() splits d3-geo's and d3-array's single published files into modules, so a chunk loaded on
   // demand (an extended projection, the map tools) carries the d3 only it uses instead of leaving it in the first screen.
-  plugins: [splitModules(), react(), firstScreenPreloads(), {
+  plugins: [splitModules(), react(), firstScreenPreloads(), firstScreenStaysStatic(), {
     name: 'application-icons',
     async writeBundle() {
       await Promise.all(['favicon.svg', 'icons.svg'].map(file => copyFile('public/' + file, 'dist/' + file)))
