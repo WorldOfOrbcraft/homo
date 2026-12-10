@@ -5,7 +5,7 @@
 // the site's public API already serves are written: names, modern WGS84 coordinates, the dating of each place and the
 // bibliography of the record. Article text, summaries, modern haplogroup surveys, polity outlines, spatial layers and
 // map datasets are not exported.
-import {readGpx,readKml,readPointTable,writeDelimited,writeGpx,writeKml} from '@dajiaohuang/orbcraft/data/points'
+import {readGpx,readKml,readPointTable,writeDelimited,writeGpxWaypoints,writeKmlPoints} from '@dajiaohuang/orbcraft/data/points'
 import type {Entity,Source} from './model'
 
 export interface ExportedPlace {
@@ -41,26 +41,32 @@ export const exportNotice='Homo 人类图谱导出：坐标为现代 WGS84（EPS
 const csvColumns=['id','name','kind','place','longitude','latitude','older_bp','younger_bp','dated','date_note','sources','source_urls','page']
 
 /** RFC 4180 with a header row (CRLF, the last record too); several sources are joined by " | ". `bom` starts the text with
- * U+FEFF, which spreadsheet programs take as UTF-8 and the readers skip. */
+ * U+FEFF, which spreadsheet programs take as UTF-8 and the readers skip. A coordinate of -0 is written 0, as the KML and
+ * GPX writers write it (writeDelimited keeps -0 in a cell). */
+const unsigned=(value:number)=>value===0?0:value
 export function placesToCsv(rows:readonly ExportedPlace[],options:{bom?:boolean}={}):string{
-  return writeDelimited([csvColumns,...rows.map(r=>[r.id,r.name,r.kind,r.place,r.longitude,r.latitude,r.olderBP,r.youngerBP,r.dated,r.dateNote,r.sources.join(' | '),r.sourceUrls.join(' | '),r.page])],{bom:options.bom})
+  return writeDelimited([csvColumns,...rows.map(r=>[r.id,r.name,r.kind,r.place,unsigned(r.longitude),unsigned(r.latitude),r.olderBP,r.youngerBP,r.dated,r.dateNote,r.sources.join(' | '),r.sourceUrls.join(' | '),r.page])],{bom:options.bom})
 }
 
 const age=(r:ExportedPlace)=>r.dated?`${r.olderBP??'?'}–${r.youngerBP??'?'} BP`:'年代未定'
 const describe=(r:ExportedPlace)=>[`${kindName(r.kind)} · ${r.place}`,age(r),r.dateNote,...r.sources.map(source=>'来源：'+source),r.page].filter(Boolean).join('\n')
 const point=(r:ExportedPlace)=>({type:'Point' as const,coordinates:[r.longitude,r.latitude]})
 
+// Quotes and apostrophes (the bibliography's names have them) are written as &quot; and &apos;, the bytes the site's
+// own writers wrote before Orbcraft's; the readers give back the same text either way.
+const quoteEntities=true
+
 /** KML 2.2: one Placemark per place, with the table's fields as ExtendedData; the notice is the document's description. */
 export function placesToKml(rows:readonly ExportedPlace[],title:string):string{
-  return writeKml(rows.map(r=>({type:'Feature' as const,geometry:point(r),properties:{name:r.name,description:describe(r),id:r.id,kind:r.kind,place:r.place,
+  return writeKmlPoints(rows.map(r=>({type:'Feature' as const,geometry:point(r),properties:{name:r.name,description:describe(r),id:r.id,kind:r.kind,place:r.place,
     older_bp:r.olderBP,younger_bp:r.youngerBP,dated:r.dated,date_note:r.dateNote,sources:r.sources.join(' | '),source_urls:r.sourceUrls.join(' | '),page:r.page}})),
-  {name:title,description:exportNotice})
+  {name:title,description:exportNotice,quoteEntities})
 }
 
 /** GPX 1.1 waypoints; the notice is the metadata's desc. */
 export function placesToGpx(rows:readonly ExportedPlace[],title:string):string{
-  return writeGpx(rows.map(r=>({type:'Feature' as const,geometry:point(r),properties:{name:r.name,cmt:age(r),desc:describe(r),src:r.sources.join(' | '),links:[r.page],type:r.kind}})),
-    {creator:'homo',metadata:{name:title,desc:exportNotice}})
+  return writeGpxWaypoints(rows.map(r=>({type:'Feature' as const,geometry:point(r),properties:{name:r.name,cmt:age(r),desc:describe(r),src:r.sources.join(' | '),links:[r.page],type:r.kind}})),
+    {creator:'homo',metadata:{name:title,desc:exportNotice},quoteEntities})
 }
 
 export interface ImportedPoint {name:string;position:[number,number]}
