@@ -1,5 +1,6 @@
 import { copyFile } from 'node:fs/promises'
 import react from '@vitejs/plugin-react'
+import { splitModules } from '@dajiaohuang/orbcraft/bundler'
 import { defineConfig, type Plugin } from 'vite'
 
 // The small map-sources read starts with the HTML instead of waiting for the entry script. `crossorigin` (anonymous)
@@ -18,7 +19,9 @@ function firstScreenPreloads(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), firstScreenPreloads(), {
+  // Orbcraft's splitModules() splits d3-geo's and d3-array's single published files into modules, so a chunk loaded on
+  // demand (an extended projection, the map tools) carries the d3 only it uses instead of leaving it in the first screen.
+  plugins: [splitModules(), react(), firstScreenPreloads(), {
     name: 'application-icons',
     async writeBundle() {
       await Promise.all(['favicon.svg', 'icons.svg'].map(file => copyFile('public/' + file, 'dist/' + file)))
@@ -33,10 +36,14 @@ export default defineConfig({
         // module, which the entry and three lazy chunks share, into a chunk of its own, a fifth first-screen request. d3-geo
         // and Orbcraft's core projection modules ride with it for the same reason: once the map tools and the extended
         // projections came as lazy chunks of their own, Rolldown split them out of the entry into two more first-screen chunks.
+        // With splitModules() d3-geo's parts that only a lazy chunk uses stay in that chunk either way: taking d3-geo out of
+        // this group keeps 4 requests but moves the same d3 (25.2 against 25.3 KB raw) into the entry, which grows 158.0 to
+        // 165.9 KB, and the first screen is 0.2 KB brotli larger (docs/performance.md, tenth round), so it stays here.
         advancedChunks: { groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|d3-geo)[\\/]|orbcraft[\\/]dist[\\/]core[\\/](projection|projectionIds|angles|types)\.js$|shared[\\/]time\.ts$/ }] },
       },
     },
   },
+  worker: { plugins: () => [splitModules()] },
   optimizeDeps: { include: ['@dajiaohuang/orbcraft/terrain'] },
   server: { host: '127.0.0.1', proxy: { '/api': 'http://127.0.0.1:4318' } },
 })

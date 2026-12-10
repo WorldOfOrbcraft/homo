@@ -31,7 +31,7 @@ let checks=0;const ok=(value,message)=>{assert.ok(value,message);checks++}
 
 // The default page loads none of the new chunks.
 {const{context,page,errors,requests}=await open(desktop,'/')
- ok(!requests.some(url=>/MapTools-|projections-|Extended\.worker/.test(url)),'default page requests no tools, projection catalogue or extended worker')
+ ok(!requests.some(url=>/MapTools-|\/(mollweide|azimuthal[-\w]*|define)-[\w-]+\.js|Extended\.worker/.test(url)),'default page requests no tools, extended projection or extended worker')
  ok(errors.length===0,'default page errors: '+errors.join('; '))
  await context.close()}
 
@@ -39,6 +39,7 @@ let checks=0;const ok=(value,message)=>{assert.ok(value,message);checks++}
 {const{context,page,errors,requests}=await open(desktop,'/?projection=mollweide&lat=20&lon=30&zoom=2')
  ok((await page.locator('.scene-status').innerText()).includes('Mollweide'),'a link opens in Mollweide')
  ok(requests.some(url=>/coastExtended\.worker/.test(url)),'the extended coast worker serves Mollweide')
+ ok(requests.some(url=>/\/mollweide-[\w-]+\.js/.test(url))&&!requests.some(url=>/\/azimuthal[-\w]*-[\w-]+\.js/.test(url)),'a Mollweide link loads Mollweide alone')
  ok(await painted(page)>.5,'Mollweide terrain is drawn')
  await page.getByRole('button',{name:'地图设置'}).click()
  const select=page.getByLabel('地图投影')
