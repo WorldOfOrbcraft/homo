@@ -1,9 +1,11 @@
 // The located records on the map as CSV, KML and GPX, written in the browser from what the page has already read,
-// and the reader's own points read from such files. Orbcraft's /data/points reads these formats (scripts/check-tools.mjs
-// reads every file written here back with it); it has no writers, so they are here. Only fields the site's public API already serves are written: names,
-// modern WGS84 coordinates, the dating of each place and the bibliography of the record. Article text, summaries,
-// modern haplogroup surveys, polity outlines, spatial layers and map datasets are not exported.
-import {readGpx,readKml,readPointTable} from '@dajiaohuang/orbcraft/data/points'
+// and the reader's own points read from such files, both with Orbcraft's /data/points (scripts/check-tools.mjs reads
+// every file written here back with its readers). The writers add nothing of their own: the notice below goes in as the
+// KML document's description and the GPX metadata's desc, and the CSV carries the fields alone, as before. Only fields
+// the site's public API already serves are written: names, modern WGS84 coordinates, the dating of each place and the
+// bibliography of the record. Article text, summaries, modern haplogroup surveys, polity outlines, spatial layers and
+// map datasets are not exported.
+import {readGpx,readKml,readPointTable,writeDelimited,writeGpx,writeKml} from '@dajiaohuang/orbcraft/data/points'
 import type {Entity,Source} from './model'
 
 export interface ExportedPlace {
@@ -36,35 +38,29 @@ export function placesOnMap(entities:readonly Entity[],sources:readonly Source[]
 
 export const exportNotice='Homo 人类图谱导出：坐标为现代 WGS84（EPSG:4326）经纬度，指材料出土或报告的现代位置，不是古地理重建；年代为距今年数（BP，1950 年为 0），是该地点材料的年代窗口，不表示连续占据。引用请注明各条的原始文献。'
 
-const csvField=(value:string|number|boolean|null)=>{
-  const text=value===null?'':String(value)
-  return /[",\r\n]/.test(text)?`"${text.replaceAll('"','""')}"`:text
-}
-const csvColumns=['id','name','kind','place','longitude','latitude','older_bp','younger_bp','dated','date_note','sources','source_urls','page'] as const
+const csvColumns=['id','name','kind','place','longitude','latitude','older_bp','younger_bp','dated','date_note','sources','source_urls','page']
 
-/** RFC 4180 with a header row; several sources are joined by " | ". */
-export function placesToCsv(rows:readonly ExportedPlace[]):string{
-  const lines=[csvColumns.join(',')]
-  for(const r of rows)lines.push([r.id,r.name,r.kind,r.place,r.longitude,r.latitude,r.olderBP,r.youngerBP,r.dated,r.dateNote,r.sources.join(' | '),r.sourceUrls.join(' | '),r.page].map(csvField).join(','))
-  return lines.join('\r\n')+'\r\n'
+/** RFC 4180 with a header row (CRLF, the last record too); several sources are joined by " | ". `bom` starts the text with
+ * U+FEFF, which spreadsheet programs take as UTF-8 and the readers skip. */
+export function placesToCsv(rows:readonly ExportedPlace[],options:{bom?:boolean}={}):string{
+  return writeDelimited([csvColumns,...rows.map(r=>[r.id,r.name,r.kind,r.place,r.longitude,r.latitude,r.olderBP,r.youngerBP,r.dated,r.dateNote,r.sources.join(' | '),r.sourceUrls.join(' | '),r.page])],{bom:options.bom})
 }
 
-const xml=(text:string)=>text.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'})[c]!)
 const age=(r:ExportedPlace)=>r.dated?`${r.olderBP??'?'}–${r.youngerBP??'?'} BP`:'年代未定'
 const describe=(r:ExportedPlace)=>[`${kindName(r.kind)} · ${r.place}`,age(r),r.dateNote,...r.sources.map(source=>'来源：'+source),r.page].filter(Boolean).join('\n')
+const point=(r:ExportedPlace)=>({type:'Point' as const,coordinates:[r.longitude,r.latitude]})
 
-/** KML 2.2: one Placemark per place, with the table's fields as ExtendedData. */
+/** KML 2.2: one Placemark per place, with the table's fields as ExtendedData; the notice is the document's description. */
 export function placesToKml(rows:readonly ExportedPlace[],title:string):string{
-  const data=(r:ExportedPlace)=>([['id',r.id],['kind',r.kind],['place',r.place],['older_bp',r.olderBP],['younger_bp',r.youngerBP],['dated',r.dated],['date_note',r.dateNote],['sources',r.sources.join(' | ')],['source_urls',r.sourceUrls.join(' | ')],['page',r.page]] as const)
-    .map(([name,value])=>`<Data name="${name}"><value>${xml(value===null?'':String(value))}</value></Data>`).join('')
-  const marks=rows.map(r=>`<Placemark><name>${xml(r.name)}</name><description>${xml(describe(r))}</description><ExtendedData>${data(r)}</ExtendedData><Point><coordinates>${r.longitude},${r.latitude}</coordinates></Point></Placemark>`)
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xml(title)}</name><description>${xml(exportNotice)}</description>\n${marks.join('\n')}\n</Document></kml>\n`
+  return writeKml(rows.map(r=>({type:'Feature' as const,geometry:point(r),properties:{name:r.name,description:describe(r),id:r.id,kind:r.kind,place:r.place,
+    older_bp:r.olderBP,younger_bp:r.youngerBP,dated:r.dated,date_note:r.dateNote,sources:r.sources.join(' | '),source_urls:r.sourceUrls.join(' | '),page:r.page}})),
+  {name:title,description:exportNotice})
 }
 
-/** GPX 1.1 waypoints. */
+/** GPX 1.1 waypoints; the notice is the metadata's desc. */
 export function placesToGpx(rows:readonly ExportedPlace[],title:string):string{
-  const points=rows.map(r=>`<wpt lat="${r.latitude}" lon="${r.longitude}"><name>${xml(r.name)}</name><cmt>${xml(age(r))}</cmt><desc>${xml(describe(r))}</desc><src>${xml(r.sources.join(' | '))}</src><link href="${xml(r.page)}"/><type>${xml(r.kind)}</type></wpt>`)
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="homo" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xml(title)}</name><desc>${xml(exportNotice)}</desc></metadata>\n${points.join('\n')}\n</gpx>\n`
+  return writeGpx(rows.map(r=>({type:'Feature' as const,geometry:point(r),properties:{name:r.name,cmt:age(r),desc:describe(r),src:r.sources.join(' | '),links:[r.page],type:r.kind}})),
+    {creator:'homo',metadata:{name:title,desc:exportNotice}})
 }
 
 export interface ImportedPoint {name:string;position:[number,number]}

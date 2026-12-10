@@ -72,7 +72,7 @@ export function MapTools(props:Props){
     const cited=await withCitations(props.entities.filter(entity=>ids.has(entity.id)),props.sources??[])
     const rows=placesOnMap(cited.entities,cited.sources,props.age,props.selected,location.origin)
     const stamp=`homo-${Math.round(props.age)}bp`,title=`Homo 人类图谱 · ${formatAge(props.age)} 地图上的地点`
-    if(kind==='csv')download('﻿'+placesToCsv(rows),stamp+'.csv','text/csv;charset=utf-8')
+    if(kind==='csv')download(placesToCsv(rows,{bom:true}),stamp+'.csv','text/csv;charset=utf-8')
     else if(kind==='kml')download(placesToKml(rows,title),stamp+'.kml','application/vnd.google-earth.kml+xml')
     else download(placesToGpx(rows,title),stamp+'.gpx','application/gpx+xml')
     setExportStatus(`已导出 ${rows.length} 个地点（${kind.toUpperCase()}）${cited.cited?'':`；${ids.size>maxCited?`超过 ${maxCited} 条记录，`:'部分条目读取失败，'}书目不全，请以各条的页面链接为准`}。`)

@@ -30,8 +30,8 @@ csv.features.forEach((feature,i)=>{const r=rows[i],p=feature.properties
  assert.deepEqual(feature.geometry.coordinates,[r.longitude,r.latitude])
  assert.equal(p.name,r.name);assert.equal(p.id,r.id);assert.equal(p.place,r.place);assert.equal(p.older_bp,r.olderBP);assert.equal(p.younger_bp,r.youngerBP)
  assert.equal(p.sources,r.sources.join(' | '));assert.equal(p.page,r.page);assert.equal(p.dated,String(r.dated))})
-// The page adds a byte-order mark for spreadsheet programs; the reader skips it.
-assert.equal(readPointTable('﻿'+placesToCsv(rows)).features.length,rows.length)
+// The page asks the writer for a byte-order mark for spreadsheet programs; the reader skips it.
+assert.ok(placesToCsv(rows,{bom:true}).startsWith('\uFEFFid,name,'));assert.equal(readPointTable(placesToCsv(rows,{bom:true})).features.length,rows.length)
 
 // KML and GPX: names, positions and the fields kept as ExtendedData or GPX elements.
 const kml=readKml(placesToKml(rows,'标题 & <测试>'))
