@@ -1,0 +1,350 @@
+{
+ "note": "Eleventh round. coast: ms of the coastline part of each frame (viewGeometry + d3 + stroke), medians over rounds of each run median; lib = Orbcraft 0.15.4 alone, exc = the site Mercator exception of 7b5f546. f1 first view of a fresh coast array, f2 second, gn drag frames, sn settled frames. Main set: 8 rounds of 8 drags. First set: 6 rounds of 3 drags under another agent load (about 2.6 cores), not used for the decision; desktop of the first set lost its last round when the fixture server stopped.",
+ "mobile": {
+  "mercator-1.2 lib": {
+   "f1": 8.7,
+   "f1N": 64,
+   "f2": 8.7,
+   "f2N": 64,
+   "gn": 9.2,
+   "gnN": 1959,
+   "sn": 9.1,
+   "snN": 64,
+   "whole": true
+  },
+  "mercator-1.2 exc": {
+   "f1": 8.8,
+   "f1N": 64,
+   "f2": 8.9,
+   "f2N": 64,
+   "gn": 9.1,
+   "gnN": 1962,
+   "sn": 9.1,
+   "snN": 64,
+   "whole": true
+  },
+  "mercator-1.4 lib": {
+   "f1": 10.1,
+   "f1N": 64,
+   "f2": 9.9,
+   "f2N": 64,
+   "gn": 10.8,
+   "gnN": 1965,
+   "sn": 10.5,
+   "snN": 64,
+   "whole": true
+  },
+  "mercator-1.4 exc": {
+   "f1": 10,
+   "f1N": 64,
+   "f2": 9.9,
+   "f2N": 64,
+   "gn": 10.5,
+   "gnN": 1961,
+   "sn": 10.3,
+   "snN": 64,
+   "whole": true
+  },
+  "mercator-1.6 lib": {
+   "f1": 11.3,
+   "f1N": 64,
+   "f2": 10.7,
+   "f2N": 63,
+   "gn": 11.3,
+   "gnN": 1968,
+   "sn": 10.3,
+   "snN": 64,
+   "whole": false
+  },
+  "mercator-1.6 exc": {
+   "f1": 11.1,
+   "f1N": 64,
+   "f2": 11.1,
+   "f2N": 64,
+   "gn": 11.8,
+   "gnN": 1954,
+   "sn": 12.1,
+   "snN": 64,
+   "whole": true
+  },
+  "mercator-1.8 lib": {
+   "f1": 13.3,
+   "f1N": 64,
+   "f2": 11.2,
+   "f2N": 64,
+   "gn": 12.1,
+   "gnN": 1956,
+   "sn": 11.4,
+   "snN": 64,
+   "whole": false
+  },
+  "mercator-1.8 exc": {
+   "f1": 13.2,
+   "f1N": 63,
+   "f2": 11.2,
+   "f2N": 64,
+   "gn": 11.8,
+   "gnN": 1962,
+   "sn": 12.1,
+   "snN": 64,
+   "whole": true
+  }
+ },
+ "desktop": {
+  "mercator-2.6 lib": {
+   "f1": 4.8,
+   "f1N": 64,
+   "f2": 4.9,
+   "f2N": 64,
+   "gn": 5,
+   "gnN": 1927,
+   "sn": 5.1,
+   "snN": 64,
+   "whole": true
+  },
+  "mercator-2.6 exc": {
+   "f1": 4.8,
+   "f1N": 64,
+   "f2": 4.8,
+   "f2N": 64,
+   "gn": 5,
+   "gnN": 1928,
+   "sn": 5,
+   "snN": 64,
+   "whole": true
+  },
+  "mercator-3 lib": {
+   "f1": 5.7,
+   "f1N": 64,
+   "f2": 5.8,
+   "f2N": 64,
+   "gn": 5.9,
+   "gnN": 1930,
+   "sn": 5.9,
+   "snN": 64,
+   "whole": true
+  },
+  "mercator-3 exc": {
+   "f1": 5.7,
+   "f1N": 64,
+   "f2": 5.8,
+   "f2N": 64,
+   "gn": 5.9,
+   "gnN": 1930,
+   "sn": 6,
+   "snN": 64,
+   "whole": true
+  }
+ },
+ "firstSetMobile": {
+  "mercator-1.2 lib": {
+   "f1": 8.6,
+   "f1N": 18,
+   "f2": 6.7,
+   "f2N": 18,
+   "gn": 7.9,
+   "gnN": 549,
+   "sn": 6.7,
+   "snN": 18,
+   "whole": true
+  },
+  "mercator-1.2 exc": {
+   "f1": 4.8,
+   "f1N": 18,
+   "f2": 6.7,
+   "f2N": 18,
+   "gn": 5.4,
+   "gnN": 552,
+   "sn": 5.4,
+   "snN": 18,
+   "whole": true
+  },
+  "mercator-1.4 lib": {
+   "f1": 9.6,
+   "f1N": 18,
+   "f2": 8.7,
+   "f2N": 18,
+   "gn": 6.7,
+   "gnN": 553,
+   "sn": 9.1,
+   "snN": 18,
+   "whole": true
+  },
+  "mercator-1.4 exc": {
+   "f1": 9.9,
+   "f1N": 18,
+   "f2": 7.2,
+   "f2N": 18,
+   "gn": 7,
+   "gnN": 554,
+   "sn": 9.1,
+   "snN": 18,
+   "whole": true
+  },
+  "mercator-1.6 lib": {
+   "f1": 11,
+   "f1N": 18,
+   "f2": 7.4,
+   "f2N": 18,
+   "gn": 9.5,
+   "gnN": 554,
+   "sn": 8.7,
+   "snN": 18,
+   "whole": false
+  },
+  "mercator-1.6 exc": {
+   "f1": 6.3,
+   "f1N": 18,
+   "f2": 8.5,
+   "f2N": 18,
+   "gn": 7.9,
+   "gnN": 550,
+   "sn": 7.5,
+   "snN": 18,
+   "whole": true
+  },
+  "mercator-1.8 lib": {
+   "f1": 7.6,
+   "f1N": 18,
+   "f2": 9.1,
+   "f2N": 18,
+   "gn": 10.8,
+   "gnN": 554,
+   "sn": 7.4,
+   "snN": 18,
+   "whole": false
+  },
+  "mercator-1.8 exc": {
+   "f1": 7.9,
+   "f1N": 18,
+   "f2": 8.1,
+   "f2N": 18,
+   "gn": 7.6,
+   "gnN": 553,
+   "sn": 7.3,
+   "snN": 18,
+   "whole": false
+  },
+  "mercator-2.6 lib": {
+   "f1": 36.2,
+   "f1N": 18,
+   "f2": 7.9,
+   "f2N": 18,
+   "gn": 7.8,
+   "gnN": 552,
+   "sn": 7.6,
+   "snN": 18,
+   "whole": false
+  },
+  "mercator-2.6 exc": {
+   "f1": 34.4,
+   "f1N": 18,
+   "f2": 7.8,
+   "f2N": 18,
+   "gn": 9.3,
+   "gnN": 550,
+   "sn": 7.6,
+   "snN": 18,
+   "whole": false
+  },
+  "mercator-3 lib": {
+   "f1": 31.2,
+   "f1N": 18,
+   "f2": 9.2,
+   "f2N": 18,
+   "gn": 6.7,
+   "gnN": 555,
+   "sn": 7.1,
+   "snN": 18,
+   "whole": false
+  },
+  "mercator-3 exc": {
+   "f1": 32.7,
+   "f1N": 18,
+   "f2": 9.9,
+   "f2N": 18,
+   "gn": 6.7,
+   "gnN": 554,
+   "sn": 6.3,
+   "snN": 18,
+   "whole": false
+  },
+  "mercator-3.4 lib": {
+   "f1": 41,
+   "f1N": 18,
+   "f2": 7.2,
+   "f2N": 18,
+   "gn": 5.5,
+   "gnN": 551,
+   "sn": 6.5,
+   "snN": 18,
+   "whole": false
+  },
+  "mercator-3.4 exc": {
+   "f1": 32.1,
+   "f1N": 18,
+   "f2": 7.5,
+   "f2N": 18,
+   "gn": 5,
+   "gnN": 553,
+   "sn": 7.3,
+   "snN": 18,
+   "whole": false
+  }
+ },
+ "exportComparison": {
+  "cases": 54,
+  "rows": 40,
+  "empty": 18,
+  "random": {
+   "CR+apostrophe+quote": {
+    "tables": 376,
+    "csv": 0,
+    "kml": 376,
+    "gpx": 376
+   },
+   "plain": {
+    "tables": 525,
+    "csv": 0,
+    "kml": 0,
+    "gpx": 0
+   },
+   "apostrophe+quote": {
+    "tables": 422,
+    "csv": 0,
+    "kml": 422,
+    "gpx": 422
+   },
+   "CR": {
+    "tables": 476,
+    "csv": 0,
+    "kml": 476,
+    "gpx": 476
+   },
+   "apostrophe": {
+    "tables": 51,
+    "csv": 0,
+    "kml": 51,
+    "gpx": 27
+   },
+   "quote": {
+    "tables": 100,
+    "csv": 0,
+    "kml": 100,
+    "gpx": 100
+   },
+   "CR+apostrophe": {
+    "tables": 25,
+    "csv": 0,
+    "kml": 25,
+    "gpx": 25
+   },
+   "CR+quote": {
+    "tables": 25,
+    "csv": 0,
+    "kml": 25,
+    "gpx": 25
+   }
+  }
+ }
+}
