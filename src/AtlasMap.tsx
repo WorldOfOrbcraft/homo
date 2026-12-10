@@ -230,17 +230,14 @@ export function AtlasMap(props:Props){
       // than introducing new great-circle bows between the retained samples. Since Orbcraft 0.14.4 viewGeometry reads the
       // clip rectangle at precision(0) on the globe and on Mercator maps, so it is made in that state and the coasts are
       // drawn in it: d3 is given only the stretches it draws anything of, with the same path (docs/performance.md, sixth round).
-      // Not on a Mercator map whose canvas covers half the map's square or more: little is left out there. Since Orbcraft
-      // 0.15.3 viewGeometry gives every line back whole where a view shows 55% of the sphere or more, which replaces the
-      // site's Equal Earth exception (there half the map's box is 57% of the sphere or more) and the Mercator one from 55%,
-      // but on the phone a Mercator canvas over half its square shows 50-55%: at zoom 1.6 on the 4×-slowed phone the first
-      // frame of fresh coasts took 17.1 instead of 7.2 ms when judged (steady drag frames 6.3 against 6.8), so whole stays
-      // whole there (docs/performance.md, tenth round).
+      // Orbcraft decides when a line goes to d3 whole: from 55% of the sphere on every view (0.15.3), and from 40% on the
+      // first view of a fresh coast array, which it prepares in idle time for the views after (0.15.4). That replaced the
+      // site's own Mercator exception (whole where the canvas covers half the map's square): on the 4×-slowed phone at zoom
+      // 1.6 the first frame now costs what drawing whole costs and drag frames are 0.5 ms faster (docs/performance.md,
+      // eleventh round).
       if(latest.current.coastEnabled){
         projection.precision(0)
-        const side=kind==='mercator'?2*Math.PI*projection.scale():0
-        const mostOfMercator=side>0&&Math.min(1,size.width/side)*Math.min(1,size.height/side)>=.5
-        const coastViewed=mostOfMercator?undefined:viewGeometry?.(projection) as ((object:Drawable)=>Drawable|null)|undefined
+        const coastViewed=viewGeometry?.(projection) as ((object:Drawable)=>Drawable|null)|undefined
         ctx.beginPath()
         for(const shape of coasts.current){const left=coastViewed?coastViewed(shape):shape;if(left)path(left)}
         ctx.strokeStyle='#c8dcc280';ctx.lineWidth=.75;ctx.stroke()
