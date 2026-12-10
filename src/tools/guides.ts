@@ -2,7 +2,7 @@
 // the measured line and its vertices, the reader's imported points, graticule labels and a scale bar. Loaded with the
 // tools chunk; nothing here runs until a tool is in use.
 import {geoDistance,geoPath,type GeoProjection} from 'd3-geo'
-import {graticuleLabels as placeLabels,scaleBar,type GraticuleLine} from '@dajiaohuang/orbcraft/guides'
+import {graticule,graticuleLabels as placeLabels,scaleBar,type GraticuleLine} from '@dajiaohuang/orbcraft/guides'
 import type {LonLat} from '@dajiaohuang/orbcraft'
 import type {LineString} from 'geojson'
 import {formatDistance,geodesicLine,meanEarthRadius,measurePath} from '../../shared/measure'
@@ -44,22 +44,9 @@ function text(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,color:
 }
 
 const steps=[10,20,30,60,90]
-// The lines of the site's 10° graticule (d3's geoGraticule10: parallels to 80°) whose values are multiples of the steps,
-// meridians west to east, then parallels south to north, as graticule() gives them. graticuleLabels reads a line's kind
-// and value, and its first position only for an anchor not given, so each line is a stub between two of its points.
-const chosen=new Map<string,GraticuleLine[]>()
-function linesAt(meridianStep:number,parallelStep:number){
-  const key=meridianStep+' '+parallelStep
-  let lines=chosen.get(key)
-  if(!lines){
-    const line=(kind:'meridian'|'parallel',value:number):GraticuleLine=>({type:'Feature',properties:{kind,value},geometry:{type:'LineString',coordinates:kind==='meridian'?[[value,-90],[value,90]]:[[-180,value],[180,value]]}})
-    lines=[]
-    for(let value=-180;value<180;value+=meridianStep)lines.push(line('meridian',value))
-    for(let value=-80+80%parallelStep;value<=80;value+=parallelStep)lines.push(line('parallel',value))
-    chosen.set(key,lines)
-  }
-  return lines
-}
+// The site's 10° graticule (parallels to 80°, as d3's geoGraticule10), made on first use. graticuleLabels' step labels
+// only the lines on multiples of the zoom's steps; the others take no room.
+let grid:GraticuleLine[]|null=null
 // Labels of the graticule: meridians along a parallel near the bottom of the free map, parallels along the central
 // meridian, every 10, 20, 30, 60 or 90 degrees as the map's scale allows. Orbcraft's graticuleLabels leaves out a label
 // whose text box would overlap one kept before it (where the row of meridians crosses the column of parallels; roundest
@@ -73,7 +60,7 @@ function graticuleLabels(ctx:CanvasRenderingContext2D,projection:GeoProjection,s
   ctx.font='10px ui-monospace,monospace';ctx.textBaseline='middle'
   // The box of the text and its 3 px halo: centred on a meridian's anchor, from 4 px right of a parallel's.
   const measure=(value:string,label:{kind:'meridian'|'parallel'})=>{const width=ctx.measureText(value).width+3;return label.kind==='meridian'?[width,13] as const:[width,13,4+width/2,0] as const}
-  const labels=placeLabels(linesAt(meridianStep,parallelStep),{meridianLatitude:along,parallelLongitude:center[0],projection:position=>place(projection,center,position,size),measure,seamLabels:'both'})
+  const labels=placeLabels(grid??=graticule({step:[10,10]}),{step:[meridianStep,parallelStep],meridianLatitude:along,parallelLongitude:center[0],projection:position=>place(projection,center,position,size),measure,seamLabels:'both'})
   for(const label of labels){
     const at=place(projection,center,label.position,size);if(!at)continue
     const meridian=label.kind==='meridian';ctx.textAlign=meridian?'center':'left'
