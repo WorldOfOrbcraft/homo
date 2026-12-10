@@ -1,6 +1,6 @@
 import { copyFile } from 'node:fs/promises'
 import react from '@vitejs/plugin-react'
-import { splitModules } from '@dajiaohuang/orbcraft/bundler'
+import { firstScreenGuard, splitModules } from '@dajiaohuang/orbcraft/bundler'
 import { defineConfig, type Plugin } from 'vite'
 
 // The small map-sources read starts with the HTML instead of waiting for the entry script. `crossorigin` (anonymous)
@@ -17,33 +17,16 @@ function firstScreenPreloads(): Plugin {
   }
 }
 
-// A chunk group that matches by file name can pull a module the site loads with import() into the first screen with no
-// warning (Orbcraft docs/bundling.md, "Chunk groups that match a file name"). This fails the build when a chunk the entry
-// loads statically holds a module the entry does not reach through static imports. Widening the react group below by a
-// bare [\\/]data[\\/] puts Orbcraft's point writers and XML escaping (the tools chunk's) there, 3.0 KB brotli more.
-function firstScreenStaysStatic(): Plugin {
-  return {
-    name: 'first-screen-stays-static',
-    apply: 'build',
-    generateBundle(_, bundle) {
-      const chunks = new Map(Object.values(bundle).flatMap(file => file.type === 'chunk' ? [[file.fileName, file] as const] : []))
-      const entry = [...chunks.values()].find(chunk => chunk.isEntry)
-      if (!entry?.facadeModuleId) return
-      const reached = new Set<string>(), modules = [entry.facadeModuleId]
-      for (let id; (id = modules.pop()) !== undefined;) if (!reached.has(id)) { reached.add(id); modules.push(...this.getModuleInfo(id)?.importedIds ?? []) }
-      const first = new Set<string>(), files = [entry.fileName]
-      for (let file; (file = files.pop()) !== undefined;) if (!first.has(file)) { first.add(file); files.push(...chunks.get(file)?.imports ?? []) }
-      const misplaced = [...first].flatMap(file => Object.keys(chunks.get(file)!.modules).filter(id => !id.startsWith('\0') && !reached.has(id)).map(id => file + ': ' + id))
-      if (misplaced.length) this.error('modules loaded only with import() are in first-screen chunks:\n' + misplaced.join('\n'))
-    },
-  }
-}
-
 // https://vite.dev/config/
 export default defineConfig({
   // Orbcraft's splitModules() splits d3-geo's and d3-array's single published files into modules, so a chunk loaded on
   // demand (an extended projection, the map tools) carries the d3 only it uses instead of leaving it in the first screen.
-  plugins: [splitModules(), react(), firstScreenPreloads(), firstScreenStaysStatic(), {
+  // firstScreenGuard() fails the build when a chunk the entry loads statically holds a module only import() reaches: a
+  // chunk group that matches by file name can pull one in without a warning (Orbcraft docs/bundling.md). Widening the
+  // react group below by a bare [\\/]data[\\/] puts Orbcraft's point writers and XML escaping (the tools chunk's) there.
+  // Virtual modules (ids starting with \0) are allowed: Rolldown's runtime (\0rolldown/runtime.js) sits in the react chunk
+  // and no import reaches it, and the 0.15.6 guard reports it (the site's own guard skipped those ids).
+  plugins: [splitModules(), react(), firstScreenPreloads(), firstScreenGuard({ allow: /^\0/ }), {
     name: 'application-icons',
     async writeBundle() {
       await Promise.all(['favicon.svg', 'icons.svg'].map(file => copyFile('public/' + file, 'dist/' + file)))
