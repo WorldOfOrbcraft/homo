@@ -83,7 +83,8 @@ function compressApi(req,res){
  res.end=body=>{
   if(body===undefined||res.statusCode!==200||!String(res.getHeader('Content-Type')??'').includes('json')||!/\b(br|gzip)\b/.test(accept))return end(body)
   const bytes=Buffer.from(body),br=/\bbr\b/.test(accept)
-  // sendCached (Orbcraft 0.14.4) sets Content-Length for the uncompressed body; the compressed answer must not carry it,
+  // sendCached (Orbcraft 0.14.4; documented in 0.15.1) sets Content-Length for the uncompressed body; a caller that compresses
+  // afterwards, as this stand-in for Vercel's compression does, must drop it,
   // or the browser waits for bytes that never come until the connection times out (about 6 s per catalogue read).
   res.removeHeader('Content-Length');res.setHeader('Content-Encoding',br?'br':'gzip');res.setHeader('Vary','Accept-Encoding')
   return end(br?brotliCompressSync(bytes,{params:{[constants.BROTLI_PARAM_QUALITY]:5}}):gzipSync(bytes))
