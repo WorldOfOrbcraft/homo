@@ -5,6 +5,8 @@ import{chromium}from'playwright-core'
 import assert from'node:assert/strict'
 import{existsSync,mkdirSync,readFileSync}from'node:fs'
 import{readGpx,readKml,readPointTable}from'@dajiaohuang/orbcraft/data/points'
+import{matchZoom}from'@dajiaohuang/orbcraft'
+for(const id of['mollweide','azimuthal-equal-area','azimuthal-equidistant'])(await import(`@dajiaohuang/orbcraft/projections/${id}`)).register()
 const argument=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0?process.argv[i+1]:fallback}
 const base=argument('url','http://127.0.0.1:4319'),shots=argument('shots')
 const chrome=argument('chrome',['C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/google-chrome','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync))
@@ -44,8 +46,11 @@ let checks=0;const ok=(value,message)=>{assert.ok(value,message);checks++}
  await page.getByRole('button',{name:'地图设置'}).click()
  const select=page.getByLabel('地图投影')
  for(const[id,name]of[['equal-earth','Equal Earth'],['natural-earth','Natural Earth'],['mercator','Mercator'],['orthographic','Orthographic'],['azimuthal-equal-area','兰伯特方位等积'],['azimuthal-equidistant','方位等距'],['mollweide','Mollweide']]){
+  const from=param(page,'projection'),camera={longitude:+param(page,'lon'),latitude:+param(page,'lat'),zoom:+param(page,'zoom')}
   await select.selectOption(id);await page.waitForTimeout(1800)
   ok(param(page,'projection')===id,'URL keeps '+id)
+  // The scale at the view's centre is kept (Orbcraft's matchZoom from the URL's rounded camera), within the zoom limits 1-14.
+  const zoom=Math.min(14,Math.max(1,matchZoom(from,id,camera)));ok(Math.abs(+param(page,'zoom')-zoom)<2e-3,`${from} to ${id} keeps the centre's scale (zoom ${param(page,'zoom')}, expected ${zoom.toFixed(3)})`)
   ok((await page.locator('.scene-status').innerText()).includes(name),'status names '+id)
   const share=await painted(page);ok(share>.5,`${id} terrain drawn (${share.toFixed(2)})`)
   if(shots)await page.screenshot({path:`${shots}/projection-${id}.png`})

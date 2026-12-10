@@ -1,5 +1,5 @@
 import {
-  createProjection as projectCamera, normalizeCamera as normalize, registeredProjections,
+  createProjection as projectCamera, matchZoom, normalizeCamera as normalize, registeredProjections,
   type ProjectionId as OrbcraftProjectionId,
 } from '@dajiaohuang/orbcraft'
 import {fromLegacyView,toLegacyView,type LegacyMapView} from '@dajiaohuang/orbcraft/adapters'
@@ -41,6 +41,12 @@ export const zoomLimits={min:1,max:14}
 
 export function normalizeCamera(camera:Camera,kind:ProjectionId):Camera{
   return toLegacyView(normalize(fromLegacyView(camera),kind,zoomLimits))
+}
+
+/** The camera on another projection with the scale at the view's centre kept (Orbcraft's matchZoom), within the zoom limits. */
+export function switchCamera(from:ProjectionId,to:ProjectionId,camera:Camera):Camera{
+  const view=fromLegacyView(camera)
+  return toLegacyView(normalize({...view,zoom:matchZoom(from,to,view)},to,zoomLimits))
 }
 
 /** d3's adaptive resampling tolerance in pixels for a projection: finer on the clip circles of the globe-like ones. */
