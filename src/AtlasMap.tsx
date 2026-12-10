@@ -223,10 +223,14 @@ export function AtlasMap(props:Props){
       // drawn in it: d3 is given only the stretches it draws anything of, with the same path (docs/performance.md, sixth round).
       // Not on a Mercator map whose canvas covers half the map's square or more: little is left out there, and on the
       // 4×-slowed mobile profile the drag frame's coastline took 10.6 instead of 9.4 ms (zoom 1.2; desktop 5.3 against 4.1).
+      // Since Orbcraft 0.15.0 viewGeometry also judges Equal Earth maps; the same holds there for a canvas that covers half
+      // the map's bounding box (5.4133 × 2.6347 times the scale) or more: 12.7 against 11.9 ms at zoom 1.2 on the slowed
+      // phone, 18.2 against 12.7 at 1.6, 4.4 against 3.2 on the desktop at 2.1 (docs/performance.md, eighth round).
       if(latest.current.coastEnabled){
         projection.precision(0)
-        const side=2*Math.PI*projection.scale(),mostOfMercator=kind==='mercator'&&Math.min(1,size.width/side)*Math.min(1,size.height/side)>=.5
-        const coastViewed=mostOfMercator?undefined:viewGeometry?.(projection) as ((object:Drawable)=>Drawable|null)|undefined
+        const scale=projection.scale(),mapWidth=kind==='mercator'?2*Math.PI*scale:kind==='equal-earth'?5.4133*scale:0,mapHeight=kind==='mercator'?mapWidth:2.6347*scale
+        const mostOfMap=mapWidth>0&&Math.min(1,size.width/mapWidth)*Math.min(1,size.height/mapHeight)>=.5
+        const coastViewed=mostOfMap?undefined:viewGeometry?.(projection) as ((object:Drawable)=>Drawable|null)|undefined
         ctx.beginPath()
         for(const shape of coasts.current){const left=coastViewed?coastViewed(shape):shape;if(left)path(left)}
         ctx.strokeStyle='#c8dcc280';ctx.lineWidth=.75;ctx.stroke()
