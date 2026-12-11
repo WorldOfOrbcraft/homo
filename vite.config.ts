@@ -24,9 +24,9 @@ export default defineConfig({
   // firstScreenGuard() fails the build when a chunk the entry loads statically holds a module only import() reaches: a
   // chunk group that matches by file name can pull one in without a warning (Orbcraft docs/bundling.md). Widening the
   // react group below by a bare [\\/]data[\\/] puts Orbcraft's point writers and XML escaping (the tools chunk's) there.
-  // Virtual modules (ids starting with \0) are allowed: Rolldown's runtime (\0rolldown/runtime.js) sits in the react chunk
-  // and no import reaches it, and the 0.15.6 guard reports it (the site's own guard skipped those ids).
-  plugins: [splitModules(), react(), firstScreenPreloads(), firstScreenGuard({ allow: /^\0/ }), {
+  // Since 0.15.7 the guard allows the bundler's own modules (ids starting with \0, such as Rolldown's runtime in the react
+  // chunk) and skips a worker built as one file, so it runs on the workers too and needs no allow.
+  plugins: [splitModules(), react(), firstScreenPreloads(), firstScreenGuard(), {
     name: 'application-icons',
     async writeBundle() {
       await Promise.all(['favicon.svg', 'icons.svg'].map(file => copyFile('public/' + file, 'dist/' + file)))
@@ -51,7 +51,7 @@ export default defineConfig({
       },
     },
   },
-  worker: { plugins: () => [splitModules()] },
+  worker: { plugins: () => [splitModules(), firstScreenGuard()] },
   optimizeDeps: { include: ['@dajiaohuang/orbcraft/terrain'] },
   server: { host: '127.0.0.1', proxy: { '/api': 'http://127.0.0.1:4318' } },
 })
