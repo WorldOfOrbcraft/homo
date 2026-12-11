@@ -1485,7 +1485,7 @@ node scripts/perf/fixture-server.mjs --catalogue .local/catalogue-full.json --la
 
 ## 第十四轮：升级 Orbcraft 0.15.7，首屏守卫去掉 `allow` 并用于 Worker（2026-12-11）
 
-基线是 `d0fdd55`（Orbcraft 0.15.6，第十三轮）。本轮的提交：升级 `9527840`，首屏守卫 `a8a546c`，本节是最后一条。原始结果：`docs/perf/round14-summary.json`。生产库仍不可用（Neon 配额）：全部在本地夹具上测，没有连库，没有部署。开始测量时机器 CPU 负载 0%，期间有其他进程占用（见下文双峰）。
+基线是 `d0fdd55`（Orbcraft 0.15.6，第十三轮）。本轮的提交：升级 `700edb1`，首屏守卫 `a8a546c`，本节是最后一条。原始结果：`docs/perf/round14-summary.json`。生产库仍不可用（Neon 配额）：全部在本地夹具上测，没有连库，没有部署。开始测量时机器 CPU 负载 0%，期间有其他进程占用（见下文双峰）。
 
 ### 逐项盘点
 
@@ -1498,7 +1498,7 @@ node scripts/perf/fixture-server.mjs --catalogue .local/catalogue-full.json --la
 | 懒加载投影改用 `registerProjection(m.definition)`（#64） | 实测后不采用 | 见下。 |
 | 部署前同名核对 | 不适用：不部署 | 没有部署，线上文件不变。 |
 
-### 升级本身（`9527840`）
+### 升级本身（`700edb1`）
 
 0.15.7 只改了 `/bundler`，但库的 dist 改用 Vite 8.4.2 构建：模块的 import 顺序变了，`-Infinity` 写成 `-1e400`。所以站点产物**不是**逐字节相同：9 个文件内容和文件名变了（入口、LineagePanel、MapTools、SeaLevelPanel、SeriesChart，coast、coastExtended、paleoCoastExtended、paleoTerrain 四个 Worker），原始大小除 `coast.worker` −1 B 外全部不变；react、底图、series、三个投影块、dem.worker、paleoCoast.worker 逐字节相同。
 
