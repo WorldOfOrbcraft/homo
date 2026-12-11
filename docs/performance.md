@@ -1482,3 +1482,81 @@ node scripts/perf/fixture-server.mjs --catalogue .local/catalogue-full.json --la
 node node_modules/typescript/bin/tsc -b; node node_modules/vite/bin/vite.js build
 node scripts/perf/fixture-server.mjs --catalogue .local/catalogue-full.json --layers .local/live-layers.json --polities .local/focus-data/cliopatria-full.ndjson --port 38643
 ```
+
+## 第十四轮：升级 Orbcraft 0.15.7，首屏守卫去掉 `allow` 并用于 Worker（2026-12-11）
+
+基线是 `d0fdd55`（Orbcraft 0.15.6，第十三轮）。本轮的提交：升级 `9527840`，首屏守卫 `a8a546c`，本节是最后一条。原始结果：`docs/perf/round14-summary.json`。生产库仍不可用（Neon 配额）：全部在本地夹具上测，没有连库，没有部署。开始测量时机器 CPU 负载 0%，期间有其他进程占用（见下文双峰）。
+
+### 逐项盘点
+
+| 0.15.7 的项 | 结论 | 理由 |
+| --- | --- | --- |
+| `firstScreenGuard` 默认放行 `\0` 模块（#66） | **采用**（`a8a546c`） | 删掉 `allow: /^\0/` 及其说明。产物与升级提交逐字节相同；把 react 组加宽一个裸 `[\\/]data[\\/]` 仍构建失败，列出 `dist/data/xml.js`、`dist/data/pointWriters.js`。 |
+| `firstScreenGuard` 跳过单文件 Worker（#66） | **采用**（`a8a546c`） | 守卫加进 `worker.plugins`。本站 Worker 是 `iife` 单文件，不再误报 `paleoTerrain.worker` 内联的 float16 模块；临时改成 `worker.format: 'es'`（非本站设置）时 Worker 被检查且通过。 |
+| `copySharedChunks()` 文件名重算与压缩写出（#65、#63） | 不再评估 | 第十三轮试过并撤回：唯一共享小块 `shared/series.ts`（642 B），两个面板各少一个请求，但 8 轮交替打开面板时间无可测变化，首屏 +41 B brotli。0.15.7 修的是同名不同内容和复制代码的长度，不改变这一结论。 |
+| `precompressAssets` / `vercelBrotliRoutes` / `ACCEPTS_BROTLI`（#61） | 不适用：不部署 | 本站不部署（Neon 停），也没有站内预压缩脚本或 `vercel.json` 改写可删。 |
+| 懒加载投影改用 `registerProjection(m.definition)`（#64） | 实测后不采用 | 见下。 |
+| 部署前同名核对 | 不适用：不部署 | 没有部署，线上文件不变。 |
+
+### 升级本身（`9527840`）
+
+0.15.7 只改了 `/bundler`，但库的 dist 改用 Vite 8.4.2 构建：模块的 import 顺序变了，`-Infinity` 写成 `-1e400`。所以站点产物**不是**逐字节相同：9 个文件内容和文件名变了（入口、LineagePanel、MapTools、SeaLevelPanel、SeriesChart，coast、coastExtended、paleoCoastExtended、paleoTerrain 四个 Worker），原始大小除 `coast.worker` −1 B 外全部不变；react、底图、series、三个投影块、dem.worker、paleoCoast.worker 逐字节相同。
+
+- 逐像素比较 0.15.6 与 0.15.7 的构建：12 个固定视图、28 个投影视图、28 个带标注的投影视图，桌面最多 1–16 个角落像素差 1–4 级（已知噪声）；手机 Mollweide 3 档的带标注视图有一次整片模糊背景差 38,491 个像素（21 级），重拍两次都是 0。
+- `tsc`、构建、`perf/check`、`check-tools`、`check-drafts`、`check-tools-browser`（58 项）全部通过。
+
+### 首屏：交替测量（0.15.6 对 0.15.7）
+
+`scripts/perf/measure.mjs --profile mobile --pages-only`，每轮每个构建 1 次，16 轮 ABBA；第 9–16 轮交换两个构建的端口和服务器进程。中位数（ms）与配对差中位数：
+
+| 页面 | 指标 | 0.15.6 | 0.15.7 | 配对差 | 0.15.7 更快 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 默认 70 ka | FCP | 1,724 | 1,732 | +10 | 7/16 |
+| 默认 70 ka | 可交互 | 1,840 | 1,924 | +1 | 8/16 |
+| 公元前 500 年 | FCP | 1,608 | 1,610 | +16 | 5/16 |
+| 公元前 500 年 | 可交互 | 1,734 | 1,956 | +26 | 6/16 |
+| 阅读窗 | LCP | 1,970 | 1,980 | +18 | 5/16 |
+| 阅读窗 | TBT | 129.5 | 96.5 | −11.5 | 10/16 |
+
+结果是双峰的（FCP 约 1,400 与 1,700 ms 两档，可交互约 1,900 与 2,700 ms 两档），两种构建都出现，随时段成片出现（第 7、8 轮两者都慢），是机器负载。前 8 轮 0.15.7 在两页上 1/8 更快，交换端口后的 8 轮反过来持平或略快；合起来配对差都在 ±26 ms 内。没有可测变化，与「库的浏览器代码语义不变」一致。
+
+### `registerProjection(m.definition)`：实测，不采用
+
+本站首屏画地图，`createProjection` 与注册表都在 react 分块；三个扩展投影（Mollweide、两种方位）按需加载，Worker 继续用 `register()`。
+
+- 照抄文档写法、但经 `entries` 表间接取 `module.definition` 时，投影块原始大小不变：动态导入的使用方式打包器看不出来，`register()` 留在块里，只有首屏变大。
+- 每项写成 `import(...).then(m=>m.definition)` 后打包器才剔掉 `register()`：三个投影块 brotli 518→429、535→449、683→598 B（各约 −86 B，共 −260 B）；首屏 120.0 → 120.1 KB brotli（入口 +40 B、react +10 B，原始共 +226 B）。
+- 首屏的代价每次访问都付，省下的只在用户选扩展投影时才有；首屏预算只剩 1.6%。不采用，`src/projectionLoader.ts` 保持 `register()`。
+
+### 体积与预算
+
+| 文件 | 0.15.6（`d0fdd55`） | 本轮 |
+| --- | ---: | ---: |
+| 首屏传输（brotli） | 120.0 KB | 120.0 KB |
+| 应用入口（原始） | 158.0 KB | 158.0 KB |
+| react 分块（原始） | 244.4 KB | 244.4 KB |
+| 底图块（原始） | 152.2 KB | 152.2 KB |
+| 工具分块（原始 / brotli） | 43.5 / 16.1 KB | 43.5 / 16.1 KB |
+| 产物总量（原始） | 1,664.9 KB | 1,664.9 KB |
+
+预算不变：首屏 122 KB（余 1.6%）、入口 160 KB、单个懒加载脚本 317 KB、底图 154 KB（余 1.2%）、产物总量 1,690 KB（余 1.5%）、首屏请求 4。
+
+### 删掉与新增的站内代码
+
+- `vite.config.ts`：+4 / −4 行（删 `allow: /^\0/` 与其说明，守卫加进 `worker.plugins`，说明改写）。
+- 没有预压缩脚本或 `vercel.json` 改写可删（本站不部署）。
+
+### 给库的需求
+
+- **`registerProjection(m.definition)` 的文档写法要求 `m.definition` 在 `import()` 的回调里直接取**：经过一张 `id → import()` 表再取属性时（站点的常见写法），打包器保留整个模块的导出，`register()` 留在懒块里，只有首屏变大。文档宜写明，或给出 `import(...).then(m=>m.definition)` 的表式写法。
+- 库的 dist 换构建器版本（这次 Vite 8.4.2）会让下游站点的文件名和内容变化，即使浏览器入口源码不变；发布说明宜注明，站点据此知道要做像素核对而不是逐字节核对。
+- 投影的 GLSL 反解片段（同前几轮）。
+
+### 本地静态预览
+
+与上一轮相同：
+
+```powershell
+node node_modules/typescript/bin/tsc -b; node node_modules/vite/bin/vite.js build
+node scripts/perf/fixture-server.mjs --catalogue .local/catalogue-full.json --layers .local/live-layers.json --polities .local/focus-data/cliopatria-full.ndjson --port 38643
+```
