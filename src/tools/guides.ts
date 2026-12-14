@@ -1,9 +1,9 @@
 // What the map tools draw over the map (src/AtlasMap.tsx calls it after the point bubbles, on the points canvas):
 // the measured line and its vertices, the reader's imported points, graticule labels and a scale bar. Loaded with the
 // tools chunk; nothing here runs until a tool is in use.
-import {geoDistance,geoPath,type GeoProjection} from 'd3-geo'
+import {geoPath,type GeoProjection} from 'd3-geo'
 import {graticule,graticuleLabels as placeLabels,scaleBar,type GraticuleLabel,type GraticuleLine} from '@dajiaohuang/orbcraft/guides'
-import type {LonLat} from '@dajiaohuang/orbcraft'
+import {centralAngle,RAD,type LonLat} from '@dajiaohuang/orbcraft'
 import type {LineString} from 'geojson'
 import {formatDistance,geodesicLine,meanEarthRadius,measurePath} from '../../shared/measure'
 
@@ -28,7 +28,7 @@ function freeBottom(size:Size){
 /** Whether a position is on the drawn side of the map and on the canvas, and where. */
 function place(projection:GeoProjection,center:LonLat|null,position:LonLat,size:Size):[number,number]|null{
   const angle=projection.clipAngle?.()
-  if(angle&&center&&geoDistance(center,position)>=(angle-.5)*Math.PI/180)return null
+  if(angle&&center&&centralAngle(center,position)>=(angle-.5)*RAD)return null
   const pixel=projection(position)
   if(!pixel||!(pixel[0]>=0&&pixel[0]<=size.width&&pixel[1]>=0&&pixel[1]<=size.height))return null
   return pixel as [number,number]

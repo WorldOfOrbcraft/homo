@@ -7,6 +7,7 @@
 import{chromium}from'playwright-core'
 import{writeFileSync,mkdirSync,existsSync}from'node:fs'
 import{dirname}from'node:path'
+import{median}from'@dajiaohuang/orbcraft/perf/steps'
 const argument=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0?process.argv[i+1]:fallback}
 const base=argument('url','http://127.0.0.1:4319'),runs=Number(argument('runs',3)),out=argument('out')
 const chrome=argument('chrome',['C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/google-chrome','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync))
@@ -19,7 +20,6 @@ const profiles={
  desktop:{viewport:{width:1440,height:900},deviceScaleFactor:1,cpu:1,network:null},
  mobile:{viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true,cpu:4,network:{downloadThroughput:1.6e6/8,uploadThroughput:750e3/8,latency:150}},
 }
-const median=values=>{const s=values.filter(Number.isFinite).sort((a,b)=>a-b);return s.length?s[Math.floor((s.length-1)/2)]:null}
 const quantile=(values,q)=>{const s=[...values].sort((a,b)=>a-b);return s.length?s[Math.min(s.length-1,Math.floor(q*s.length))]:null}
 const round=value=>value==null?null:Math.round(value*10)/10
 async function open(browser,profile){
