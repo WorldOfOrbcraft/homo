@@ -4,6 +4,7 @@ import{terrainPixels}from'../../shared/paleoTerrain'
 import{sampleTerrain,fusedHeight,detailPixels}from'../../shared/terrainDetail'
 import{ByteCache,memoLast}from'@dajiaohuang/orbcraft/data/cache'
 import{readMaybeGzip}from'@dajiaohuang/orbcraft/data/stream'
+import{EARTH_RADIUS_M}from'../../shared/earth'
 import{antimeridianOffset}from'@dajiaohuang/orbcraft'
 import{serveWorkerRpc}from'@dajiaohuang/orbcraft/render/worker'
 // Bodies are capped at 32 MB as transmitted (published grids are at most 4.4 MB gzip, 8.3 MB decoded); decoded bytes must be exactly one grid.
@@ -49,7 +50,7 @@ serveWorkerRpc<any,any>(async(m,{signal,progress})=>{
     const cx=Math.min(result.width-1,Math.floor(antimeridianOffset(lon)/360*result.width)),cy=Math.max(0,Math.min(result.height-1,Math.floor((90-lat)/180*result.height)))
     boundary[i]=ocean[cy*result.width+cx]
    }
-   const fine=detailPixels(heights,ice,d.width,d.height,d.bounds,boundary)
+   const fine=detailPixels(heights,ice,d.width,d.height,d.bounds,boundary,{radiusM:EARTH_RADIUS_M})
    return{detail:true,bounds:d.bounds,resolution:d.resolution,used30,used90,...fine}
   }catch{signal.throwIfAborted();return{detail:true,error:true}}
 },{transfer:result=>{const{pixels}=result as{pixels?:Uint8Array};return pixels?[pixels.buffer]:[]}})
