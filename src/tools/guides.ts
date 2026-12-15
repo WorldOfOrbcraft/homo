@@ -5,6 +5,9 @@ import {geoPath,type GeoProjection} from 'd3-geo'
 import {graticule,graticuleLabels as placeLabels,scaleBar,type GraticuleLabel,type GraticuleLine} from '@dajiaohuang/orbcraft/guides'
 import {centralAngle,RAD,type LonLat} from '@dajiaohuang/orbcraft'
 import {createMapLabels,drawMapLabel,type LabelBox} from '@dajiaohuang/orbcraft/labels'
+import {drawScaleBar} from '@dajiaohuang/orbcraft/overlays'
+import {labelStyle,type LabelTheme} from '@dajiaohuang/orbcraft/themes'
+import {HALO,mapTheme} from '../mapTheme'
 import type {LineString} from 'geojson'
 import {formatDistance,geodesicLine,meanEarthRadius,measurePath} from '../../shared/measure'
 
@@ -40,8 +43,11 @@ function invert(projection:GeoProjection,pixel:[number,number]):LonLat|null{
   const back=projection(point)
   return back&&Math.hypot(back[0]-pixel[0],back[1]-pixel[1])<1?point as LonLat:null
 }
-function text(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,color:string){
-  ctx.lineWidth=3;ctx.strokeStyle='#061014d9';ctx.strokeText(value,x,y);ctx.fillStyle=color;ctx.fillText(value,x,y)
+// The site's map style (src/mapTheme.ts, over Orbcraft's darkScientific): graticule labels, scale bar, imported names, total.
+const theme=mapTheme
+const GRATICULE=labelStyle(theme,'graticule'),SCALE=labelStyle(theme,'scale'),NAMES=labelStyle(theme,'place'),TOTAL=labelStyle(theme,'line')
+function text(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,style:LabelTheme){
+  ctx.lineWidth=style.haloWidth;ctx.lineJoin='round';ctx.strokeStyle=style.halo;ctx.strokeText(value,x,y);ctx.fillStyle=style.fill;ctx.fillText(value,x,y)
 }
 
 const steps=[10,20,30,60,90]
@@ -58,7 +64,7 @@ function graticuleLabels(ctx:CanvasRenderingContext2D,projection:GeoProjection,s
   const spacing=(a:LonLat,b:LonLat)=>{const p=projection(a),q=projection(b);return p&&q?Math.hypot(p[0]-q[0],p[1]-q[1]):0}
   const east=spacing([center[0]-5,along],[center[0]+5,along]),north=spacing([center[0],Math.max(-85,center[1]-5)],[center[0],Math.min(85,center[1]+5)])
   const meridianStep=steps.find(step=>east*step/10>=56)??90,parallelStep=steps.find(step=>north*step/10>=26)??90
-  ctx.font='10px ui-monospace,monospace';ctx.textBaseline='middle'
+  ctx.font=GRATICULE.font;ctx.textBaseline='middle'
   // The box of the text and its 3 px halo: centred on a meridian's anchor (from it inwards at a seam), from 4 px right of
   // a parallel's.
   const measure=(value:string,label:GraticuleLabel)=>{const width=ctx.measureText(value).width+3;return label.kind==='meridian'?[width,13,label.side==='left'?width/2:label.side==='right'?-width/2:0,0] as const:[width,13,4+width/2,0] as const}
@@ -67,37 +73,35 @@ function graticuleLabels(ctx:CanvasRenderingContext2D,projection:GeoProjection,s
   for(const label of labels){
     const at=place(projection,center,label.position,size);if(!at)continue
     const meridian=label.kind==='meridian';ctx.textAlign=!meridian||label.side==='left'?'left':label.side==='right'?'right':'center'
-    text(ctx,label.text,meridian?at[0]:at[0]+4,at[1],'#a9c3c3')
+    text(ctx,label.text,meridian?at[0]:at[0]+4,at[1],GRATICULE)
     const [width,height,dx]=measure(label.text,label),x=at[0]+dx
     boxes.push([x-width/2,at[1]-height/2,x+width/2,at[1]+height/2])
   }
   return boxes
 }
 
+// Orbcraft's drawScaleBar (the theme's plate, bar and haloed text), its right end 20 px from the map's right edge.
 function scale(ctx:CanvasRenderingContext2D,projection:GeoProjection,size:Size,center:LonLat):LabelBox|null{
   const bar=scaleBar(projection,center,meanEarthRadius,{maxPixels:Math.min(140,size.width/3)})
   if(!bar||!(bar.pixels>2))return null
-  const right=size.width-20,y=freeBottom(size)-22,left=right-bar.pixels
-  ctx.lineWidth=4;ctx.strokeStyle='#061014d9';ctx.beginPath();ctx.moveTo(left,y-5);ctx.lineTo(left,y);ctx.lineTo(right,y);ctx.lineTo(right,y-5);ctx.stroke()
-  ctx.lineWidth=1.5;ctx.strokeStyle='#e6eee9';ctx.stroke()
-  ctx.font='10px ui-sans-serif,system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='bottom'
   const caption=formatDistance(bar.metres)+(bar.isotropic?'':' · 东西向')+' · 视图中心'
-  text(ctx,caption,right,y-7,'#e6eee9')
-  return [Math.min(left,right-ctx.measureText(caption).width)-2,y-20,right+2,y+3]
+  ctx.font=SCALE.font
+  const right=size.width-20,width=Math.max(bar.pixels,ctx.measureText(caption).width)
+  return drawScaleBar(ctx,bar,{x:right-width,y:freeBottom(size)-22,text:caption,theme,padding:4})
 }
 
 function measured(ctx:CanvasRenderingContext2D,projection:GeoProjection,size:Size,points:LonLat[]){
   const path=geoPath(projection,ctx),center=invert(projection,[size.width/2,size.height/2])
   if(points.length>1){
     ctx.beginPath();path(measuredLine(points));ctx.lineJoin='round'
-    ctx.lineWidth=4;ctx.strokeStyle='#061014cc';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#ffffff';ctx.stroke()
+    ctx.lineWidth=4;ctx.strokeStyle=HALO;ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#ffffff';ctx.stroke()
   }
   for(let i=0;i<points.length;i++){
     const at=place(projection,center,points[i],size);if(!at)continue
     ctx.beginPath();ctx.arc(at[0],at[1],i===points.length-1?5:4,0,2*Math.PI);ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#061014';ctx.stroke()
   }
   const last=points.length>1&&place(projection,center,points[points.length-1],size)
-  if(last){measuredLine(points);ctx.font='600 12px ui-sans-serif,system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';text(ctx,totalText,last[0]+9,last[1],'#ffffff')}
+  if(last){measuredLine(points);ctx.font=TOTAL.font;ctx.textAlign='left';ctx.textBaseline='middle';text(ctx,totalText,last[0]+9,last[1],TOTAL)}
 }
 
 function imported(ctx:CanvasRenderingContext2D,projection:GeoProjection,size:Size,points:GuideState['imported']){
@@ -111,13 +115,13 @@ function imported(ctx:CanvasRenderingContext2D,projection:GeoProjection,size:Siz
 // The names of the reader's imported points, laid out by Orbcraft's label set (createMapLabels) in one pass: each name
 // beside its diamond, clear of every diamond (markers), of the graticule labels and the scale bar drawn before
 // (keepOut) and of the measured line's points; a name with no free place is left out rather than drawn over another.
-const NAME_FONT='11px ui-sans-serif,system-ui,sans-serif'
+const NAME_FONT=NAMES.font
 function importedNames(ctx:CanvasRenderingContext2D,size:Size,shown:{name:string;at:[number,number]}[],keepOut:LabelBox[],vertices:[number,number][]){
   const labels=createMapLabels()
   ctx.font=NAME_FONT
   for(const [x,y] of vertices)labels.marker(x,y,5)
   shown.forEach(({name,at},i)=>{if(name)labels.point(at[0],at[1],ctx.measureText(name).width+4,14,name,{marker:6,id:String(i),font:NAME_FONT,offset:8})})
-  for(const label of labels.layout({width:size.width,height:freeBottom(size),keepOut}))drawMapLabel(ctx,label,{fill:'#f6f2c4',halo:'#061014d9'})
+  for(const label of labels.layout({width:size.width,height:freeBottom(size),keepOut}))drawMapLabel(ctx,label,NAMES)
 }
 
 export function drawGuides(ctx:CanvasRenderingContext2D,projection:GeoProjection,size:Size,state:GuideState){
