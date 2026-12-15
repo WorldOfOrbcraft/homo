@@ -20,9 +20,12 @@ import type{MultiLineString,Feature,Polygon,MultiPolygon}from'geojson'
 import{visibleBounds,type GeographySource}from'../shared/geography'
 import{GeographyLayer,type GeographyHandle}from'./geography/GeographyLayer'
 import {fromLegacyView,toLegacyView} from '@dajiaohuang/orbcraft/adapters'
+import {mapTheme} from './mapTheme'
 import {isExtendedProjection,mapCameraModel,projectionPrecision,zoomLimits,type Camera,type ProjectionId,type Viewport} from '../shared/map'
 import{SensitivityLayer,type SensitivityRaster,type SensitivityHandle}from'./geography/SensitivityLayer'
 const grid=geoGraticule10(),sphere={type:'Sphere'} as const
+// The basemap's colours and the point bubbles: the site's theme (src/mapTheme.ts, over Orbcraft's darkScientific).
+const T=mapTheme
 // The entries a bubble gathers (Orbcraft 0.25's groupMapPoints members), named in its hover label: the distinct entry
 // names before each record's ' · place · note', the first three, then how many more.
 function gathered(members:readonly {label:string}[]){
@@ -133,7 +136,7 @@ export function AtlasMap(props:Props){
         color:()=>dispersalColor,selected:p.selected,pixelsPerKm:frame.projection.scale()/6371,showRemainder:true,
       })
       pointGroups=groupPoints(p.locations,viewKey,frame,p.selected)
-      drawPointBubbles(ctx,pointGroups,{selected:p.selected,radius:5,selectedRadius:8,clusterRadius:9,fill:'#6ddab1',stroke:'#d5f7e8',countColor:'#071c18',font:'10px sans-serif'})
+      drawPointBubbles(ctx,pointGroups,{selected:p.selected,theme:mapTheme})
       surveyGroups=mapPointGroups(projectMapPoints(frame.projection,p.modernSurveyLocations),frame.camera.zoom,p.selected)
       drawPointBubbles(ctx,surveyGroups,{selected:p.selected,radius:6,selectedRadius:8,clusterRadius:9,fill:surveyColor,stroke:'#fff0fa',countColor:'#231421',font:'10px sans-serif'})
       p.overlay?.(ctx,frame.projection,frame.viewport)
@@ -164,14 +167,14 @@ export function AtlasMap(props:Props){
       geography.current?.draw(terrainFrame)
       sensitivity.current?.draw(terrainFrame)
       const raster=latest.current.terrainEnabled&&terrainReady.current,land=basemap.current
-      if(!raster){ctx.fillStyle='#081115';ctx.fillRect(0,0,size.width,size.height)}
+      if(!raster){ctx.fillStyle=T.background;ctx.fillRect(0,0,size.width,size.height)}
       if(interacting){
         // A moving camera changes every frame, and building fresh Path2D objects costs more than drawing directly.
         underlay=null
-        ctx.beginPath();path(sphere);if(!raster){ctx.fillStyle='#0c2129';ctx.fill()}ctx.strokeStyle='#28434b';ctx.lineWidth=1;ctx.stroke()
-        ctx.beginPath();draws(grid);ctx.strokeStyle='#28414b';ctx.lineWidth=.5;ctx.stroke()
-        if(!raster&&land){ctx.beginPath();draws(land.land);ctx.fillStyle='#1a3c3d';ctx.fill();ctx.strokeStyle='#3a6260';ctx.lineWidth=.65;ctx.stroke()}
-        if(land){ctx.beginPath();draws(land.borders);ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke();landShown=true}
+        ctx.beginPath();path(sphere);if(!raster){ctx.fillStyle=T.ocean;ctx.fill()}ctx.strokeStyle=T.sphere.stroke;ctx.lineWidth=T.sphere.width;ctx.stroke()
+        ctx.beginPath();draws(grid);ctx.strokeStyle=T.graticule.stroke;ctx.lineWidth=T.graticule.width;ctx.stroke()
+        if(!raster&&land){ctx.beginPath();draws(land.land);ctx.fillStyle=T.region.land;ctx.fill();ctx.strokeStyle=T.region.stroke.stroke;ctx.lineWidth=T.region.stroke.width;ctx.stroke()}
+        if(land){ctx.beginPath();draws(land.borders);ctx.strokeStyle=T.region.group.stroke;ctx.lineWidth=T.region.group.width;ctx.stroke();landShown=true}
       }else{
         const underlayKey=[kind,next.camera.longitude,next.camera.latitude,next.camera.zoom,size.width,size.height,projection.precision(),land?'basemap':''].join()
         let shapes=underlay
@@ -184,10 +187,10 @@ export function AtlasMap(props:Props){
           underlay=shapes={key:underlayKey,sphere:record(sphere),grid:record(needed(grid)),land:land&&!sliced?record(needed(land.land)):undefined,borders:land&&!sliced?record(needed(land.borders)):undefined}
           if(land&&sliced)buildLandInSlices(next,underlayKey,land,needed)
         }
-        if(!raster){ctx.fillStyle='#0c2129';ctx.fill(shapes.sphere)}ctx.strokeStyle='#28434b';ctx.lineWidth=1;ctx.stroke(shapes.sphere)
-        ctx.strokeStyle='#28414b';ctx.lineWidth=.5;ctx.stroke(shapes.grid)
-        if(!raster&&shapes.land){ctx.fillStyle='#1a3c3d';ctx.fill(shapes.land);ctx.strokeStyle='#3a6260';ctx.lineWidth=.65;ctx.stroke(shapes.land)}
-        if(shapes.borders){ctx.strokeStyle='#294a4b';ctx.lineWidth=.4;ctx.stroke(shapes.borders);landShown=true}
+        if(!raster){ctx.fillStyle=T.ocean;ctx.fill(shapes.sphere)}ctx.strokeStyle=T.sphere.stroke;ctx.lineWidth=T.sphere.width;ctx.stroke(shapes.sphere)
+        ctx.strokeStyle=T.graticule.stroke;ctx.lineWidth=T.graticule.width;ctx.stroke(shapes.grid)
+        if(!raster&&shapes.land){ctx.fillStyle=T.region.land;ctx.fill(shapes.land);ctx.strokeStyle=T.region.stroke.stroke;ctx.lineWidth=T.region.stroke.width;ctx.stroke(shapes.land)}
+        if(shapes.borders){ctx.strokeStyle=T.region.group.stroke;ctx.lineWidth=T.region.group.width;ctx.stroke(shapes.borders);landShown=true}
       }
       const precision=projection.precision()
       try{
