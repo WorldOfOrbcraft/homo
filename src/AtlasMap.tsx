@@ -5,7 +5,8 @@ import {geoGraticule10} from 'd3-geo'
 import type {LonLat,Pixel,QualitySettings} from '@dajiaohuang/orbcraft'
 import type {GeoProjection} from 'd3-geo'
 import {fromLegacyView,toLegacyView} from '@dajiaohuang/orbcraft/adapters'
-import {mapPath,mountMapView,prepareMapCanvas,type MapViewFrame} from '@dajiaohuang/orbcraft/view'
+import {mapPath,prepareMapCanvas,stateCameras,type MapViewFrame} from '@dajiaohuang/orbcraft/view'
+import {doubleTapZoom,dragPan,keyboardNav,mountCameraView,pinchZoom,wheelZoom} from '@dajiaohuang/orbcraft/view/interact'
 import {drawDispersals,drawPointBubbles,pickMapPath,pickMapPoint,projectMapPoints,type OverlayOptions} from '@dajiaohuang/orbcraft/overlays'
 import {dispersalFrames,type Dispersal} from '@dajiaohuang/orbcraft/content'
 import {MapPopup} from '@dajiaohuang/orbcraft/react/popup'
@@ -22,6 +23,12 @@ import{GeographyLayer,type GeographyHandle}from'./geography/GeographyLayer'
 import {isExtendedProjection,projectionPrecision,zoomLimits,type Camera,type ProjectionId,type Viewport} from '../shared/map'
 import{SensitivityLayer,type SensitivityRaster,type SensitivityHandle}from'./geography/SensitivityLayer'
 const grid=geoGraticule10(),sphere={type:'Sphere'} as const
+// The entries a bubble gathers (Orbcraft 0.25's groupMapPoints members), named in its hover label: the distinct entry
+// names before each record's ' · place · note', the first three, then how many more.
+function gathered(members:readonly {label:string}[]){
+  const names=[...new Set(members.map(member=>member.label.split(' · ')[0]))]
+  return names.length?'：'+names.slice(0,3).join('、')+(names.length>3?' 等 '+names.length+' 个条目':''):''
+}
 const tooltipOptions:OverlayOptions={offset:[12,-35],padding:8}
 export const surveyColor='#f4a7dc'
 interface MapHover {anchor:Pixel;viewport:Viewport;label:string}
@@ -53,7 +60,7 @@ interface Props {quality:QualitySettings;paleoTerrainEnabled?:boolean;spatial:Sp
   onMapPoint?:(point:LonLat)=>void}
 export function AtlasMap(props:Props){
   const host=useRef<HTMLDivElement>(null),base=useRef<HTMLCanvasElement>(null),points=useRef<HTMLCanvasElement>(null)
-  const latest=useRef(props),api=useRef<(ReturnType<typeof mountMapView>&{drawPoints:()=>void})|null>(null)
+  const latest=useRef(props),api=useRef<(ReturnType<typeof mountCameraView>&{setCamera:(camera:ReturnType<typeof fromLegacyView>)=>void;drawPoints:()=>void})|null>(null)
   const sensitivity=useRef<SensitivityHandle>(null)
   const geography=useRef<GeographyHandle>(null),terrainReady=useRef(false),coasts=useRef<MultiLineString[]>([])
   const coastFrames=useRef<LatestFrameScheduler<CoastRequest,{shapes:MultiLineString[];vertices:number}>|null>(null)
@@ -253,25 +260,36 @@ export function AtlasMap(props:Props){
     const hit=(x:number,y:number)=>{
       const group=pickMapPoint(surveyGroups,[x,y],12)??pickMapPoint(pointGroups,[x,y],12)
       if(group){
-        const {point,count}=group
-        return {...point,count,label:count>1?count+' 个地点记录 · 点击放大':point.label}
+        const {point,count,members}=group
+        return {...point,count,label:count>1?count+' 个地点记录'+gathered(members)+' · 点击放大':point.label}
       }
       if(!spatialHits)spatialHits=frame?buildHits(frame):[]
       const feature=pickMapPath(canvas.getContext('2d')!,spatialHits,[x,y])
       return feature?{x,y,id:feature.id,label:feature.label,count:1}:undefined
     }
-    const view=mountMapView(container,{
+    // The map's state as before (projection, limits and the settle delays read at every event), driven by Orbcraft's camera
+    // view with the gestures listed here: drag, pinch, wheel and keys as mountMapView gave them, plus a double tap (or
+    // double click) that zooms in one level about the pointer (Shift: out), and inertia after a flick, which
+    // prefers-reduced-motion turns off. A tap still picks (tapPick, added for onPick/onHover after these gestures).
+    const state=()=>{
+      const {view,projectionId,quality}=latest.current
+      return {camera:fromLegacyView(view),projection:projectionId,zoomLimits,refineDelayMs:quality.refineDelayMs}
+    }
+    const doubleTap=doubleTapZoom({step:1})
+    const view=mountCameraView(container,{
       input:canvas,
-      getState:()=>{
-        const {view,projectionId,quality}=latest.current
-        return {
-          camera:fromLegacyView(view),projection:projectionId,zoomLimits,
-          pixelRatio:interacting&&quality.adaptiveResolution?1:quality.pixelRatio,
-          precision:projectionPrecision(projectionId),
-          refineDelayMs:quality.refineDelayMs,homeCamera:{longitude:0,latitude:0,zoom:2},
-          zoomStep:.5,wheelSensitivity:.002,pinchWheelSensitivity:.01,wheelMaxDelta:240,pickTravelLimit:4,
-        }
-      },
+      model:stateCameras(state),
+      camera:state().camera,
+      gestures:[
+        dragPan(),pinchZoom(),
+        wheelZoom({sensitivity:.002,pinchSensitivity:.01,maxDelta:240,get settleMs(){return state().refineDelayMs}}),
+        keyboardNav({zoomStep:.5,home:()=>({longitude:0,latitude:0,zoom:2}),get settleMs(){return state().refineDelayMs??120}}),
+        // Not while the measuring tool takes clicks: two quick clicks there are two points of the line.
+        {...doubleTap,up:(event,context)=>latest.current.onMapPoint?undefined:doubleTap.up?.(event,context)},
+      ],
+      pick:{travelLimit:4},
+      pixelRatio:()=>{const quality=latest.current.quality;return interacting&&quality.adaptiveResolution?1:quality.pixelRatio},
+      get precision(){return projectionPrecision(latest.current.projectionId)},
       render:draw,
       onCameraCommit:camera=>latest.current.onViewChange(toLegacyView(camera)),
       onInteractionChange:active=>{
@@ -293,7 +311,7 @@ export function AtlasMap(props:Props){
         const location=frame?.projection.invert?.([point.x,point.y])
         if(location&&frame){
           const [longitude,latitude]=location
-          view.setCamera({longitude,latitude,zoom:frame.camera.zoom+1})
+          view.controller.jumpTo({longitude,latitude,zoom:frame.camera.zoom+1},'api')
         }
       },
       onHover:pixel=>{
@@ -304,7 +322,8 @@ export function AtlasMap(props:Props){
           ? previous : {anchor:[x,y],viewport,label})
       },
     })
-    api.current={...view,drawPoints}
+    const setCamera=(camera:ReturnType<typeof fromLegacyView>)=>view.controller.jumpTo(camera,'api')
+    api.current={...view,setCamera,drawPoints}
     return()=>{landBuild?.abort();view.dispose();api.current=null}
   },[])
   const onReady=useCallback((ready:boolean)=>{terrainReady.current=ready;api.current?.invalidate()},[])
