@@ -1,10 +1,10 @@
 .timeline-focus {
   min-height: 32px;
   padding: 3px 6px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--oc-line);
   border-radius: 8px;
-  background: var(--color-bg);
-  color: var(--color-text);
+  background: var(--oc-bg);
+  color: var(--oc-text);
   font-size: 11px;
 }
 
