@@ -13,7 +13,7 @@ const vertex=`#version 300 es
 in vec2 position;void main(){gl_Position=vec4(position,0.,1.);}`
 const fragment=`#version 300 es
 precision highp float;
-uniform vec2 viewport;uniform vec2 framebuffer;uniform float scale;uniform vec2 center;uniform float mercatorOffset;uniform int projection;
+uniform vec2 viewport;uniform vec2 framebuffer;uniform float scale;uniform vec2 center;uniform vec2 turn;uniform float mercatorOffset;uniform int projection;
 uniform highp sampler2D overview;uniform highp sampler2D regional;uniform highp sampler2D detail;uniform highp sampler2D paleo;uniform int paleoReady;uniform highp sampler2D paleoDetail;uniform int paleoDetailReady;uniform vec4 paleoDetailBounds;
 uniform vec4 regionalBounds;uniform vec4 detailBounds;uniform vec3 ready;uniform int maskOnly;
 out vec4 outputColor;
@@ -26,7 +26,10 @@ bool inside(vec2 uv){return all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqua
 void main(){
  // Fractional pixel ratios can round the backing width and height differently.
  vec2 pixel=vec2(gl_FragCoord.x,framebuffer.y-gl_FragCoord.y)*viewport/framebuffer;
- float x=(pixel.x-viewport.x*.5)/scale,y=(viewport.y*.5-pixel.y)/scale;
+ // The view's bearing turns the map about the middle of the viewport: the pixel turned back (cos, sin of the bearing), as
+ // Orbcraft's rotatingCameras turns a pixel back before the model inverts it.
+ vec2 d=pixel-viewport*.5;d=vec2(turn.x*d.x-turn.y*d.y,turn.y*d.x+turn.x*d.y);
+ float x=d.x/scale,y=-d.y/scale;
  float lon,lat;
  if(projection==0){
   if(abs(y)>1.31736314)discard;
@@ -109,7 +112,7 @@ export class TerrainRenderer{
   const compile=(type:number,code:string)=>{const shader=gl.createShader(type)!;gl.shaderSource(shader,code);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(shader)??'Shader error');return shader}
   this.program=gl.createProgram()!;const shaders=[compile(gl.VERTEX_SHADER,vertex),compile(gl.FRAGMENT_SHADER,fragment)];for(const shader of shaders)gl.attachShader(this.program,shader);gl.linkProgram(this.program);if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw new Error('Terrain program link failed');for(const shader of shaders)gl.deleteShader(shader)
   gl.useProgram(this.program);this.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW)
-  for(const name of ['viewport','framebuffer','scale','center','mercatorOffset','projection','ready','regionalBounds','detailBounds','maskOnly','paleoReady','paleoDetailReady','paleoDetailBounds'])this.uniforms[name]=gl.getUniformLocation(this.program,name)
+  for(const name of ['viewport','framebuffer','scale','center','turn','mercatorOffset','projection','ready','regionalBounds','detailBounds','maskOnly','paleoReady','paleoDetailReady','paleoDetailBounds'])this.uniforms[name]=gl.getUniformLocation(this.program,name)
   const position=gl.getAttribLocation(this.program,'position');gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0)
   for(let i=0;i<5;i++){const texture=gl.createTexture()!;this.textures.push(texture);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));gl.uniform1i(gl.getUniformLocation(this.program,['overview','regional','detail','paleo','paleoDetail'][i]),i)}
  }
@@ -132,7 +135,7 @@ export class TerrainRenderer{
   const {width,height}=this.canvas
   gl.viewport(0,0,width,height);gl.useProgram(this.program)
   gl.uniform1i(this.uniforms.maskOnly,this.maskOnly);gl.uniform1i(this.uniforms.paleoReady,this.paleoReady);gl.uniform1i(this.uniforms.paleoDetailReady,this.paleoDetailReady);gl.uniform4fv(this.uniforms.paleoDetailBounds,this.paleoDetailBounds)
-  gl.uniform2f(this.uniforms.viewport,size.width,size.height);gl.uniform2f(this.uniforms.framebuffer,width,height);gl.uniform1f(this.uniforms.scale,scale);gl.uniform2f(this.uniforms.center,camera.center[1]*Math.PI/180,camera.center[0]*Math.PI/180);gl.uniform1i(this.uniforms.projection,shaderProjection[kind])
+  gl.uniform2f(this.uniforms.viewport,size.width,size.height);gl.uniform2f(this.uniforms.framebuffer,width,height);gl.uniform1f(this.uniforms.scale,scale);gl.uniform2f(this.uniforms.center,camera.center[1]*Math.PI/180,camera.center[0]*Math.PI/180);gl.uniform1i(this.uniforms.projection,shaderProjection[kind]);const bearing=(camera.bearing??0)*Math.PI/180;gl.uniform2f(this.uniforms.turn,Math.cos(bearing),Math.sin(bearing))
   if(kind==='mercator')gl.uniform1f(this.uniforms.mercatorOffset,Math.log(Math.tan(Math.PI/4+camera.center[0]*Math.PI/360)))
   gl.uniform3fv(this.uniforms.ready,this.ready);gl.uniform4fv(this.uniforms.regionalBounds,this.bounds[1]);gl.uniform4fv(this.uniforms.detailBounds,this.bounds[2]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,6)
  }
