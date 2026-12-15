@@ -2,9 +2,9 @@ import {
   matchZoom, normalizeCamera as normalize, registeredProjections,
   type ProjectionId as OrbcraftProjectionId,
 } from '@dajiaohuang/orbcraft'
-import {fromLegacyView,toLegacyView,type LegacyMapView} from '@dajiaohuang/orbcraft/adapters'
+import {fromLegacyView,updateLegacyView,type LegacyMapView} from '@dajiaohuang/orbcraft/adapters'
 import {mapCameras,rotatingCameras,type CameraModel} from '@dajiaohuang/orbcraft/view/interact'
-import type {Camera as OrbcraftCamera,Viewport} from '@dajiaohuang/orbcraft'
+import type {Viewport} from '@dajiaohuang/orbcraft'
 
 // The projections the site offers. The first four are in Orbcraft's core registry; the other three come from their
 // own @dajiaohuang/orbcraft/projections/<id> entries, which the page loads (src/projectionLoader.ts) one by one when
@@ -14,17 +14,9 @@ const coreIds=['equal-earth','natural-earth','mercator','orthographic'] as const
 export const extendedIds=['mollweide','azimuthal-equal-area','azimuthal-equidistant'] as const
 export type ProjectionId=Extract<OrbcraftProjectionId,typeof coreIds[number]|typeof extendedIds[number]>
 export type ExtendedProjectionId=typeof extendedIds[number]
-/** The site's view: centre as [latitude, longitude], zoom, and the map's turn in degrees clockwise from north (absent: north up). */
-export type Camera=LegacyMapView&{bearing?:number}
-/** The site's view as an Orbcraft camera and back. Orbcraft's legacy adapters carry no bearing, so it is copied here. */
-export function toCamera(view:Camera):OrbcraftCamera{
-  const camera=fromLegacyView(view)
-  return view.bearing?{...camera,bearing:view.bearing}:camera
-}
-export function toView(camera:OrbcraftCamera):Camera{
-  const view:Camera=toLegacyView(camera)
-  return camera.bearing?{...view,bearing:camera.bearing}:view
-}
+/** The site's view: centre as [latitude, longitude], zoom, and the map's turn in degrees clockwise from north (absent: north up).
+ * Orbcraft's legacy view (0.27 carries the bearing: `fromLegacyView` / `toLegacyView` / `updateLegacyView`). */
+export type Camera=LegacyMapView
 export type {Viewport}
 
 /** The choices of the settings panel, grouped by what the projection keeps; `short` is the status-bar text. */
@@ -51,13 +43,12 @@ export const projectionReady=(id:ProjectionId)=>(registeredProjections() as stri
 export const zoomLimits={min:1,max:14}
 
 export function normalizeCamera(camera:Camera,kind:ProjectionId):Camera{
-  return toView({...normalize(fromLegacyView(camera),kind,zoomLimits),bearing:camera.bearing})
+  return updateLegacyView(camera,view=>normalize(view,kind,zoomLimits))
 }
 
 /** The camera on another projection with the scale at the view's centre kept (Orbcraft's matchZoom), within the zoom limits. */
 export function switchCamera(from:ProjectionId,to:ProjectionId,camera:Camera):Camera{
-  const view=fromLegacyView(camera)
-  return toView({...normalize({...view,zoom:matchZoom(from,to,view)},to,zoomLimits),bearing:camera.bearing})
+  return updateLegacyView(camera,view=>normalize({...view,zoom:matchZoom(from,to,view)},to,zoomLimits))
 }
 
 /** d3's adaptive resampling tolerance in pixels for a projection: finer on the clip circles of the globe-like ones. */
@@ -79,5 +70,5 @@ export const mapCameraModel=cameraModel
 
 /** The projection of a view as the map draws it, turned by its bearing. */
 export function createProjection(kind:ProjectionId,camera:Camera,size:Viewport){
-  return cameraModel(kind).project({...normalize(fromLegacyView(camera),kind,zoomLimits),bearing:camera.bearing},size)
+  return cameraModel(kind).project(fromLegacyView(normalizeCamera(camera,kind)),size)
 }
