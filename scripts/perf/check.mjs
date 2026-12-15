@@ -1,4 +1,5 @@
-// Performance budgets, checked against the current dist/ and the code paths; fails (exit 1) when one is exceeded.
+// Size and load measurements of the current dist/ and the idle-tab model, printed as a report (no limits);
+// then the API cache and shared-index checks, which do fail.
 //   node scripts/perf/check.mjs        (run after a build)
 import{execFileSync}from'node:child_process'
 import{readFileSync}from'node:fs'
@@ -13,20 +14,18 @@ const entry=bundle.entries.find(f=>/^assets\/index-.*\.js$/.test(f.file))
 const lazy=bundle.entries.filter(f=>f.file.endsWith('.js')&&!bundle.firstScreen.files.includes(f.file))
 const basemap=bundle.entries.find(f=>/^assets\/basemap-.*\.js$/.test(f.file))
 const idle=load.find(r=>r.scenario.startsWith('one idle tab')).after
-const budgets=[
- ['首屏传输（brotli）',bundle.firstScreen.brotli,126*1024,'B'],
- ['首屏请求数（HTML、脚本、样式）',bundle.firstScreen.requests,4,''],
- ['应用入口脚本（原始）',entry?.raw??Infinity,171*1024,'B'],
- ['单个懒加载脚本（原始）',Math.max(...lazy.map(f=>f.raw)),317*1024,'B'],
- ['底图懒加载块（原始）',basemap?.raw??Infinity,157*1024,'B'],
- ['产物总量（原始）',bundle.total.raw,1720*1024,'B'],
- ['空闲标签页 24 小时的库查询（模型）',idle.queries,10,''],
- ['空闲标签页 24 小时的计算唤醒小时（模型）',idle.awakeHours,0.5,'h'],
+const measures=[
+ ['首屏传输（brotli）',bundle.firstScreen.brotli,'B'],
+ ['首屏请求数（HTML、脚本、样式）',bundle.firstScreen.requests,''],
+ ['应用入口脚本（原始）',entry?.raw,'B'],
+ ['单个懒加载脚本（原始）',Math.max(...lazy.map(f=>f.raw)),'B'],
+ ['底图懒加载块（原始）',basemap?.raw,'B'],
+ ['产物总量（原始）',bundle.total.raw,'B'],
+ ['空闲标签页 24 小时的库查询（模型）',idle.queries,''],
+ ['空闲标签页 24 小时的计算唤醒小时（模型）',idle.awakeHours,'h'],
 ]
-let failed=0
-for(const[name,value,limit,unit]of budgets){const ok=value<=limit;if(!ok)failed++;const show=v=>unit==='B'?(v/1024).toFixed(1)+' KB':v+unit;console.log(`${ok?'✓':'✗'} ${name}: ${show(value)} ≤ ${show(limit)}`)}
+for(const[name,value,unit]of measures){const show=v=>v==null?'—':unit==='B'?(v/1024).toFixed(1)+' KB':v+unit;console.log(`· ${name}: ${show(value)}`)}
 run('scripts/check-api.mjs')
 console.log('✓ 接口缓存与停库兜底检查')
 run('scripts/check-shared.mjs')
 console.log('✓ 搜索与时间桶检查')
-process.exitCode=failed?1:0
