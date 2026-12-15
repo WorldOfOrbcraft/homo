@@ -1,5 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+// Orbcraft's tokens, page base and component looks (0.27, all in @layer oc.*), the dark-scientific preset, then the
+// site's own --oc-* values and rules (src/index.css), which win without !important.
+import '@dajiaohuang/orbcraft/styles/tokens.css'
+import '@dajiaohuang/orbcraft/styles/base.css'
+import '@dajiaohuang/orbcraft/styles/components.css'
+import '@dajiaohuang/orbcraft/styles/ui.css'
+import '@dajiaohuang/orbcraft/styles/themes/dark-scientific.css'
 import './index.css'
 import App from './App.tsx'
 import { isProjectionId, projectionReady } from '../shared/map'
