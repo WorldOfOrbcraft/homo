@@ -19,7 +19,8 @@ import{frameMatches,type SundaFrame}from'../shared/sundaFrame'
 import type{MultiLineString,Feature,Polygon,MultiPolygon}from'geojson'
 import{visibleBounds,type GeographySource}from'../shared/geography'
 import{GeographyLayer,type GeographyHandle}from'./geography/GeographyLayer'
-import {isExtendedProjection,mapCameraModel,projectionPrecision,toCamera,toView,zoomLimits,type Camera,type ProjectionId,type Viewport} from '../shared/map'
+import {fromLegacyView,toLegacyView} from '@dajiaohuang/orbcraft/adapters'
+import {isExtendedProjection,mapCameraModel,projectionPrecision,zoomLimits,type Camera,type ProjectionId,type Viewport} from '../shared/map'
 import{SensitivityLayer,type SensitivityRaster,type SensitivityHandle}from'./geography/SensitivityLayer'
 const grid=geoGraticule10(),sphere={type:'Sphere'} as const
 // The entries a bubble gathers (Orbcraft 0.25's groupMapPoints members), named in its hover label: the distinct entry
@@ -59,7 +60,7 @@ interface Props {quality:QualitySettings;paleoTerrainEnabled?:boolean;spatial:Sp
   onMapPoint?:(point:LonLat)=>void}
 export function AtlasMap(props:Props){
   const host=useRef<HTMLDivElement>(null),base=useRef<HTMLCanvasElement>(null),points=useRef<HTMLCanvasElement>(null)
-  const latest=useRef(props),api=useRef<(ReturnType<typeof mountCameraView>&{setCamera:(camera:ReturnType<typeof toCamera>)=>void;drawPoints:()=>void})|null>(null)
+  const latest=useRef(props),api=useRef<(ReturnType<typeof mountCameraView>&{setCamera:(camera:ReturnType<typeof fromLegacyView>)=>void;drawPoints:()=>void})|null>(null)
   const sensitivity=useRef<SensitivityHandle>(null)
   const geography=useRef<GeographyHandle>(null),terrainReady=useRef(false),coasts=useRef<MultiLineString[]>([])
   const coastFrames=useRef<LatestFrameScheduler<CoastRequest,{shapes:MultiLineString[];vertices:number}>|null>(null)
@@ -68,7 +69,7 @@ export function AtlasMap(props:Props){
   useLayoutEffect(()=>{latest.current=props},[props])
   useLayoutEffect(()=>{api.current?.drawPoints()},[props.locations,props.modernSurveyLocations,props.dispersals,props.age,props.selected,props.overlay])
   useLayoutEffect(()=>{api.current?.invalidate()},[props.spatial,props.political,props.paleoCoast,props.paleoBand,props.paleoBandFrame,props.quality])
-  useLayoutEffect(()=>{api.current?.setCamera(toCamera(props.view))},[props.view,props.projectionId])
+  useLayoutEffect(()=>{api.current?.setCamera(fromLegacyView(props.view))},[props.view,props.projectionId])
   useEffect(()=>{const canvas=base.current;if(!canvas)return;if(props.onMapPoint)canvas.dataset.measuring='true';else delete canvas.dataset.measuring},[props.onMapPoint])
   useEffect(()=>{let live=true;void import('./geography/basemap').then(module=>{if(live){basemap.current=module.basemap;politicalPaths=module.politicalPaths;viewGeometry=module.viewGeometry;api.current?.invalidate()}});return()=>{live=false}},[])
   // An extended projection (shared/map.ts) needs the worker variant that registers it; the default one carries none.
@@ -158,7 +159,7 @@ export function AtlasMap(props:Props){
       // Made for the projection as the frame gives it; the underlay below is drawn in that state, and nothing else uses it.
       const viewed=viewGeometry?.(projection) as ((object:Drawable)=>Drawable|null)|undefined,needed=(object:Drawable)=>viewed?viewed(object):object
       const draws=(object:Drawable)=>{const left=needed(object);if(left)path(left)}
-      const camera=toView(next.camera)
+      const camera=toLegacyView(next.camera)
       const terrainFrame={camera,projection:kind,size,pixelRatio,scale:projection.scale()}
       geography.current?.draw(terrainFrame)
       sensitivity.current?.draw(terrainFrame)
@@ -272,7 +273,7 @@ export function AtlasMap(props:Props){
     // prefers-reduced-motion turns off; the map turns (rotateGesture, the view's bearing). A tap still picks (tapPick, added for onPick/onHover after these gestures).
     const state=()=>{
       const {view,projectionId,quality}=latest.current
-      return {camera:toCamera(view),projection:projectionId,cameras:mapCameraModel(projectionId),zoomLimits,refineDelayMs:quality.refineDelayMs}
+      return {camera:fromLegacyView(view),projection:projectionId,cameras:mapCameraModel(projectionId),zoomLimits,refineDelayMs:quality.refineDelayMs}
     }
     const doubleTap=doubleTapZoom({step:1})
     const view=mountCameraView(container,{
@@ -292,7 +293,7 @@ export function AtlasMap(props:Props){
       pixelRatio:()=>{const quality=latest.current.quality;return interacting&&quality.adaptiveResolution?1:quality.pixelRatio},
       get precision(){return projectionPrecision(latest.current.projectionId)},
       render:draw,
-      onCameraCommit:camera=>latest.current.onViewChange(toView(camera)),
+      onCameraCommit:camera=>latest.current.onViewChange(toLegacyView(camera)),
       onInteractionChange:active=>{
         interacting=active
         canvas.dataset.interacting=String(active)
@@ -323,7 +324,7 @@ export function AtlasMap(props:Props){
           ? previous : {anchor:[x,y],viewport,label})
       },
     })
-    const setCamera=(camera:ReturnType<typeof toCamera>)=>view.controller.jumpTo(camera,'api')
+    const setCamera=(camera:ReturnType<typeof fromLegacyView>)=>view.controller.jumpTo(camera,'api')
     api.current={...view,setCamera,drawPoints}
     return()=>{landBuild?.abort();view.dispose();api.current=null}
   },[])
