@@ -1,11 +1,15 @@
 import{elevationTiffs}from'../geography/openElevationTiff'
 import{demTileName,type Bounds}from'../../shared/geography'
-import{METRES_PER_DEGREE}from'../../shared/earth'
+import{EARTH_RADIUS_M}from'../../shared/earth'
+import{defineElevationPalette,hillshadeGridInto,packElevationPalette,resolveHillshadeGrid,writeShadedElevationColor,type HillshadeStyle}from'@dajiaohuang/orbcraft/terrain'
 import{mapBounded,retry}from'@dajiaohuang/orbcraft/data/concurrency'
 import{demDirectory}from'../geography/demDirectory'
 import{wrapLongitude}from'@dajiaohuang/orbcraft'
 import{serveWorkerRpc}from'@dajiaohuang/orbcraft/render/worker'
 const files=elevationTiffs(6,32)
+// Modern land relief: a linear ramp from lowland green (0 m) to pale highland (4500 m); not a bathymetric scale.
+const LAND_STOPS=packElevationPalette(defineElevationPalette([[0,[80,115,83]],[4500,[230,230,223]]]))
+const DEM_HILLSHADE:HillshadeStyle={light:[.8,.8,1],clamp:[.35,1.25]}
 // Requests follow WorkerRpc; the page cancels a superseded or cancelled tile request. The tile directories load once per URL and are shared.
 serveWorkerRpc<{bounds:Bounds;width:number;height:number;url30:string;url90:string},unknown>(async({bounds,width,height,url30,url90},{signal})=>{
  const[index30,index90]=await Promise.all([demDirectory(url30,signal),demDirectory(url90,signal)])
@@ -36,13 +40,9 @@ serveWorkerRpc<{bounds:Bounds;width:number;height:number;url30:string;url90:stri
     for(let row=0;row<tileHeight;row++)for(let col=0;col<tileWidth;col++){const value=Number(raster[row*tileWidth+col]);if(Number.isFinite(value)&&value>-1000&&value<10000&&value!==0)values[(y0+row)*width+x0+col]=value}
     if(resolution===30)used30++;else used90++
   }
-  const pixels=new Uint8Array(width*height*4),metersY=(north-south)*METRES_PER_DEGREE/height,metersX=(east-west)*METRES_PER_DEGREE*Math.max(.05,Math.cos((north+south)*Math.PI/360))/width
-  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-   const index=y*width+x,value=values[index];if(!Number.isFinite(value))continue
-   const left=values[y*width+Math.max(0,x-1)],right=values[y*width+Math.min(width-1,x+1)],up=values[Math.max(0,y-1)*width+x],down=values[Math.min(height-1,y+1)*width+x]
-   const dx=(Number.isFinite(right-left)?right-left:0)/(2*metersX),dy=(Number.isFinite(down-up)?down-up:0)/(2*metersY),shade=Math.max(.35,Math.min(1.25,(1+(-dx+dy)*.8)/Math.sqrt(1+dx*dx+dy*dy)))
-   const t=Math.max(0,Math.min(1,value/4500)),r=80+t*150,g=115+t*115,b=83+t*140
-   pixels[index*4]=Math.min(255,r*shade);pixels[index*4+1]=Math.min(255,g*shade);pixels[index*4+2]=Math.min(255,b*shade);pixels[index*4+3]=255
-  }
+  // The library's grid hillshade (0.24, TypeScript kernel: the WASM form of shadeElevationGrid would add ~43 KB to this worker): slopes in metres on the WGS84 sphere with cos(latitude) per row, then the registered ramp times the shade, transparent where a value is missing.
+  const bounds4=[west,south,east,north],shades=new Float32Array(width*height),pixels=new Uint8ClampedArray(width*height*4)
+  hillshadeGridInto(values,width,height,bounds4,undefined,EARTH_RADIUS_M,resolveHillshadeGrid({width,height,bounds:bounds4},{radiusM:EARTH_RADIUS_M,registration:'cell',style:DEM_HILLSHADE}),shades)
+  for(let index=0;index<values.length;index++)if(Number.isFinite(values[index]))writeShadedElevationColor(LAND_STOPS,values[index],shades[index],pixels,index*4)
   return{pixels,width,height,bounds,used30,used90,failed,failureMessages}
  },{transfer:result=>{const{pixels}=result as{pixels?:Uint8Array};return pixels?[pixels.buffer]:[]},errorMessage:error=>error instanceof Error?error.message:'DEM loading failed'})
