@@ -20,3 +20,11 @@
 - Resolved: `./labels` `createMapLabels` (point requests with markers, `keepOut`, `drawMapLabel`) lays out the names of imported points in `src/tools/guides.ts`.
 - Not adopted: `PlacementBadge`/`VerificationMark` — the database's places carry no precision or checking field, and mapping one in the render layer would invent it. `rotateGesture` — the URL view (`fromLegacyView`) has no bearing. `runSmoke({serve, baseline})` — `scripts/perf/check.mjs` no longer takes fixed views; the 12 fixed views live outside the repository. The 65°N insolation curve still needs a citable orbital series registered in the database first.
 - New: `fromLegacyView`/`toLegacyView` with an optional bearing (`center`, `zoom`, `bearing`) would let a site that keeps the legacy URL view offer `rotateGesture`.
+
+## 0.26.0 (2026-12-15)
+- Resolved on the site's side: rotation. `rotateGesture` (two fingers that twist, Alt + drag, Shift + ←/→, Shift + ↑ north up) turns the map; the site's view carries `bearing` itself (`toCamera`/`toView` in shared/map.ts wrap `fromLegacyView`/`toLegacyView`), the map's camera models are `rotatingCameras(mapCameras(kind))` passed to `stateCameras` as `cameras`, the workers' and tile requests' projections are the same turned ones, the terrain shader turns each pixel back before inverting, and the URL keeps `bearing` while the map is turned.
+- Still open, library: `fromLegacyView`/`toLegacyView` with an optional bearing (0.26 left it out of the view line); the site's wrappers go when they have it.
+- Not done, database: the 65°N insolation curve needs a citable orbital series registered as a `dataset` entity first, and the site neither connects to nor writes the database this round.
+- Not done, would invent data: `PlacementBadge`/`VerificationMark` (the database's places carry no precision or checking field).
+- Still open, library: entry growth notes per release (0.26 lists them as not a library decision).
+
