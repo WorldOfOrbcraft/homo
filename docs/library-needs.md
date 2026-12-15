@@ -28,3 +28,11 @@
 - Not done, would invent data: `PlacementBadge`/`VerificationMark` (the database's places carry no precision or checking field).
 - Still open, library: entry growth notes per release (0.26 lists them as not a library decision).
 
+
+## 0.27.0 (2026-12-15)
+- Resolved: bearing in the legacy adapters. `fromLegacyView`/`toLegacyView` carry it and `updateLegacyView` keeps it through `normalizeCamera`; the site's `toCamera`/`toView` wrappers in shared/map.ts are gone.
+- Adopted: `styles/tokens.css`, `base.css`, `components.css`, `ui.css` and the `dark-scientific` preset (the site's colours as `--oc-*` overrides, forced dark); `./themes` (`mergeTheme(themeFor('darkScientific', 'dark'), …)` in src/mapTheme.ts for the basemap, the bubbles and the tools' labels), `drawScaleBar`, `labelStyle`; `react/map-ui` `ZoomControls`, `MapButton`, `ProjectionSelect`, `Legend`; `react/ui` `StateMessage`.
+- Not adopted: `react/shell` (`SiteShell`, `LanguageToggle`, the router): the site has one page, one language and a header of panel toggles. `LayerToggles`: the layers panel mixes check boxes with a scenario menu and source notes. `FullscreenButton`: the site has no full-screen control.
+- Still open, library: `TimeAxis` with playback, zoom and ICS bands (the style inventory's item 7) is not in 0.27, so src/Timeline.tsx stays.
+- Not done, database: the 65°N insolation curve (needs a citable orbital series registered first; the site neither connects to nor writes the database this round).
+- Not done, would invent data: `PlacementBadge`/`VerificationMark` (the database's places carry no precision or checking field).
