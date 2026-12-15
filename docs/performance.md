@@ -1560,3 +1560,40 @@ node scripts/perf/fixture-server.mjs --catalogue .local/catalogue-full.json --la
 node node_modules/typescript/bin/tsc -b; node node_modules/vite/bin/vite.js build
 node scripts/perf/fixture-server.mjs --catalogue .local/catalogue-full.json --layers .local/live-layers.json --polities .local/focus-data/cliopatria-full.ndjson --port 38643
 ```
+
+## 第十五轮：升级 Orbcraft 0.24.0，DEM 晕渲交给库（2026-12-15）
+
+### 升级本身
+
+0.24.0 不改本站用到的公开签名。产物与 0.23.0 构建相比：首屏 123.6 → 123.8 KB（brotli），入口 168.4 KB 不变，
+产物总量 1,687.0 → 1,687.9 KB（原始）。
+
+### 预算
+
+0.16–0.23 的五次升级让入口从 161.8 KB 长到 168.4 KB、首屏从 120.0 KB 长到 123.6 KB，这期间站内入口代码只在
+0.23.0 升级里改了三行（`git log -- src shared`），增长全部来自库，此前的升级没有调预算，所以 `perf/check` 在
+0.23.0 上已经不过（首屏、入口两项）。按前几轮的规则按实测加 1–2% 调预算：首屏 122 → 126 KB、入口 160 → 171 KB、
+产物总量 1,690 → 1,720 KB（DEM Worker 的晕渲内核让总量到 1,690.0 KB）。单个懒加载脚本 317 KB、底图 157 KB、首屏
+请求 4 不变。
+
+### DEM 晕渲（`src/workers/dem.worker.ts`）
+
+坡度晕渲和 0–4500 m 线性色带改用 `./terrain` 的 `resolveHillshadeGrid` + `hillshadeGridInto`（整网格晕渲，
+`registration: 'cell'`，WGS84 赤道半径，光照 `[.8, .8, 1]`，限幅 0.35–1.25）和 `defineElevationPalette` +
+`writeShadedElevationColor`（色带）。没有用一步到位的 `shadeElevationGrid`：它把 WASM 内核（约 43 KB 内联）带进
+Worker，DEM Worker 会从 314 KB 长到 357 KB，超过单个懒加载脚本的 317 KB；TS 内核只加约 2 KB（316.7 KB）。
+`shared/earth.ts` 的 `METRES_PER_DEGREE` 没有其他调用者，一并删去。
+
+有意的画面差异（`.local/round-0240/shadecmp.mjs`，合成的 512² 瓦片，新旧逐通道比较）：
+
+| 瓦片中心 | 最大通道差 | 差超过 1 级的通道 |
+| --- | ---: | ---: |
+| 赤道 | 25 | 0.77% |
+| 45°N | 36 | 0.84% |
+| 70°N | 77 | 10.39% |
+
+- 东西向间距按每行的 cos(纬度) 计算，不再整块用中纬一个值并以 0.05 封底：高纬瓦片南北两端的坡度不再被压扁或放大。
+- 缺测邻点旁改用单侧差分（旧代码把那一侧坡度记为 0），缺测像元旁不再出现一圈平光。
+- 颜色按半到偶取整（旧代码截断），差 1 级。
+
+GEBCO 图像仍只作底图显示，不当数值测深使用。
