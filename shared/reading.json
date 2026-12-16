@@ -1,0 +1,30 @@
+{
+  "archive": true,
+  "asOf": "2026-11-08T13:15:02.843Z",
+  "revision": "partial-059b89db6a57988a1fab",
+  "entities": 1823,
+  "articles": 1823,
+  "index": {
+    "url": "/reading/336292cbc18e5823cef378a2.json.gz",
+    "sha256": "336292cbc18e5823cef378a2722193ca4084192bd621012013f1b60189a1219b",
+    "sourceSha256": "bb0f25d31e06dbd1d4ed702cd007cef3d22863d341900e76d09b4207da35f000",
+    "bytes": 81588,
+    "sourceBytes": 780099
+  },
+  "layers": {
+    "url": "/reading/5e001a71f81cae7c8b81adc7.json.gz",
+    "sha256": "5e001a71f81cae7c8b81adc71abc10b12a634b3961f32a1a0e4332792fc80e39",
+    "sourceSha256": "cc5ff873f42673ce606199dbd5942243bbb541a7a18f5249ecd5cdb86e40a25f",
+    "bytes": 1422,
+    "sourceBytes": 2683
+  },
+  "directory": {
+    "url": "/reading/6ba0260c12c8f4a0aaebac65.json.gz",
+    "sha256": "6ba0260c12c8f4a0aaebac65b02bd2765458a28a9135892a7469e86dd01d64a1",
+    "sourceSha256": "13d171aed9c511edd4ee4a5af1d7b9d9386f1e9c2a02805cfb36499b85901293",
+    "bytes": 27026,
+    "sourceBytes": 74312
+  },
+  "spatial": [],
+  "political": []
+}

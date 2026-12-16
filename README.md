@@ -1,12 +1,12 @@
 # homo · 人类与变化的世界
 
-站点：https://homo-teal.vercel.app 。Vite/React 前端，Vercel 只读数据服务，Neon Postgres 两表数据库。Agent 直接写库；没有管理后台、写入 API、专用推送工具、静态内容导出或冻结发布步骤。
+站点：https://homo-teal.vercel.app 。Vite/React 前端，Vercel 只读数据服务，Neon Postgres 两表数据库。Agent 直接写库；公开站点读取经校验的静态分片。
 
 ## 数据与读取
 
 实体、关系、年代与几何约定见[数据设计](docs/data-infrastructure-plan.md)。公开目录和地图数据的覆盖范围见[内容覆盖](docs/content-coverage.md)。
 
-目录使用 `/api/catalogue?view=index`，SQL 直接投影摘要与地点，排除正文、曲线和多边形；正文通过 `/api/entity?id=:id` 按需读取。未变目录通过 ETag 返回 304。正文地址带实体更新时间 `v`，空间与疆界地址带目录修订 `rev`，因此可以长期缓存；空间图层按时间桶读取，桶内由浏览器按年代过滤。`003_entity_updates.sql` 自动更新实体时间戳，避免直接 SQL 忘记更新时间导致客户端不刷新。旧的完整目录只读接口仍可用。
+页面从同一版静态目录读取名称、地点与关系，按需加载正文、曲线和几何分片。地形与 DEM 代理独立于 Neon。当前部分存档包含 2026-11-08 的 186 条历史记录和 1,637 条由 Cliopatria v0.2.1 重建资料生成的政权说明，未收录的空间图层保持不可用。在线 API 仍供独立客户端使用。
 
 ## 直接写数据库
 
@@ -19,7 +19,8 @@ WHERE id = $3 AND updated_at = $4
 RETURNING id, updated_at;
 ```
 
-零行返回表示记录已变化，应重读合并。写后回读。数据库的列约束与外键不覆盖所有 JSON 字段，调用方仍须校验。前台经 Vercel CDN 读取当前数据：目录与分类在 CDN 上新鲜 6 小时并在后台刷新，浏览器每 10 分钟检查一次，数据更新最迟约 6 小时后可见，不需重新部署。数据库不可用时由 CDN 旧副本、函数实例的上一次回答或完整快照代答，并在页面上标明。见[Neon 计算配额](docs/neon-compute.md)。
+零行返回表示记录已变化，应重读合并。写后回读。数据库的列约束与外键不覆盖所有 JSON 字段，调用方仍须校验。数据库修改不会自动改变公开页面。按[静态资料更新流程](docs/snapshot-after-recovery.md)生成和验证新版，再部署。
+
 
 ## 全球现代地理数据
 

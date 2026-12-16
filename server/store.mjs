@@ -85,6 +85,16 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
     AND CASE WHEN g.item->>'role' IN (${iceRole},'model-activity-area') THEN octet_length(g.item::text) ELSE pg_column_size(g.item) END<=100000
     ORDER BY e.id,g.ordinality LIMIT 101`).then(rows=>rows.map(row=>row.feature))
   },
+  // Used only by the read-only publication job. Cliopatria has its own signed-by-hash corpus.
+  async publicationGeometry(excludedIds){
+   return retryRead(()=>sql`SELECT e.id,e.name,e.kind,g.ordinality,g.item
+    FROM entities e CROSS JOIN LATERAL jsonb_array_elements(
+      CASE WHEN jsonb_typeof(e.data->'geometries')='array' THEN e.data->'geometries' ELSE '[]'::jsonb END
+    ) WITH ORDINALITY AS g(item,ordinality)
+    WHERE e.id::text <> ALL(string_to_array(${excludedIds.join(',')}::text, ','))
+    AND g.item->>'coordinate_type'='modern' AND g.item->>'crs'='EPSG:4326'
+    AND g.item->>'role'<>'location' ORDER BY e.id,g.ordinality`)
+  },
   async health(){await retryRead(()=>sql`SELECT 1`);return true},
  }
 }
