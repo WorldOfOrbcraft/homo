@@ -106,6 +106,7 @@ export function validateEntity(entity){
    if((older!=null&&!Number.isFinite(older))||(younger!=null&&!Number.isFinite(younger)))throw new Error('Invalid location date')
    if(older!=null&&younger!=null&&older<younger)throw new Error('Reversed location date range')
    if(item.geometry.type!=='Point')throw new Error('Location geometry must be a Point')
+   if(item.location_note!==undefined&&!hasText(item.location_note))throw new Error('Invalid location note')
   }
   if(item.role==='political-boundary'){
    if(item.crs!=='EPSG:4326'||item.coordinate_type!=='modern'||!['control','claim','vassal','reconstruction'].includes(item.boundary_type)||!['Polygon','MultiPolygon'].includes(item.geometry.type))throw new Error('Invalid political boundary metadata')
@@ -134,7 +135,7 @@ export function asCatalogue(rows,edges){
    haplogroup:e.data.haplogroup??undefined,haplogroupSurvey:e.data.haplogroup_survey??undefined,ancestry:e.data.ancestry??undefined,ancientSample:e.data.ancient_sample??undefined,
    event:resolveEvent(e.data.event,refs,sourceIds),
    dispersal:e.kind==='migration'?resolveDispersal(e.data,refs,sourceIds):undefined,
-   places:(e.data.geometries??[]).filter(p=>p.geometry?.type==='Point'&&p.role==='location').map(p=>{const hasDates=Object.hasOwn(p,'older_bp')||Object.hasOwn(p,'younger_bp'),inheritsDate=['site','ancient-sample'].includes(e.kind),placeOlder=hasDates?p.older_bp??null:inheritsDate?older:null,placeYounger=hasDates?p.younger_bp??null:inheritsDate?younger:null;return{label:p.name??e.name,lat:p.geometry.coordinates[1],lon:p.geometry.coordinates[0],coordinateType:'modern',older:placeOlder,younger:placeYounger,dated:placeOlder!==null||placeYounger!==null,dateNote:p.date_note??p.description??'',sourceIds:[]}}),
+   places:(e.data.geometries??[]).filter(p=>p.geometry?.type==='Point'&&p.role==='location').map(p=>{const hasDates=Object.hasOwn(p,'older_bp')||Object.hasOwn(p,'younger_bp'),inheritsDate=['site','ancient-sample'].includes(e.kind),placeOlder=hasDates?p.older_bp??null:inheritsDate?older:null,placeYounger=hasDates?p.younger_bp??null:inheritsDate?younger:null;return{label:p.name??e.name,lat:p.geometry.coordinates[1],lon:p.geometry.coordinates[0],coordinateType:'modern',older:placeOlder,younger:placeYounger,dated:placeOlder!==null||placeYounger!==null,dateNote:p.date_note??p.description??'',locationNote:hasText(p.location_note)?p.location_note:undefined,sourceIds:[]}}),
   }
  })
  const relations=edges.map(r=>({id:String(r.id),from:r.from_id,to:r.to_id,type:r.kind,explanation:r.description??'',older:r.older_bp??null,younger:r.younger_bp??null,sourceIds:[]}))

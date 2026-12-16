@@ -56,7 +56,8 @@ export function mapLocations(entities: Entity[], age: number, selected: string |
   for (const entity of entities) for (const place of entity.places) {
     if (place.dated ? !containsAge(place,age) : selected !== entity.id) continue
     const note = place.dated ? '材料年代窗口，非连续占据' : '仅定位，年代未定'
-    locations.push({position:[place.lon,place.lat],id:entity.id,label:`${entity.name} · ${place.label} · ${note}`})
+    const locationNote = place.locationNote ? ` · ${place.locationNote}` : ''
+    locations.push({position:[place.lon,place.lat],id:entity.id,label:`${entity.name} · ${place.label} · ${note}${locationNote}`})
   }
   const positions = new Set(locations.map(location => location.position.join(',')))
   for (const entity of entities) for (const leg of entity.dispersal?.legs ?? []) {

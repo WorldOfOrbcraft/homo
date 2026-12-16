@@ -21,7 +21,7 @@ export interface MigrationLeg extends Omit<DispersalLeg,'claims'|'from'|'to'|'fr
 }
 export interface MigrationDispersal { subjectId: string; subjectKind: DispersalSubjectKind; legs: MigrationLeg[] }
 export interface Source { id: string; title: string; url: string; publisher: string; accessed: string; locator: string; citation?:string }
-export interface Place { label: string; lat: number; lon: number; coordinateType: 'modern'; sourceIds: string[]; older: number|null; younger: number|null; dated:boolean;dateNote:string }
+export interface Place { label: string; lat: number; lon: number; coordinateType: 'modern'; sourceIds: string[]; older: number|null; younger: number|null; dated:boolean;dateNote:string; locationNote?: string }
 export interface Entity {
   id: string; kind: Kind; name: string; scientificName?: string; summary: string;
   older: number|null; younger: number|null; dateNote: string; regions: string[]; aliases?: string[];
