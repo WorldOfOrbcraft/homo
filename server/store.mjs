@@ -42,13 +42,14 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
   // Every article in one read, for scripts/snapshot.mjs; each is shaped exactly as entity(id) answers it.
   async articles(){const rows=await retryRead(()=>sql`SELECT ${article} FROM entities WHERE kind NOT IN ('category','dataset') ORDER BY id`);return rows.map(row=>{const data=asCatalogue([row],[]);return{entity:data.entities[0],sources:data.sources,revision:data.revision}})},
   async layers(){return retryRead(()=>sql`SELECT id,name,summary,updated_at::text AS "updatedAt",data - 'geometries' - 'series' AS data FROM entities WHERE kind='dataset' ORDER BY data->>'sort_order',id`)},
-  async politicalGeometry({bp,bbox,offset=0}){
+  async politicalGeometry({bp,bbox,offset=0,excludedIds=[]}){
    const [west,south,east,north]=bbox
    return retryRead(()=>sql`WITH page AS (SELECT e.id, g.ordinality, jsonb_build_object('type','Feature','id',e.id || ':' || g.ordinality,
      'geometry',g.item->'geometry','properties',jsonb_build_object('entityId',e.id,'name',e.name,
      'boundaryType',g.item->>'boundary_type','description',g.item->>'description')) AS feature
     FROM entities e CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(e.data->'geometries')='array' THEN e.data->'geometries' ELSE '[]'::jsonb END) WITH ORDINALITY AS g(item,ordinality)
-    WHERE g.item->>'role'='political-boundary' AND g.item->>'coordinate_type'='modern' AND g.item->>'crs'='EPSG:4326'
+    WHERE e.id::text <> ALL(string_to_array(${excludedIds.join(',')}::text, ','))
+     AND g.item->>'role'='political-boundary' AND g.item->>'coordinate_type'='modern' AND g.item->>'crs'='EPSG:4326'
      AND g.item->>'boundary_type' IN ('control','claim','vassal','reconstruction') AND g.item->'geometry'->>'type' IN ('Polygon','MultiPolygon')
      AND CASE WHEN jsonb_typeof(g.item->'older_bp')='number' AND jsonb_typeof(g.item->'younger_bp')='number'
        THEN (g.item->>'older_bp')::numeric >= ${bp} AND (g.item->>'younger_bp')::numeric <= ${bp} ELSE false END

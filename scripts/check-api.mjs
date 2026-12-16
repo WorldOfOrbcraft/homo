@@ -77,6 +77,20 @@ const make=(store,snapshot=()=>null)=>createHandler({store,snapshot,lastGood:new
  assert.equal((await call(handler,'/api/political-geometry?bp=100&bbox=-180,-90,180,90')).statusCode,503)
  resetSnapshotForTests()
 }
-// The deployed tree carries no snapshot yet.
-assert.equal(loadSnapshot(),null)
+{
+ const store=fakeStore(),handler=make(store,()=>({entities:new Map([['a',article]])}))
+ const hit=await call(handler,'/api/entity?id=a&v='+encodeURIComponent(article.entity.updatedAt))
+ assert.equal(hit.headers['x-homo-data-source'],'static-revision')
+ assert.equal(store.calls,0)
+ await call(handler,'/api/entity?id=a&v=other')
+ assert.equal(store.calls,1)
+ const {default:boundaries}=await import('../shared/cliopatria.json',{with:{type:'json'}})
+ let excluded
+ store.politicalGeometry=async options=>{excluded=options.excludedIds;return []}
+ const path='/api/political-geometry?bp=100&bbox=-180,-90,180,90&withoutCliopatria='
+ await call(handler,path+'outdated')
+ assert.equal(excluded,undefined)
+ await call(handler,path+boundaries.version)
+ assert.deepEqual(excluded,boundaries.ids)
+}
 console.log('check-api: ok')

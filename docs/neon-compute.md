@@ -52,3 +52,20 @@ Neon 按计算处于唤醒状态的时间计费；最后一次查询之后还要
 5. 在 Neon 控制台把自动挂起保持在最短，并查看计算时长的历史曲线，核对本文的模型。
 
 空间与疆界查询仍然要展开全部几何，这一点要靠 orbcraft 0.14.0 的区域空间索引和时间区间索引，或者用户放宽「只用两张表」的约束后解决。
+
+## 2026-12-16 静态疆界和按版本读取
+
+地图使用 Seshat Global History Databank 的 [Cliopatria v0.2.1](https://github.com/Seshat-Global-History-Databank/cliopatria/tree/v0.2.1)
+（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。从既有现代坐标重建记录按 BP 时间分组，
+保留原始导入行号、形状、说明和年代端点。每条仅进入一个文件。客户端先检查摘要再按年份筛选。
+只有前后端导入文件摘要相同才跳过该批 ID 的在线疆界。其他 ID 仍走在线分页。
+分片失效时请求完整接口。补充接口失效时标明覆盖不全。编辑该批疆界时同步重建或撤下排除名单。
+
+在仓库根目录运行以下命令重建和核对。第二条省略输入路径时只检验随仓库提交的数据。
+
+    rtk proxy node scripts/cliopatria-shards.mjs .local/focus-data/cliopatria-full.ndjson
+    rtk proxy node scripts/check-boundaries.mjs .local/focus-data/cliopatria-full.ndjson
+
+正文按目录中的 updatedAt 精确匹配完整快照，命中时返回 X-Homo-Data-Source 为 static-revision。
+缺少快照或版本不符时读取在线记录。新快照的 URL 使用来源前缀和 ID，API 仍返回完整地址。
+生成快照需要可用的 Neon。站点不会把静态文件写回数据库。这些变更减少读取和传输，未删除数据库记录。
