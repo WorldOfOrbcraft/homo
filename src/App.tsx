@@ -111,12 +111,31 @@ export default function App(){
   const revisionParam=data?.revision?'&rev='+encodeURIComponent(String(data.revision)):''
   const loadPolitical=useDebouncedCallback((politicalAge:number)=>{politicalRequest.run(signal=>politicalCache.get(politicalAge,async signal=>{
         const features:PoliticalFeature[]=[];let skipped=0,offset:number|null=0
-        while(offset!==null){
-          const page:{features:PoliticalFeature[];nextOffset?:number|null}=await fetchJson(`/api/political-geometry?bp=${politicalAge}&bbox=-180,-90,180,90&offset=${offset}${revisionParam}`,{signal,maximumBytes:12_000_000,validate:value=>{if(!Array.isArray((value as {features?:unknown})?.features))throw Error('Invalid page')}})
-          for(const feature of page.features){try{features.push({...feature,geometry:forD3(feature.geometry)})}catch{skipped++}}
-          offset=page.nextOffset??null
+        const seen=new Set<PoliticalFeature['id']>()
+        function add(feature:PoliticalFeature){
+          if(seen.has(feature.id))return
+          try{features.push({...feature,geometry:forD3(feature.geometry)});seen.add(feature.id)}catch{skipped++}
         }
-        return {features,status:skipped?`政权疆界覆盖不完整；${skipped} 条几何无法安全显示`:features.length?'政权疆界：覆盖不完整':'该年的政权疆界尚不可用'}
+        let omit=''
+        try{
+          const {boundariesAt,boundaryVersion}=await import('./boundaries')
+          const local=await boundariesAt(politicalAge,signal)
+          for(const feature of local)add(feature)
+          if(!skipped)omit='&withoutCliopatria='+boundaryVersion
+        }catch{signal.throwIfAborted()}
+        try{
+          while(offset!==null){
+            const page:{features:PoliticalFeature[];nextOffset?:number|null}=await fetchJson(`/api/political-geometry?bp=${politicalAge}&bbox=-180,-90,180,90&offset=${offset}${revisionParam}${omit}`,{signal,maximumBytes:12_000_000,validate:value=>{if(!Array.isArray((value as {features?:unknown})?.features))throw Error('Invalid page')}})
+            for(const feature of page.features) add(feature)
+            offset=page.nextOffset??null
+          }
+        }catch(error){
+          if(signal.aborted||!features.length)throw error
+          return {features,status:'仅显示已载入的重建疆界，在线补充暂不可用 · Cliopatria v0.2.1 · CC BY 4.0'}
+        }
+        const order=new Intl.Collator('en',{numeric:true})
+        features.sort((a,b)=>order.compare(String(a.id),String(b.id)))
+        return {features,status:skipped?`政权疆界覆盖不完整；${skipped} 条几何无法安全显示`:features.length?'政权疆界：覆盖不完整 · Cliopatria v0.2.1 · CC BY 4.0':'该年的政权疆界尚不可用'}
       },{signal}),({features,status})=>{setPolitical(features);setPoliticalStatus(status)})
       .catch(()=>setPoliticalStatus('政权疆界暂不可用'))},200)
   useEffect(()=>{if(!politicalEnabled){loadPolitical.cancel();setPolitical([]);return}

@@ -1,3 +1,5 @@
+import {expandSourceLink} from '../shared/sourceLink.ts'
+import {createHash} from 'node:crypto'
 import{readFileSync}from'node:fs'
 import{gunzipSync}from'node:zlib'
 // Answers for page-visible reads while the database is unavailable (Neon suspended past its quota, or down).
@@ -35,10 +37,21 @@ export function loadSnapshot(read=name=>readFileSync(new URL(name,SNAPSHOT))){
  try{
   const manifest=JSON.parse(read('manifest.json').toString('utf8'))
   if(manifest?.version!==1||manifest.complete!==true)return loaded
-  const json=name=>JSON.parse((name.endsWith('.gz')?gunzipSync(read(name)):read(name)).toString('utf8'))
+  function json(name){
+   const bytes=read(name)
+   const field=Object.keys(manifest.files).find(key=>manifest.files[key]===name)
+   const expected=manifest.written?.[field]
+   if(manifest.sourceEncoding===1 && (!expected || expected.bytes!==bytes.length || expected.sha256!==createHash('sha256').update(bytes).digest('hex')))throw Error('Snapshot mismatch')
+   return JSON.parse((name.endsWith('.gz')?gunzipSync(bytes):bytes).toString('utf8'),
+     (key,v)=>manifest.sourceEncoding===1&&key==='url'&&typeof v==='string'?expandSourceLink(v):v)
+  }
   const index=json(manifest.files.index),layers=json(manifest.files.layers),entities=json(manifest.files.entities)
   if(index?.version!==1||!Array.isArray(index.entities)||index.entities.length!==manifest.counts.entities||!Array.isArray(layers))return loaded
-  loaded={manifest,index,layers,entities:new Map(entities.map(article=>[article.entity.id,article]))}
+  const byId=new Map(entities.map(article=>[article.entity.id,article]))
+  if(manifest.sourceEncoding===1 && (byId.size!==manifest.counts.articles || byId.size!==entities.length ||
+    layers.length!==manifest.counts.layers || index.revision!==manifest.revision ||
+    index.entities.some(item=>item.kind!=='category' && byId.get(item.id)?.entity.updatedAt!==item.updatedAt)))return loaded
+  loaded={manifest,index,layers,entities:byId}
  }catch{loaded=null}
  return loaded
 }

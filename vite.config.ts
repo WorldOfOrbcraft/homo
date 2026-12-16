@@ -1,4 +1,4 @@
-import { copyFile } from 'node:fs/promises'
+import { mkdir, copyFile } from 'node:fs/promises'
 import react from '@vitejs/plugin-react'
 import { firstScreenGuard, splitModules } from '@dajiaohuang/orbcraft/bundler'
 import { defineConfig, type Plugin } from 'vite'
@@ -27,8 +27,14 @@ export default defineConfig({
   // Since 0.15.7 the guard allows the bundler's own modules (ids starting with \0, such as Rolldown's runtime in the react
   // chunk) and skips a worker built as one file, so it runs on the workers too and needs no allow.
   plugins: [splitModules(), react(), firstScreenPreloads(), firstScreenGuard(), {
-    name: 'application-icons',
+    name: 'application-static-assets',
     async writeBundle() {
+      const { default: manifest } = await import('./shared/boundaries.json', {with:{type:'json'}})
+      await mkdir('dist/boundaries', {recursive:true})
+      for (const {url} of manifest.shards) {
+        if (!/^\/boundaries\/[a-f0-9]{24}\.json\.gz$/.test(url)) throw Error('Invalid boundary path')
+        await copyFile('public' + url, 'dist' + url)
+      }
       await Promise.all(['favicon.svg', 'icons.svg'].map(file => copyFile('public/' + file, 'dist/' + file)))
     },
   }],

@@ -1,3 +1,4 @@
+import boundaries from '../shared/cliopatria.json' with {type:'json'}
 import { createStore } from './store.mjs'
 import {serveTerrain,serveDem}from'./geography.mjs'
 import {politicalParameters} from './political.mjs'
@@ -27,6 +28,9 @@ export function createHandler({store,snapshot=loadSnapshot,lastGood=new LastGood
     if(!entityId&&!dispersalsPack&&!ROUTES.includes(path))return send(404,{error:'Not found'})
     let political
     if(path==='/api/political-geometry'||path==='/api/spatial-geometry'){try{political=politicalParameters(url)}catch(error){return send(400,{error:error.message})}}
+    if(path==='/api/political-geometry' && url.searchParams.get('withoutCliopatria')===boundaries.version){
+      political={...political,excludedIds:boundaries.ids}
+    }
     if(path==='/api/spatial-geometry'){
       const iceScenario=url.searchParams.get('iceScenario')??'optimal'
       if(!isIceScenario(iceScenario))return send(400,{error:'iceScenario must be optimal, min, or max'})
@@ -48,6 +52,12 @@ export function createHandler({store,snapshot=loadSnapshot,lastGood=new LastGood
     if(path==='/api/health'){
       if(breaker.open)throw new HttpError(503,UNAVAILABLE)
       try{await(store??createStore()).health();breaker.succeed();return send(200,{status:'ok',storage:'postgres'})}catch{breaker.fail();throw new HttpError(503,UNAVAILABLE)}
+    }
+    if(entityId && url.searchParams.has('v')){
+      const saved=snapshot()?.entities.get(entityId)
+      if(saved && saved.entity.id===entityId && saved.entity.updatedAt===url.searchParams.get('v')){
+        return answer(200,saved,{etag:saved.revision,headers:{'X-Homo-Data-Source':'static-revision'}})
+      }
     }
     try {
       if(breaker.open)throw new Error('database recently unavailable')
