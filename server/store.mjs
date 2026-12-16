@@ -5,6 +5,9 @@ import{iceExtentRoles}from'../shared/spatialGeometry.mjs'
 export function createStore(databaseUrl=process.env.DATABASE_URL){
  if(!databaseUrl)throw new Error('DATABASE_URL is not configured')
  const sql=neon(databaseUrl)
+ return createReadStore(sql,queries=>sql.transaction(queries(sql),{isolationLevel:'RepeatableRead',readOnly:true}))
+}
+export function createReadStore(sql,snapshot){
  const locations=sql`coalesce((SELECT jsonb_agg(g)
    FROM jsonb_array_elements(CASE WHEN jsonb_typeof(data->'geometries')='array' THEN data->'geometries' ELSE '[]'::jsonb END) g
    WHERE g->'geometry'->>'type'='Point' AND g->>'role'='location'),'[]'::jsonb)`
@@ -17,16 +20,15 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
  // Each read gets one immediate second attempt after any error.
  const retryRead=read=>retry(()=>read(),{attempts:2})
  return{
-  async read({pack=false}={}){const[rows,edges]=await retryRead(()=>sql.transaction([sql`SELECT id,kind,category_id,name,scientific_name,summary,
+  async read({pack=false}={}){const[rows,edges]=await retryRead(()=>snapshot(sql=>[sql`SELECT id,kind,category_id,name,scientific_name,summary,
     CASE WHEN ${pack} THEN NULL ELSE body END AS body,older_bp,younger_bp,created_at,updated_at,
     (CASE WHEN ${pack} THEN data - 'geometries' - 'series' ELSE data - 'geometries' END)
       || jsonb_build_object('geometries',${locations}) AS data
-    FROM entities WHERE kind<>'dataset' ORDER BY id`,sql`SELECT * FROM relations ORDER BY id`],
-    {isolationLevel:'RepeatableRead',readOnly:true}));return asCatalogue(rows,edges)},
+    FROM entities WHERE kind<>'dataset' ORDER BY id`,sql`SELECT * FROM relations ORDER BY id` ]));return asCatalogue(rows,edges)},
   async index(){
    // Project in Postgres: large curves, polygons and article bodies never travel
    // through the index query. A repeatable snapshot keeps rows and edges aligned.
-   const[rows,edges]=await retryRead(()=>sql.transaction([
+   const[rows,edges]=await retryRead(()=>snapshot(sql=>[
     sql`SELECT id,kind,category_id,name,scientific_name,summary,older_bp,younger_bp,updated_at::text AS updated_at,
       CASE WHEN kind='category' THEN data ELSE jsonb_build_object(
        'date_text',data->'date_text','regions',coalesce(data->'regions','[]'::jsonb),'aliases',data->'aliases',
@@ -36,7 +38,7 @@ export function createStore(databaseUrl=process.env.DATABASE_URL){
        'references',CASE WHEN kind='migration' AND data ? 'legs' THEN data->'references' END) END AS data
       FROM entities WHERE kind<>'dataset' ORDER BY id`,
     sql`SELECT id,from_id,to_id,kind,description,older_bp,younger_bp FROM relations ORDER BY id`,
-   ],{isolationLevel:'RepeatableRead',readOnly:true}));return asCatalogue(rows,edges)
+   ]));return asCatalogue(rows,edges)
   },
   async entity(id){const rows=await retryRead(()=>sql`SELECT ${article} FROM entities WHERE id=${id} AND kind NOT IN ('category','dataset')`);if(!rows.length)return null;const data=asCatalogue(rows,[]);return{entity:data.entities[0],sources:data.sources,revision:data.revision}},
   // Every article in one read, for scripts/snapshot.mjs; each is shaped exactly as entity(id) answers it.
