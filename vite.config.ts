@@ -1,21 +1,7 @@
 import { mkdir, copyFile } from 'node:fs/promises'
 import react from '@vitejs/plugin-react'
 import { firstScreenGuard, splitModules } from '@dajiaohuang/orbcraft/bundler'
-import { defineConfig, type Plugin } from 'vite'
-
-// The small map-sources read starts with the HTML instead of waiting for the entry script. `crossorigin` (anonymous)
-// gives the same-origin credentials mode of the page's own fetch() calls, so the browser reuses the preloaded
-// response instead of fetching twice. The catalogue index (~180 KB) and the basemap module (~33 KB brotli) are not
-// preloaded: measured on a slow mobile link, both competed with the entry script and delayed first paint.
-function firstScreenPreloads(): Plugin {
-  return {
-    name: 'first-screen-preloads',
-    transformIndexHtml: {
-      order: 'post',
-      handler: () => [{ tag: 'link', attrs: { rel: 'preload', as: 'fetch', crossorigin: 'anonymous', href: '/api/map-layers' }, injectTo: 'head' as const }],
-    },
-  }
-}
+import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -26,10 +12,13 @@ export default defineConfig({
   // react group below by a bare [\\/]data[\\/] puts Orbcraft's point writers and XML escaping (the tools chunk's) there.
   // Since 0.15.7 the guard allows the bundler's own modules (ids starting with \0, such as Rolldown's runtime in the react
   // chunk) and skips a worker built as one file, so it runs on the workers too and needs no allow.
-  plugins: [splitModules(), react(), firstScreenPreloads(), firstScreenGuard(), {
+  plugins: [splitModules(), react(), firstScreenGuard(), {
     name: 'application-static-assets',
     async writeBundle() {
       const { default: manifest } = await import('./shared/boundaries.json', {with:{type:'json'}})
+      const {readingFiles}=await import('./scripts/check-reading.mjs')
+      await mkdir('dist/reading',{recursive:true})
+      for(const url of readingFiles)await copyFile('public'+url,'dist'+url)
       await mkdir('dist/boundaries', {recursive:true})
       for (const {url} of manifest.shards) {
         if (!/^\/boundaries\/[a-f0-9]{24}\.json\.gz$/.test(url)) throw Error('Invalid boundary path')

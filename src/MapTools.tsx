@@ -10,7 +10,7 @@ import {projectionShortName,type ProjectionId} from '../shared/map'
 import {formatAge} from '../shared/time'
 import {drawGuides,type GuideState} from './tools/guides'
 import type {Article,Entity,Source} from '../shared/model'
-import {fetchJson} from '@dajiaohuang/orbcraft/data/verified'
+import {readArticle} from './reading'
 import './MapTools.css'
 
 /** What the map draws over its points for the tools in use; undefined (nothing drawn) while none is. */
@@ -33,14 +33,14 @@ const maxImported=5000,maxImportBytes=10_000_000,maxCited=150
 
 /**
  * The records with their bibliography: the catalogue index carries no references, so each record's article is read
- * from /api/entity at the address the reading window uses (cached by the CDN and the browser). Over maxCited records
+ * from the same static shards as the reading window. Over maxCited records
  * the export goes without citations rather than reading that many articles.
  */
 async function withCitations(entities:Entity[],known:Source[]):Promise<{entities:Entity[];sources:Source[];cited:boolean}>{
   if(entities.length>maxCited)return {entities,sources:known,cited:false}
   // Four reads at a time (written out: Orbcraft's mapBounded would keep its code in the entry's shared module).
   const articles:(Article|null)[]=[];let next=0
-  const read=async()=>{while(next<entities.length){const i=next++,entity=entities[i];articles[i]=await fetchJson<Article>('/api/entity?id='+encodeURIComponent(entity.id)+(entity.updatedAt?'&v='+encodeURIComponent(entity.updatedAt):''),{maximumBytes:4_000_000}).catch(()=>null)}}
+  const read=async()=>{while(next<entities.length){const i=next++,entity=entities[i];articles[i]=await readArticle(entity.id).catch(()=>null)}}
   await Promise.all([read(),read(),read(),read()])
   const sources=new Map(known.map(source=>[source.id,source]))
   for(const article of articles)for(const source of article?.sources??[])sources.set(source.id,source)

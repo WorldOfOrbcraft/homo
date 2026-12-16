@@ -4,10 +4,10 @@ import{sceneCoverage}from'../shared/sceneCoverage'
 import{coastView}from'../shared/coastView'
 import {lazy,Suspense,useCallback,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react'
 import {LatestRequest,resolveQuality,type LonLat,type QualityPreset} from '@dajiaohuang/orbcraft'
-import {ByteCache,ConditionalResource} from '@dajiaohuang/orbcraft/data/cache'
-import {frameCoalesce,poll} from '@dajiaohuang/orbcraft/data/concurrency'
+import {ByteCache} from '@dajiaohuang/orbcraft/data/cache'
+import {frameCoalesce} from '@dajiaohuang/orbcraft/data/concurrency'
 import {useDebouncedCallback} from '@dajiaohuang/orbcraft/react/hooks'
-import {fetchJson} from '@dajiaohuang/orbcraft/data/verified'
+import {loadLayers,geometryAt} from './reading'
 import {BookOpen,Compass,Dna,Globe2,Layers3,List,Map as MapIcon,RotateCcw,Ruler,Search,SlidersHorizontal,X} from 'lucide-react'
 import type {Entity} from '../shared/model'
 import {formatAge,containsAge,MAX_AGE,MIN_AGE,type TimeScale,type TimeWindow} from '../shared/time'
@@ -67,9 +67,7 @@ export default function App(){
   const [politicalCache]=useState(()=>ByteCache.count<{features:PoliticalFeature[];status:string},number>(4,{maxAgeMs:60_000}))
   // Only the newest year's load is shown; a superseded one is aborted.
   const [politicalRequest]=useState(()=>new LatestRequest<{features:PoliticalFeature[];status:string}>())
-  // Map sources are polled without validators; a body equal to the previous one keeps the previous array, so consumers compare by identity.
   // An empty first reply also keeps the initial empty array.
-  const [mapLayers]=useState(()=>new ConditionalResource<GeographySource[]>('/api/map-layers',{equals:(previous,next)=>JSON.stringify(previous)===JSON.stringify(next),createError:()=>new Error('Map sources unavailable'),parse:async response=>await response.json() as GeographySource[]}))
   // src/main.tsx registers an extended projection named in the URL before the first render; one that failed to load falls back.
   const [projection,setProjection]=useState<ProjectionId>(()=>{const requested=params.get('projection');return isProjectionId(requested)&&projectionReady(requested)?requested:'equal-earth'})
   const chooseProjection=useEvent((id:string)=>{
@@ -108,31 +106,17 @@ export default function App(){
   const [focusSearch]=useState(()=>frameCoalesce(()=>searchInput.current?.focus()))
   const searchInput=useRef<HTMLInputElement>(null),readerTrigger=useRef<HTMLElement|null>(null)
   // A year is requested 200 ms after the last change; only the newest year's load is shown.
-  const revisionParam=data?.revision?'&rev='+encodeURIComponent(String(data.revision)):''
   const loadPolitical=useDebouncedCallback((politicalAge:number)=>{politicalRequest.run(signal=>politicalCache.get(politicalAge,async signal=>{
-        const features:PoliticalFeature[]=[];let skipped=0,offset:number|null=0
+        const features:PoliticalFeature[]=[];let skipped=0
         const seen=new Set<PoliticalFeature['id']>()
         function add(feature:PoliticalFeature){
           if(seen.has(feature.id))return
           try{features.push({...feature,geometry:forD3(feature.geometry)});seen.add(feature.id)}catch{skipped++}
         }
-        let omit=''
-        try{
-          const {boundariesAt,boundaryVersion}=await import('./boundaries')
-          const local=await boundariesAt(politicalAge,signal)
-          for(const feature of local)add(feature)
-          if(!skipped)omit='&withoutCliopatria='+boundaryVersion
-        }catch{signal.throwIfAborted()}
-        try{
-          while(offset!==null){
-            const page:{features:PoliticalFeature[];nextOffset?:number|null}=await fetchJson(`/api/political-geometry?bp=${politicalAge}&bbox=-180,-90,180,90&offset=${offset}${revisionParam}${omit}`,{signal,maximumBytes:12_000_000,validate:value=>{if(!Array.isArray((value as {features?:unknown})?.features))throw Error('Invalid page')}})
-            for(const feature of page.features) add(feature)
-            offset=page.nextOffset??null
-          }
-        }catch(error){
-          if(signal.aborted||!features.length)throw error
-          return {features,status:'仅显示已载入的重建疆界，在线补充暂不可用 · Cliopatria v0.2.1 · CC BY 4.0'}
-        }
+        const {boundariesAt}=await import('./boundaries')
+        const [base,extra]=await Promise.all([boundariesAt(politicalAge,signal),geometryAt<PoliticalFeature>('political',politicalAge,politicalAge,signal)])
+        for(const feature of base)add(feature)
+        for(const row of extra)add(row.feature)
         const order=new Intl.Collator('en',{numeric:true})
         features.sort((a,b)=>order.compare(String(a.id),String(b.id)))
         return {features,status:skipped?`政权疆界覆盖不完整；${skipped} 条几何无法安全显示`:features.length?'政权疆界：覆盖不完整 · Cliopatria v0.2.1 · CC BY 4.0':'该年的政权疆界尚不可用'}
@@ -147,11 +131,13 @@ export default function App(){
     loadPolitical(politicalAge)
     return()=>{loadPolitical.cancel();politicalRequest.cancel()}
   },[politicalEnabled,politicalAge,politicalCache,politicalRequest,loadPolitical])
-  // Map sources are polled every 30 minutes while the page is visible, and at once when it becomes visible again; overlapping runs join.
   useEffect(()=>{
-    const poller=poll(async signal=>{const{value}=await mapLayers.refresh(signal);setGeographySources(previous=>previous.length||value.length?value:previous)},1_800_000,{whenVisible:true,onError:()=>setGeographyStatus('地理数据目录暂不可用')})
-    return()=>poller.stop()
-  },[mapLayers])
+    const controller=new AbortController()
+    void loadLayers(controller.signal).then(setGeographySources).catch(()=>{
+      if(!controller.signal.aborted)setGeographyStatus('地理数据目录暂不可用')
+    })
+    return()=>controller.abort()
+  },[])
   useEffect(()=>{
     const url=new URL(location.href);url.searchParams.set('lat',view.center[0].toFixed(4));url.searchParams.set('lon',view.center[1].toFixed(4));url.searchParams.set('zoom',view.zoom.toFixed(3));setBearing(url,view);url.searchParams.set('projection',projection);history.replaceState(null,'',url)
   },[view,projection])
@@ -236,7 +222,7 @@ export default function App(){
     </div>}{groups.map(g=><label className="layer" key={g.id}><input type="checkbox" checked={!hidden.includes(g.id)} onChange={()=>setHidden(a=>a.includes(g.id)?a.filter(v=>v!==g.id):[...a,g.id])}/><i style={{background:g.color}}/><span>{g.label}</span><small>{(()=>{const coverage=sceneCoverage(data?.entities??[],g.kinds,age);return `${coverage.records} 条 · ${coverage.datedPlaces} 处年代位置 · ${coverage.undatedPlaces} 处仅定位`})()}</small></label>)}<p>古地形和古岸线随主时间轴更新，分别显示来源。金色岸线来自独立 RSL 模型，可能与 PaleoMIST 地形边界不同；灰线始终为现代参照。</p></section>}
     <CataloguePanel open={catalogueOpen} entities={listed} groups={groups} selected={selected} focus={focus} query={query} error={error} loading={!data} searchRef={searchInput} onQuery={setQuery} onFocus={setFocus} onSelect={choose} onClose={closeCatalogue} onRetry={retryCatalogue}/>
     <div hidden={!readerOpen}>{selected&&!entity?<aside className="reader" aria-label="资料加载"><header className="reader-toolbar"><strong>阅读资料</strong><button aria-label="关闭阅读窗" onClick={closeReader}>{icon.X17}</button></header><StateMessage kind={error?'error':!data?'loading':'empty'}>{error||(!data?'正在读取资料…':'未找到该资料。')}</StateMessage></aside>:<ReadingWindow entity={entity} data={readerData} loading={articleLoading} error={articleError} onClose={closeReader} onSelect={choose} onLocate={locate}/>}</div>
-    {dataSource.kind!=='live'&&<p className="data-source-notice" role="status">数据库暂不可用：正在显示{dataSource.kind==='snapshot'?`${dataSource.generated?new Date(dataSource.generated).toLocaleString('zh-CN'):''} 的静态快照`:'最近一次成功读取的副本'}，内容可能不是最新。</p>}
+    {dataSource.archive&&<p className="data-source-notice" role="status">部分存档 · {dataSource.asOf.slice(0,10)} 的目录与 Cliopatria v0.2.1 疆界。未覆盖全部正文、路线和分布。</p>}
     <div className="scene-status">{icon.Compass14}<span>{formatAge(age)}</span><span>{count?`${count} 个可定位记录`:'尚无可定位记录'}</span><small>{spatial.status}</small><small>{projectionShortName(projection)}</small>{showModernSurveys&&surveys.length>0&&<small className="modern-survey-legend" style={{color:surveyColor}}>{surveyNotice}</small>}</div>
     <div className="political-panel"><label><input type="checkbox" checked={politicalEnabled} onChange={e=>setPoliticalEnabled(e.target.checked)}/>年度政权地图</label>{politicalEnabled&&<><PoliticalControls age={age} onAgeChange={changeAge}/><p role="status">{politicalStatus} · 实控（金） / 声索（红虚线） / 附属（紫点线） / 约略重建范围（青虚线）</p></>}</div>
     {paleoEnabled&&<div className="paleo-legend floating-panel"><Legend label="古海岸图例" items={paleo.red?[...paleoLegend,...paleoSensitivityLegend]:paleoLegend}/><p>{paleo.status}{paleo.red&&<> · 均非确认海陆。</>}</p></div>}
