@@ -3,7 +3,7 @@
 // is written to it. Run only while the database is healthy, then review and deploy the snapshot with the code:
 //   node scripts/snapshot.mjs            (reads DATABASE_URL from .env.local)
 // The manifest is marked complete only when every indexed entity has its article; a partial read is refused.
-import {compactSourceLink} from '../shared/sourceLink.ts'
+import {compactSourceLink} from '../shared/sourceLink.mjs'
 import{mkdirSync,writeFileSync,renameSync,rmSync}from'node:fs'
 import{gzipSync}from'node:zlib'
 import{createHash}from'node:crypto'

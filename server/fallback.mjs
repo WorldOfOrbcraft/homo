@@ -1,4 +1,4 @@
-import {expandSourceLink} from '../shared/sourceLink.ts'
+import {expandSourceLink} from '../shared/sourceLink.mjs'
 import {createHash} from 'node:crypto'
 import{readFileSync}from'node:fs'
 import{gunzipSync}from'node:zlib'
