@@ -1,0 +1,1538 @@
+{
+  "version": 1,
+  "timeBasis": "Approximate years before 1950 (BP); all geographic coordinates WGS84 modern.",
+  "categories": [],
+  "entities": [
+    {
+      "id": "site-lomekwi-3",
+      "kind": "site",
+      "name": "洛梅奎3号遗址",
+      "summary": "约330万年前的石核与打击痕迹记录了早期石器制作。\n\nCores and percussion marks document stone working around 3.3 million years ago.",
+      "body": "研究者在西图尔卡纳发现带剥片痕迹的石核，并通过复制实验检验一种解释：制作者可以双手握住石核，向固定的石面撞击。实验说明这种动作能够产生可比较的痕迹。地层给出了遗物的时间背景，无法据此辨认制作者的物种。\n\nAt West Turkana, researchers compared flake scars on cores with the products of replication experiments. One technique involved striking a core held in both hands against a stationary stone. The experiment shows how comparable marks could form. The stratigraphic context dates the assemblage but leaves the identity of the toolmakers open.",
+      "older": 3300000,
+      "younger": 3300000,
+      "dateNote": "约330万年前的石核与打击痕迹记录了早期石器制作。 单点代表层位约数。",
+      "regions": [
+        "肯尼亚"
+      ],
+      "aliases": [
+        "Lomekwi 3"
+      ],
+      "sourceIds": [
+        "ref-dc90f3fc55cb6f4b",
+        "ref-3bad43875fc2533f"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:21:04.292275+00:00",
+      "places": [
+        {
+          "label": "洛梅奎3号遗址 / Lomekwi 3",
+          "lat": 3.8634333,
+          "lon": 35.75305,
+          "coordinateType": "modern",
+          "older": 3300000,
+          "younger": 3300000,
+          "dated": true,
+          "dateNote": "约330万年前的石核与打击痕迹记录了早期石器制作。 单点代表层位约数。",
+          "locationNote": "区域代理点。采用论文公布的 2011-2 地层剖面基底 WGS84 坐标。正文将该剖面置于 LOM3 北约 280 米处，坐标仅标示遗址邻域。 / Area marker using the published WGS84 coordinates of the base of stratigraphic section 2011-2. The paper places the section about 280 m north of LOM3. The point marks the site vicinity.",
+          "sourceIds": [
+            "ref-dc90f3fc55cb6f4b",
+            "ref-3bad43875fc2533f"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-nyayanga",
+      "kind": "site",
+      "name": "尼亚扬加",
+      "summary": "河马骨骼和工具磨损为食物加工提供了两类证据。\n\nHippo bones and wear on tools preserve two kinds of evidence for food processing.",
+      "body": "尼亚扬加的研究把动物骨骼上的加工痕迹与石器使用痕迹放在一起比较。河马骨骼显示大型动物尸体受到处理，工具磨损还提示植物加工。年代范围覆盖研究中的多处地点。附近发现的傍人牙齿不能单独证明哪一类古人类制作了石器。\n\nAt Nyayanga, marks on hippopotamus bones document carcass processing. Wear on the tools also points to work on plant material. The published age bracket covers the studied localities. Finding Paranthropus teeth in the assemblages does not identify the makers of the stone tools.",
+      "older": 3032000,
+      "younger": 2581000,
+      "dateNote": "河马骨骼和工具磨损为食物加工提供了两类证据。 区间覆盖所报道的含遗物层位。",
+      "regions": [
+        "肯尼亚"
+      ],
+      "aliases": [
+        "Nyayanga"
+      ],
+      "sourceIds": [
+        "ref-7654f70a128157c9",
+        "ref-621674b8b994d97e"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:21:04.292806+00:00",
+      "places": [
+        {
+          "label": "尼亚扬加 / Nyayanga",
+          "lat": -0.3984833,
+          "lon": 34.4519167,
+          "coordinateType": "modern",
+          "older": 3032000,
+          "younger": 2581000,
+          "dated": true,
+          "dateNote": "河马骨骼和工具磨损为食物加工提供了两类证据。 区间覆盖所报道的含遗物层位。",
+          "locationNote": "论文补充材料公布的尼亚扬加遗址坐标，适用于多处发掘所在的遗址范围。 / Published Nyayanga site coordinates from the supplementary materials, representing the locality that contains multiple excavations.",
+          "sourceIds": [
+            "ref-7654f70a128157c9",
+            "ref-621674b8b994d97e"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-gona",
+      "kind": "site",
+      "name": "戈纳早期石器地点",
+      "summary": "戈纳的含石器层位约为260万至250万年前。\n\nThe tool-bearing deposits at Gona date to about 2.6–2.5 million years ago.",
+      "body": "阿法尔地区戈纳的石器提供了一组可与东非其他地点比较的早期剥片材料。研究把石器放回含遗物地层中确定年代。这个范围限定了已发现材料的地质背景。要追问剥片技术最初出现在哪里，还须考虑更老的沉积物是否出露、是否经过同样密度的调查。\n\nFlaked stone from Gona in the Afar region provides a comparison for other early East African assemblages. The age bracket comes from the geological context of the finds. Inferring where flaking began would also require knowing how much older sediment is exposed and how intensively those exposures have been surveyed.",
+      "older": 2600000,
+      "younger": 2500000,
+      "dateNote": "戈纳的含石器层位约为260万至250万年前。 区间覆盖所报道的含遗物层位。",
+      "regions": [
+        "埃塞俄比亚"
+      ],
+      "aliases": [
+        "Gona"
+      ],
+      "sourceIds": [
+        "ref-e3b6946df3d3cc46",
+        "ref-51de575e47e9e3fb"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:21:04.291309+00:00",
+      "places": [
+        {
+          "label": "戈纳早期石器地点 / Gona",
+          "lat": 11.12,
+          "lon": 40.535,
+          "coordinateType": "modern",
+          "older": 2600000,
+          "younger": 2500000,
+          "dated": true,
+          "dateNote": "戈纳的含石器层位约为260万至250万年前。 区间覆盖所报道的含遗物层位。",
+          "locationNote": "东戈纳遗址群的区域代表点，坐标来自公开 ROAD 研究数据。Semaw 的发掘图分别标出 EG-10 和 EG-12，二者共用此区域标记。 / Regional marker for the East Gona locality group from the public ROAD research dataset. Semaw maps EG-10 and EG-12 separately. This marker represents the group.",
+          "sourceIds": [
+            "ref-e3b6946df3d3cc46",
+            "ref-51de575e47e9e3fb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-dmanisi",
+      "kind": "site",
+      "name": "德马尼西遗址",
+      "summary": "早期石器记录了多次活动。\n\nStone tools document repeated visits.",
+      "body": "德马尼西的不同层位回答不同的问题。M5 探方 A 层的石器把人类在这里活动的证据推到奥杜威正极性亚时的后半段。常被引用的人属化石出自更年轻的 B 层。时间轴标注的是早期活动窗口，不能给 B 层的每块化石套用同一个年龄，也无法从石器推断人群到达高加索的路线。\n\nStone tools from stratum A in trench M5 place visits to Dmanisi in the latter half of the Olduvai normal polarity subchron. The familiar hominin fossils come from the younger stratum B. The timeline follows the earlier archaeological evidence. Assigning that interval to every fossil would erase the stratigraphic distinction. The tools cannot identify the route into the Caucasus.",
+      "older": 1850000,
+      "younger": 1780000,
+      "dateNote": "约185万至178万年前，A 层活动窗口。",
+      "regions": [
+        "格鲁吉亚"
+      ],
+      "aliases": [
+        "Dmanisi",
+        "dmanisi"
+      ],
+      "sourceIds": [
+        "ref-2d4d9862454b77c5",
+        "ref-a016b305e3ec0963"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-16T13:10:11.170724+00:00",
+      "places": [
+        {
+          "label": "德马尼西遗址 / Dmanisi",
+          "lat": 41.337,
+          "lon": 44.3455,
+          "coordinateType": "modern",
+          "older": 1850000,
+          "younger": 1780000,
+          "dated": true,
+          "dateNote": "约185万至178万年前，A 层活动窗口。",
+          "locationNote": "遗址参考点，不能定位到 M5 探方。 / Site reference point, not a survey of trench M5.",
+          "sourceIds": [
+            "ref-2d4d9862454b77c5",
+            "ref-a016b305e3ec0963"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-kokiselei-4",
+      "kind": "site",
+      "name": "科基塞莱4号遗址",
+      "summary": "纳丘奎组保存了约176万年前的早期阿舍利石器。\n\nThe Nachukui Formation preserves early Acheulian tools dated to about 1.76 million years ago.",
+      "body": "研究者将科基塞莱4号地点的石器组合与西图尔卡纳的地层及古地磁序列联系起来。附近还保存奥杜威技术的材料。两类组合在同一地区出现，提示研究者需要分别考察技术的出现与旧技术的延续。它们不能直接说明两类工具由同一群人制作。\n\nResearchers placed the Kokiselei 4 assemblage in the stratigraphic and magnetic sequence of West Turkana. Oldowan material also occurs in the local complex. The appearance of Acheulian technology and the persistence of older practices can therefore be examined separately. The regional association alone cannot establish that the same people made both sets of tools.",
+      "older": 1760000,
+      "younger": 1760000,
+      "dateNote": "纳丘奎组保存了约176万年前的早期阿舍利石器。 单点代表层位约数。",
+      "regions": [
+        "肯尼亚"
+      ],
+      "aliases": [
+        "Kokiselei 4"
+      ],
+      "sourceIds": [
+        "ref-8c2fb696f3ed03de",
+        "ref-01d9a8c907bc6871"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:21:04.292072+00:00",
+      "places": [
+        {
+          "label": "科基塞莱4号遗址 / Kokiselei 4",
+          "lat": 4.015,
+          "lon": 35.772,
+          "coordinateType": "modern",
+          "older": 1760000,
+          "younger": 1760000,
+          "dated": true,
+          "dateNote": "纳丘奎组保存了约176万年前的早期阿舍利石器。 单点代表层位约数。",
+          "locationNote": "研究团队明确标注的 KS4 遗址位置，原文以千分之一度公布，精度为约百米量级。 / KS4 site position explicitly published by the research team to 0.001°, a resolution of roughly 100 m.",
+          "sourceIds": [
+            "ref-8c2fb696f3ed03de",
+            "ref-01d9a8c907bc6871"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-gran-dolina-td6",
+      "kind": "site",
+      "name": "格兰多利纳 TD6 层",
+      "summary": "西班牙阿塔普埃尔卡格兰多利纳洞穴 TD6 层保存了早更新世人类化石、石器和动物遗存。\n\nGran Dolina's TD6 deposits at Atapuerca, Spain, preserve Early Pleistocene hominin fossils, stone tools and animal remains.",
+      "body": "TD6 的奥罗拉层发现了人类牙齿和骨骼，与动物化石及石器共同出土。研究者据此命名先驱人（Homo antecessor）；物种的演化关系仍有讨论，不能把早期提出的共同祖先假说当作定论。沉积学研究将 TD6 分为不同沉积相，提醒我们遗物组合经历了复杂的沉积过程。\n\n年代指 TD6 层位的约略窗口，引用的牙齿电子自旋共振和铀系测年结合古地磁及地层约束；0.78–0.86 Ma 是研究中采用的范围，不是对每件人类化石的直接测年。\n\nThe Aurora stratum in TD6 yielded hominin teeth and bones alongside fauna and stone tools. These fossils were assigned to Homo antecessor. Its evolutionary relationships remain debated, and an early proposal that it was a common ancestor should not be treated as settled. Sedimentological work distinguishes several facies within TD6, indicating a complex depositional history.\n\nThe approximate 0.78–0.86 Ma window concerns the TD6 deposits. It draws on electron spin resonance and uranium-series dating of teeth, together with palaeomagnetic and stratigraphic constraints; it is not a direct age for every hominin fossil.",
+      "older": 860000,
+      "younger": 780000,
+      "dateNote": "约78万至86万年前；TD6层位估计，非每件化石直接年龄。 / Approximately 780–860 ka; an estimate for TD6, not a direct age for each fossil.",
+      "regions": [
+        "西班牙卡斯蒂利亚-莱昂 / Castile and León, Spain"
+      ],
+      "aliases": [
+        "Gran Dolina",
+        "Gran Dolina TD6",
+        "Aurora stratum"
+      ],
+      "sourceIds": [
+        "ref-9ec0f83480ef9a57",
+        "ref-96c7492d1cc859c3",
+        "ref-68125e87b510d578",
+        "ref-6b0810ad85df1783",
+        "ref-72998c2874509834"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:21:04.291568+00:00",
+      "places": [
+        {
+          "label": "格兰多利纳 TD6 层 / Gran Dolina",
+          "lat": 42.3525,
+          "lon": -3.518888888888889,
+          "coordinateType": "modern",
+          "older": 860000,
+          "younger": 780000,
+          "dated": true,
+          "dateNote": "约78万至86万年前；TD6层位估计，非每件化石直接年龄。 / Approximately 780–860 ka; an estimate for TD6, not a direct age for each fossil.",
+          "locationNote": "Gran Dolina 洞穴参考点，非 TD6 层位的单独测量点；原文报至 1 角秒，测量误差未说明。 / Gran Dolina cave reference point, not a separate measurement of the TD6 layer; published to one arcsecond, survey accuracy unspecified.",
+          "sourceIds": [
+            "ref-9ec0f83480ef9a57",
+            "ref-96c7492d1cc859c3",
+            "ref-68125e87b510d578",
+            "ref-6b0810ad85df1783",
+            "ref-72998c2874509834"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-boxgrove",
+      "kind": "site",
+      "name": "博克斯格罗夫遗址",
+      "summary": "英格兰西萨塞克斯郡博克斯格罗夫的中更新世沉积物中发现了人类胫骨和石器。\n\nMiddle Pleistocene sediments at Boxgrove, West Sussex, England, yielded a hominin tibia associated with stone tools.",
+      "body": "1994 年发表的发现报告描述了一块出自钙质粉砂的人类胫骨，石器也见于这一遗址。作者依据哺乳动物生物地层，将含遗物粉砂与安格利亚寒冷期之前的一次温暖期对应；约 50 万年前是宽略的地层年代，不是胫骨直接测年。\n\n后来对博克斯格罗夫胫骨与西班牙骨坑胫骨的比较发现，前者既有与骨坑及尼安德特人相似的厚骨皮质，也有不同的形态。单块胫骨提供的分类和人群关系信息有限。\n\nThe 1994 report describes a hominin tibia from calcareous silts at a site that also yielded stone tools. Mammalian biostratigraphy correlated the silt units with a temperate stage before the Anglian cold stage. Approximately 500 ka is a broad contextual age, not a direct date on the tibia.\n\nA later comparison with tibiae from Sima de los Huesos found thick cortical bone in common with that sample and Neanderthals, alongside morphological differences. One tibia alone provides limited evidence for taxonomy or population relationships.",
+      "older": 500000,
+      "younger": 500000,
+      "dateNote": "约50万年前；以哺乳动物生物地层对应温暖期，数值为概略年代而非精确区间。 / Approximately 500 ka; a broad contextual age based on mammalian biostratigraphic correlation, not a precise interval.",
+      "regions": [
+        "英国英格兰西萨塞克斯 / West Sussex, England, United Kingdom"
+      ],
+      "aliases": [
+        "Boxgrove",
+        "Eartham Quarry",
+        "Boxgrove Palaeolithic site"
+      ],
+      "sourceIds": [
+        "ref-84c22a68ec356a2a",
+        "ref-aa2420964f726217",
+        "ref-28db4c07c623ba05"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:21:04.291027+00:00",
+      "places": [
+        {
+          "label": "博克斯格罗夫遗址 / Boxgrove",
+          "lat": 50.86,
+          "lon": -0.69,
+          "coordinateType": "modern",
+          "older": 500000,
+          "younger": 500000,
+          "dated": true,
+          "dateNote": "约50万年前；以哺乳动物生物地层对应温暖期，数值为概略年代而非精确区间。 / Approximately 500 ka; a broad contextual age based on mammalian biostratigraphic correlation, not a precise interval.",
+          "locationNote": "Boxgrove 采石场遗址的概略参考点，原文报至 0.01°；测量误差未说明，不能定位胫骨出土点。 / Approximate reference point for the Boxgrove quarry site, published to 0.01°; survey accuracy unspecified and unsuitable for locating the tibia findspot.",
+          "sourceIds": [
+            "ref-84c22a68ec356a2a",
+            "ref-aa2420964f726217",
+            "ref-28db4c07c623ba05"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-sima-de-los-huesos",
+      "kind": "site",
+      "name": "西马德洛斯韦索斯（骨坑）",
+      "summary": "阿塔普埃尔卡洞穴系统中的骨坑保存了大量中更新世人类遗骸，其核 DNA 与尼安德特人谱系相关。\n\nSima de los Huesos in the Atapuerca cave system preserves numerous Middle Pleistocene hominin remains whose nuclear DNA is related to the Neanderthal lineage.",
+      "body": "骨坑是深处洞室中的人类化石堆积。核 DNA 研究显示，所分析的个体与尼安德特人的关系比与丹尼索瓦人更近；同一群体的线粒体谱系呈现不同的亲缘信号，不能用单一遗传标记概括整个人群历史。\n\nDemuro 等对包围及下伏沉积物进行热转移光释光测年，并结合先前结果建立贝叶斯模型：含人类化石的 LU-6 地层边界分别为 455 ± 17 和 440 ± 15 ka（1σ），平均约 448 ± 15 ka。时间轴采用两边界的中心值；它不是化石直接测年，也不表示每件遗骸恰在同一年沉积。\n\nThe deposit lies in a deep chamber and contains an accumulation of hominin remains. Nuclear DNA from the individuals analysed is closer to Neanderthals than to Denisovans, whereas mitochondrial DNA presents a different relationship. A single genetic marker cannot capture the entire population history.\n\nDemuro and colleagues dated enclosing and underlying sediments using thermally transferred optically stimulated luminescence and combined the results with earlier ages in a Bayesian model. They estimated the boundaries of hominin-bearing unit LU-6 at 455 ± 17 and 440 ± 15 ka (1σ), with a mean of 448 ± 15 ka. The timeline uses the central boundary estimates; these are sediment ages, not direct dates for each fossil or evidence of a single year of deposition.",
+      "older": 455000,
+      "younger": 440000,
+      "dateNote": "约45.5万至44万年前，LU-6模型边界中心值；边界各有测年不确定性。 / Approximately 455–440 ka, central modelled LU-6 boundaries with uncertainty on each boundary.",
+      "regions": [
+        "西班牙卡斯蒂利亚-莱昂 / Castile and León, Spain"
+      ],
+      "aliases": [
+        "Sima de los Huesos",
+        "Pit of Bones"
+      ],
+      "sourceIds": [
+        "ref-f948bb53ad8b5587",
+        "ref-012aee11b71cdf62"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T03:47:05.192443+00:00",
+      "places": []
+    },
+    {
+      "id": "site-denisova-cave",
+      "kind": "site",
+      "name": "丹尼索瓦洞",
+      "summary": "洞内不同洞室的地层保存了丹尼索瓦人和尼安德特人的化石与沉积物 DNA。\n\nDeposits in several chambers preserve fossils and sediment DNA from Denisovans and Neanderthals.",
+      "body": "主洞、东洞和南洞各有沉积间断。2019 年研究用沉积物光释光定年建立时间框架，2025 年研究将南洞纳入比较。最早检出丹尼索瓦人线粒体 DNA 的地层约在 25 万年前开始沉积，现有最早的丹尼索瓦人化石约 20 万年前进入堆积。两种记录的时间分辨率不同。沉积物 DNA 可以提示某一人群到过洞穴，但无法逐层指定石器制作者。\n\nThe Main, East and South chambers each contain gaps in deposition. Optical dating established the sediment chronology in 2019, and a 2025 study incorporated the South Chamber. The oldest layers yielding Denisovan mitochondrial DNA began accumulating around 250,000 years ago. The oldest identified Denisovan fossils entered the deposits around 200,000 years ago. The two records resolve different timescales, and a DNA detection in a layer cannot identify the maker of a particular tool.",
+      "older": 300000,
+      "younger": 20000,
+      "dateNote": "约 30 万至 2 万年前为研究覆盖的沉积记录窗口，洞室之间存在缺段。 / The studied sediment record spans roughly 300–20 ka, with gaps in individual chambers.",
+      "regions": [
+        "俄罗斯",
+        "阿尔泰山地"
+      ],
+      "aliases": [
+        "Denisova Cave",
+        "Denisova Peshchera"
+      ],
+      "sourceIds": [
+        "ref-6eb5e908256cbc61",
+        "ref-b6b1ec3beb7b3c6d",
+        "ref-87df0abe4bf83568"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T03:47:05.192443+00:00",
+      "places": [
+        {
+          "label": "丹尼索瓦洞 / Denisova Cave",
+          "lat": 51.3975,
+          "lon": 84.67666666666668,
+          "coordinateType": "modern",
+          "older": 300000,
+          "younger": 20000,
+          "dated": true,
+          "dateNote": "约 30 万至 2 万年前为研究覆盖的沉积记录窗口，洞室之间存在缺段。 / The studied sediment record spans roughly 300–20 ka, with gaps in individual chambers.",
+          "locationNote": "Morley 等（2019）图 1 及正文所示洞穴参考点，原文报至 1 角秒，实测误差未给出。 / Cave reference point from Morley et al. (2019), Fig. 1 and site description. Published to one arcsecond, survey accuracy unspecified.",
+          "sourceIds": [
+            "ref-6eb5e908256cbc61",
+            "ref-b6b1ec3beb7b3c6d",
+            "ref-87df0abe4bf83568"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-misliya",
+      "kind": "site",
+      "name": "米斯利亚洞穴",
+      "summary": "上颌和牙齿给出了早期智人在黎凡特出现的时间证据。\n\nA maxilla and teeth provide a time constraint on early Homo sapiens in the Levant.",
+      "body": "研究者把米斯利亚洞穴出土的上颌和相连牙齿归入智人支系。约19.4万至17.7万年前的估计针对这份材料。即使同一洞穴后来还有其他人群活动，这件上颌也无法说明他们之间是否存在连续的祖先关系。要追踪人群在区域内如何移动，还需要不同地点、不同层位的独立记录。\n\nResearchers assigned a maxilla and associated teeth from Misliya Cave to the Homo sapiens lineage. Their age estimate of 194,000 to 177,000 years applies to that material. The maxilla alone cannot establish ancestry connecting its owner to later populations in the region. Tracing movement through the Levant requires independent records from other sites and horizons.",
+      "older": 194000,
+      "younger": 177000,
+      "dateNote": "约19.4万至17.7万年前，上颌与牙齿的年代范围。",
+      "regions": [
+        "以色列"
+      ],
+      "aliases": [
+        "Misliya Cave",
+        "misliya"
+      ],
+      "sourceIds": [
+        "ref-4b2ca8f0bac843fd",
+        "ref-c04fdd7e2770ddf5"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-16T13:10:11.170724+00:00",
+      "places": [
+        {
+          "label": "米斯利亚洞穴 / Misliya Cave",
+          "lat": 32.75,
+          "lon": 34.96666666666667,
+          "coordinateType": "modern",
+          "older": 194000,
+          "younger": 177000,
+          "dated": true,
+          "dateNote": "约19.4万至17.7万年前，上颌与牙齿的年代范围。",
+          "locationNote": "原文坐标精度为整分，标注 Israel grid，仅供区域定位。 / Approximate cave location from coordinates published to whole minutes and labelled Israel grid.",
+          "sourceIds": [
+            "ref-4b2ca8f0bac843fd",
+            "ref-c04fdd7e2770ddf5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-pinnacle-point-13b",
+      "kind": "site",
+      "name": "尖峰角 13B 洞穴",
+      "summary": "南非南岸洞穴的早期层位保存贝类、颜料和石器证据。\n\nEarly deposits in a South African coastal cave preserve shellfish, pigment and stone-tool evidence.",
+      "body": "尖峰角 13B 洞穴位于莫塞尔湾附近。Marean 等人在洞穴中辨识出贝类利用、颜料使用与石叶技术，说明当时人群使用了海岸资源；颜料的具体用途仍不确定。\n\nLC-MSA 下部沉积物的光释光加权平均年龄为 164 ± 12 千年；上覆流石的铀系年代提供下方沉积的最小年龄约束。时间轴显示前者的名义误差范围，并非洞穴完整占用区间；沉积、侵蚀与后期改造使层位解释需要谨慎。\n\nPinnacle Point Cave 13B lies near Mossel Bay. Marean and colleagues identified shellfish exploitation, pigment use and bladelet technology, documenting use of coastal resources; the exact purpose of the pigment remains uncertain.\n\nThe LC-MSA Lower sediment has a weighted mean optically stimulated luminescence age of 164 ± 12 thousand years. Uranium-series ages on overlying flowstone provide minimum-age constraints for deposits below. The timeline shows the nominal uncertainty interval of the former, not the full occupation span; deposition, erosion and alteration complicate the stratigraphy.",
+      "older": 176000,
+      "younger": 152000,
+      "dateNote": "约 16.4 ± 1.2 万年前：LC-MSA 下部沉积物光释光加权平均值。 / 164 ± 12 ka: weighted mean OSL age of LC-MSA Lower sediment.",
+      "regions": [
+        "南非西开普省 / Western Cape, South Africa"
+      ],
+      "aliases": [
+        "Pinnacle Point Cave 13B",
+        "PP13B",
+        "Pinnacle Point 13B"
+      ],
+      "sourceIds": [
+        "ref-6140fca6851b53e1",
+        "ref-0a6c22ed35a44611"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T03:47:05.192443+00:00",
+      "places": [
+        {
+          "label": "尖峰角 13B 洞穴 / Pinnacle Point Cave 13B",
+          "lat": -34.212222,
+          "lon": 22.093611,
+          "coordinateType": "modern",
+          "older": 176000,
+          "younger": 152000,
+          "dated": true,
+          "dateNote": "LC-MSA 下部的名义年代范围 / Nominal age interval of LC-MSA Lower.",
+          "locationNote": "Marean 等（2007）正文公布的洞穴坐标，以角秒为单位；代表洞穴而非具体发掘方格。 / Cave coordinates published to the nearest arcsecond by Marean et al. (2007); cave location, not an excavation square.",
+          "sourceIds": [
+            "ref-6140fca6851b53e1",
+            "ref-0a6c22ed35a44611"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-blombos",
+      "kind": "site",
+      "name": "布隆伯斯洞穴",
+      "summary": "南非南岸的中石器时代洞穴保存了刻划赭石，提示人们反复制作有意的线条图案。\n\nEngraved ochre from this Middle Stone Age cave on South Africa's southern coast records repeated production of intentional linear designs.",
+      "body": "布隆伯斯洞穴的两个赭石块具有经磨平的表面和交叉刻线；2002 年研究认为它们经过有意的制作。后来研究又报告了 13 块刻划赭石，出自约 10 万至 7.5 万年前的层位。图案可能具有象征意义，但具体含义无法直接从刻线确定。\n\n2002 年论文对含两件刻划赭石的层位采用烧过石器的热释光测年，平均为 77 ± 6 千年；上覆沙丘的光释光年代为约 70 千年。时间轴覆盖 2009 年报告材料所处的约略层位范围，不是每件物品的直接年龄，也不代表洞穴全部占用史。\n\nTwo ochre pieces have ground surfaces and intersecting incisions interpreted in 2002 as deliberate designs. A later study reported 13 additional incised pieces from layers dated approximately 100–75 thousand years ago. The patterns may have carried symbolic meaning, but their particular meanings cannot be read directly from the marks.\n\nThe 2002 study dated burnt lithics from the layers containing the two engraved pieces by thermoluminescence, obtaining a mean of 77 ± 6 thousand years; an overlying dune yielded an optical luminescence age of about 70 thousand years. The timeline covers the approximate layer range of the 2009 assemblage, not direct dates for each object or the cave's whole occupation history.",
+      "older": 100000,
+      "younger": 75000,
+      "dateNote": "约 10 万至 7.5 万年前：2009 年报告的刻划赭石层位范围；约 7.7 万年为 2002 年两件刻划赭石所在层位的热释光均值。 / Approximately 100–75 ka for the layers of the 2009 assemblage; 77 ka is the TL mean for the layers containing the two 2002 pieces.",
+      "regions": [
+        "南非西开普省 / Western Cape, South Africa"
+      ],
+      "aliases": [
+        "Blombos Cave",
+        "Blombos"
+      ],
+      "sourceIds": [
+        "ref-8573ae6df3986ecd",
+        "ref-d9804789e0e1ffea",
+        "ref-ff9b1ef74ef7ad20"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:21:04.290495+00:00",
+      "places": [
+        {
+          "label": "布隆伯斯洞穴 / Blombos Cave",
+          "lat": -34.4166667,
+          "lon": 21.2166667,
+          "coordinateType": "modern",
+          "older": 100000,
+          "younger": 75000,
+          "dated": true,
+          "dateNote": "约 10 万至 7.5 万年前：2009 年报告的刻划赭石层位范围；约 7.7 万年为 2002 年两件刻划赭石所在层位的热释光均值。 / Approximately 100–75 ka for the layers of the 2009 assemblage; 77 ka is the TL mean for the layers containing the two 2002 pieces.",
+          "locationNote": "发掘报告公布的洞穴位置，原文精度为整角分，约为公里量级。 / Cave location published in the excavation report at whole-arcminute precision, on the kilometre scale.",
+          "sourceIds": [
+            "ref-8573ae6df3986ecd",
+            "ref-d9804789e0e1ffea",
+            "ref-ff9b1ef74ef7ad20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-tam-pa-ling",
+      "kind": "site",
+      "name": "塔姆巴岭洞穴",
+      "summary": "两件化石的模型年龄分别约为7万和7.7万年前。\n\nTwo fossils have modeled ages of about 70,000 and 77,000 years.",
+      "body": "研究团队把沉积物释光年代和哺乳动物牙齿的铀系及铀系与电子自旋共振联合测年纳入贝叶斯模型。额骨 TPL 6 对应约 70 ± 3 千年前，胫骨残片 TPL 7 对应约 77 ± 9 千年前。时间轴采用后者的区间。两件化石的估计范围相交，仅凭中心值不能辨认两次迁徙。\n\nThe team modeled the sequence using sediment luminescence ages, uranium-series ages and combined uranium-series and electron spin resonance dates on mammal teeth. The frontal bone TPL 6 was placed at 70 ± 3 thousand years ago and the tibial fragment TPL 7 at 77 ± 9 thousand years ago. The timeline uses the interval for TPL 7. The estimates overlap, so their central values alone cannot distinguish two dispersals.",
+      "older": 86000,
+      "younger": 68000,
+      "dateNote": "8.6万至6.8万年前，TPL 7 模型估计范围。",
+      "regions": [
+        "老挝"
+      ],
+      "aliases": [
+        "Tam Pà Ling",
+        "tam pa ling"
+      ],
+      "sourceIds": [
+        "ref-1dea6a42660f3441",
+        "ref-4f0faaad941d0e22"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-16T13:10:11.170724+00:00",
+      "places": [
+        {
+          "label": "塔姆巴岭洞穴 / Tam Pà Ling",
+          "lat": 20.20872222222222,
+          "lon": 103.40977777777778,
+          "coordinateType": "modern",
+          "older": 86000,
+          "younger": 68000,
+          "dated": true,
+          "dateNote": "8.6万至6.8万年前，TPL 7 模型估计范围。",
+          "locationNote": "洞穴参考点，非单件化石坐标。 / Cave location, not an individual fossil findspot.",
+          "sourceIds": [
+            "ref-1dea6a42660f3441",
+            "ref-4f0faaad941d0e22"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-sibudu",
+      "kind": "site",
+      "name": "西布杜岩棚",
+      "summary": "夸祖鲁-纳塔尔省岩棚保存植物铺垫及其焚烧痕迹，记录中石器时代的居住实践。\n\nPlant bedding and burning traces at a KwaZulu-Natal rock shelter illuminate Middle Stone Age domestic practices.",
+      "body": "西布杜保存了多层植物材料。约 7.7 万年前的铺垫含莎草及其他单子叶植物，上覆芳香树叶；研究者依据植物鉴定、沉积微形态及植物硅酸体提出铺垫解释。叶片含有驱虫或杀幼虫的化学成分，但古人是否因这一作用而选择它们不能直接证明。\n\n研究报告约 7.3 万年后铺垫出现反复焚烧，并把清理场地视为可能解释；约 5.8 万年前使用与维护活动增加。单颗石英颗粒光释光结果支持论文所讨论约 7.7 万至 3.8 万年前的间断占用序列，不能理解为连续居住。\n\nSibudu preserves repeated layers of plant material. Bedding dated to about 77 thousand years ago includes sedges and other monocotyledons topped with aromatic leaves. Plant identification, sediment micromorphology and phytoliths support its interpretation as bedding. The leaves contain compounds with insecticidal or larvicidal properties, but the ancient reason for selecting them cannot be established directly.\n\nThe researchers reported repeated burning after about 73 thousand years ago and proposed site maintenance as one explanation; use and maintenance intensified around 58 thousand years ago. Single-grain quartz optically stimulated luminescence supports the roughly 77–38 thousand-year discontinuous occupation sequence discussed in the paper, not uninterrupted residence.",
+      "older": 77000,
+      "younger": 38000,
+      "dateNote": "约 7.7 万至 3.8 万年前，为所引论文讨论的间断占用层序；最早铺垫约 7.7 万年前。 / Approximately 77–38 ka for the discontinuous sequence discussed in the paper; earliest bedding around 77 ka.",
+      "regions": [
+        "南非夸祖鲁-纳塔尔省 / KwaZulu-Natal, South Africa"
+      ],
+      "aliases": [
+        "Sibudu Cave",
+        "Sibudu rock shelter",
+        "Sibhudu Cave"
+      ],
+      "sourceIds": [
+        "ref-c7d19e1b6944b48a",
+        "ref-a40f5257fe8a11ec"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:21:04.293059+00:00",
+      "places": [
+        {
+          "label": "西布杜岩棚 / Sibudu Cave",
+          "lat": -29.5226389,
+          "lon": 31.0858889,
+          "coordinateType": "modern",
+          "older": 77000,
+          "younger": 38000,
+          "dated": true,
+          "dateNote": "约 7.7 万至 3.8 万年前，为所引论文讨论的间断占用层序；最早铺垫约 7.7 万年前。 / Approximately 77–38 ka for the discontinuous sequence discussed in the paper; earliest bedding around 77 ka.",
+          "locationNote": "分析发掘木炭的论文公布的岩棚位置，适用于西布杜遗址整体。 / Rock-shelter location published in the study of excavated charcoal, representing the Sibudu site as a whole.",
+          "sourceIds": [
+            "ref-c7d19e1b6944b48a",
+            "ref-a40f5257fe8a11ec"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-madjedbebe",
+      "kind": "site",
+      "name": "马杰德贝贝岩棚",
+      "summary": "第2期最早密集遗物层的建模起始值约为6.5万年前，地层解释仍有争议。\n\nThe earliest dense artefact layer has a modelled onset around 65 ka, with a disputed stratigraphic interpretation.",
+      "body": "第2期密集遗物带位于地表下约2.60至2.15米。Clarkson 等对石英颗粒做单颗粒光释光（OSL）测年，以贝叶斯模型估算该期起始为65.0千年前，95.4%不确定度为±5.7千年。时间轴采用该起始值的不确定范围。研究团队以石器拼合等证据论证遗物与砂层的关联。O’Connell 等提出遗物可能下移进入较老砂层。这个年代取决于遗物与沉积层的关联，无法据此确定人群首次抵达萨胡尔的时间。\n\nThe dense Phase 2 band lies about 2.60–2.15 m below the surface. Clarkson and colleagues dated quartz by single-grain optically stimulated luminescence (OSL). Their Bayesian model placed the onset at 65.0 ka with a 95.4% uncertainty of ±5.7 kyr, which defines the timeline interval. The team used evidence including artefact refits to support the association with the dated sediment. O’Connell and colleagues argued that artefacts could have moved down into older sands. The occupation age depends on that association, and the timing of first arrival in Sahul remains unresolved.",
+      "older": 70700,
+      "younger": 59300,
+      "dateNote": "第2期最早密集遗物层的建模起始值约为6.5万年前，地层解释仍有争议。 / The earliest dense artefact layer has a modelled onset around 65 ka, with a disputed stratigraphic interpretation.",
+      "regions": [
+        "北领地 · 阿纳姆地西缘"
+      ],
+      "aliases": [
+        "Madjedbebe",
+        "Madjedbebe rock shelter",
+        "Malakunanja II"
+      ],
+      "sourceIds": [
+        "ref-8803132b2680114d",
+        "ref-1f6e2f39b02fbabf"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:22:39.26084+00:00",
+      "places": [
+        {
+          "label": "马杰德贝贝岩棚 / Madjedbebe",
+          "lat": -12.5,
+          "lon": 132.883333,
+          "coordinateType": "modern",
+          "older": 70700,
+          "younger": 59300,
+          "dated": true,
+          "dateNote": "",
+          "locationNote": "Clarkson 等（2017）第306页公布的岩棚位置，原精度为1角分。 / Shelter position from Clarkson et al. (2017), p. 306, published to one arcminute.",
+          "sourceIds": [
+            "ref-8803132b2680114d",
+            "ref-1f6e2f39b02fbabf"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-boodie-cave",
+      "kind": "site",
+      "name": "布迪洞穴",
+      "summary": "贝叶斯模型将最早一期活动约束在5.11万至4.62万年前。\n\nA Bayesian model places the earliest phase of activity between 51.1 and 46.2 ka.",
+      "body": "SU8含少量烧骨、贝壳和石器。其下方SU9的光释光年龄超过7万年，研究者将它判为无文化遗物层。Veth 等结合沉积物光释光与放射性碳测年，对A102和A103探方的SU8–7建立层序模型。部分层位的光释光离散度表明沉积后有一定混合，因此解释依赖遗物与层序的对应。现代岛屿位置无法直接代表人类使用洞穴时的海岸线。\n\nSU8 contains small amounts of burnt bone, shell and stone artefacts. The underlying SU9 yielded an OSL age greater than 70 ka and was interpreted as culturally sterile. Veth and colleagues combined sediment luminescence and radiocarbon dating in a sequence model for SU8–7 in squares A102 and A103. OSL overdispersion indicates some post-depositional mixing, so the interpretation depends on how the finds relate to the stratigraphy. The modern island setting cannot by itself locate the Pleistocene shoreline.",
+      "older": 51100,
+      "younger": 46200,
+      "dateNote": "贝叶斯模型将最早一期活动约束在5.11万至4.62万年前。 / A Bayesian model places the earliest phase of activity between 51.1 and 46.2 ka.",
+      "regions": [
+        "西澳大利亚州 · 巴罗岛"
+      ],
+      "aliases": [
+        "Boodie Cave"
+      ],
+      "sourceIds": [
+        "ref-80d9b3b00d1707ba"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:22:39.26084+00:00",
+      "places": []
+    },
+    {
+      "id": "site-warratyi",
+      "kind": "site",
+      "name": "瓦拉蒂岩棚",
+      "summary": "最下部文化层的鸸鹋蛋壳测得4.92万至4.63万校正年前。\n\nAn emu eggshell from the lowest cultural layer dates to 49.2–46.3 cal ka BP.",
+      "body": "在阿德尼亚马坦哈传统领地的瓦拉蒂岩棚，Hamm 等结合石英单颗粒光释光与蛋壳、炉址木炭的放射性碳测年。最下部文化层SU4的一件鸸鹋蛋壳给出49.2–46.3千校正年前的95.4%概率区间，时间轴使用此值。灭绝鸟类的蛋壳也提供年代约束。人类活动的解释来自蛋壳与同层石器等遗物的关联。蛋壳年龄本身无法确定制器时间或首次到访的年份。\n\nAt Warratyi in Adnyamathanha Country, Hamm and colleagues combined single-grain quartz luminescence with radiocarbon dating of eggshell and hearth charcoal. An emu eggshell from SU4, the lowest cultural layer, yielded 49.2–46.3 cal ka BP at 95.4% probability, which defines the timeline interval. Eggshell from an extinct bird contributed additional age constraints. The inference of human activity depends on the stratigraphic association with stone artefacts and other finds. The eggshell age alone cannot establish when a tool was made or when people first visited.",
+      "older": 49200,
+      "younger": 46300,
+      "dateNote": "最下部文化层的鸸鹋蛋壳测得4.92万至4.63万校正年前。 / An emu eggshell from the lowest cultural layer dates to 49.2–46.3 cal ka BP.",
+      "regions": [
+        "南澳大利亚州 · 弗林德斯山脉北端"
+      ],
+      "aliases": [
+        "Warratyi",
+        "Warratyi rock shelter"
+      ],
+      "sourceIds": [
+        "ref-4fb5137107d72c2f"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:22:39.26084+00:00",
+      "places": []
+    },
+    {
+      "id": "site-baishiya-karst-cave",
+      "kind": "site",
+      "name": "白石崖溶洞",
+      "summary": "夏河下颌骨、沉积物 DNA 和一段肋骨提供了三个尺度的丹尼索瓦人证据。\n\nA mandible, sediment DNA and a rib provide three kinds of evidence for Denisovans on the northeastern Tibetan Plateau.",
+      "body": "夏河 1 号下颌骨的古蛋白支持丹尼索瓦人归属。附着碳酸盐的铀系定年给出至少 16 万年的下限。沉积物线粒体 DNA 在约 10 万年和 6 万年前的层位检出，延续至约 4.5 万年前的判断仍有不确定性。T3 探方第 3 层的夏河 2 号肋骨也由蛋白质谱归入丹尼索瓦谱系。该层的 4.8 万至 3.2 万年区间约束出土背景，各项记录无法证明洞穴一直有人居住。\n\nAncient proteins place the Xiahe 1 mandible within the Denisovan lineage. Uranium-series dating of carbonate adhering to the fossil sets a minimum age of 160 ka. Sediment mitochondrial DNA was detected in deposits dated to roughly 100 and 60 ka, with a possible later signal around 45 ka. Shotgun proteomics assigns the Xiahe 2 rib from layer 3 of trench T3 to the Denisovan lineage. The layer age constrains the rib’s archaeological context. The records leave the duration and frequency of cave use unresolved.",
+      "older": 48000,
+      "younger": 32000,
+      "dateNote": "约 4.8 万至 3.2 万年前是夏河 2 号肋骨出土层的年龄；夏河 1 号另有至少 16 万年的下限。 / The plotted 48–32 ka interval dates the Xiahe 2 rib’s layer. Xiahe 1 has a separate minimum age of 160 ka.",
+      "regions": [
+        "中国",
+        "甘肃夏河",
+        "青藏高原东北缘"
+      ],
+      "aliases": [
+        "Baishiya Karst Cave",
+        "Baishiya Cave"
+      ],
+      "sourceIds": [
+        "ref-fbefab272412b916",
+        "ref-8e48dfd3b3b05914",
+        "ref-7d16588283663bfc"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T03:47:05.192443+00:00",
+      "places": [
+        {
+          "label": "白石崖溶洞 / Baishiya Karst Cave",
+          "lat": 35.45,
+          "lon": 102.57,
+          "coordinateType": "modern",
+          "older": 48000,
+          "younger": 32000,
+          "dated": true,
+          "dateNote": "约 4.8 万至 3.2 万年前是夏河 2 号肋骨出土层的年龄；夏河 1 号另有至少 16 万年的下限。 / The plotted 48–32 ka interval dates the Xiahe 2 rib’s layer. Xiahe 1 has a separate minimum age of 160 ka.",
+          "locationNote": "Xia 等（2024）Methods 所列洞穴参考点，原文精度为 0.01°，无法定位探方。 / Cave reference point in Xia et al. (2024), Methods, reported to 0.01° and unsuitable for locating trenches.",
+          "sourceIds": [
+            "ref-fbefab272412b916",
+            "ref-8e48dfd3b3b05914",
+            "ref-7d16588283663bfc"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-riwi",
+      "kind": "site",
+      "name": "里维洞穴",
+      "summary": "炉址木炭把最早可靠的人类活动约束在4.64万至4.46万校正年前。\n\nHearth charcoal places the earliest secure activity at 46.4–44.6 cal ka BP.",
+      "body": "Wood 等对SU12顶部炉址的木炭做放射性碳测年。贝叶斯模型将炉址开始形成约束在46.4–44.6千校正年前（95.4%概率）。石英单颗粒光释光模型另将SU12开始沉积约束在50.9–46.0千年前。两个结果分别对应燃烧活动和沉积起点。炉址下方也发现了石器，但现有证据无法区分更早的活动与表面起伏或踩踏导致的深度差异。\n\nWood and colleagues radiocarbon-dated charcoal from the hearth at the top of SU12. The Bayesian model places the onset of hearth formation at 46.4–44.6 cal ka BP (95.4% probability). A separate single-grain quartz OSL model places the onset of SU12 deposition at 50.9–46.0 ka. These estimates concern burning and sedimentation respectively. Some artefacts lie below the hearth, where the evidence cannot distinguish earlier activity from depth differences caused by surface relief or trampling.",
+      "older": 46400,
+      "younger": 44600,
+      "dateNote": "炉址木炭把最早可靠的人类活动约束在4.64万至4.46万校正年前。 / Hearth charcoal places the earliest secure activity at 46.4–44.6 cal ka BP.",
+      "regions": [
+        "西澳大利亚州 · 金伯利中南部"
+      ],
+      "aliases": [
+        "Riwi",
+        "Riwi Cave"
+      ],
+      "sourceIds": [
+        "ref-2279df15a94cd9f0"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:22:39.26084+00:00",
+      "places": []
+    },
+    {
+      "id": "site-tianyuan-cave",
+      "kind": "site",
+      "name": "田园洞",
+      "summary": "第三层出土的一具早期现代人部分骨架有直接测年。\n\nA partial skeleton of an early modern human from layer III has a direct radiocarbon date.",
+      "body": "2003 年出土的田园 1 号包括下颌骨和多块肢骨。一块人股骨的测年结果为 34,430 ± 510 放射性碳年前，原论文折合约 4.2 万至 3.9 万校正年前。这个区间锚定该个体的年代，洞内其他遗存及华北现代人最早到达时间需要各自的证据。\n\nTianyuan 1, recovered in 2003, includes a mandible and several limb bones. A sample from one human femur yielded 34,430 ± 510 radiocarbon years BP, corresponding to about 42–39 ka cal BP in the original publication. This interval anchors the age of the individual. Other cave finds and the first arrival of modern humans in northern China require independent evidence.",
+      "older": 42000,
+      "younger": 39000,
+      "dateNote": "人股骨直接放射性碳测年，按原论文校正约 4.2 万至 3.9 万年前。 / Direct femur radiocarbon age, approximately 42–39 ka cal BP in the original study.",
+      "regions": [
+        "中国",
+        "北京房山"
+      ],
+      "aliases": [
+        "Tianyuan Cave",
+        "Tianyuan Cave, Zhoukoudian"
+      ],
+      "sourceIds": [
+        "ref-45edece45cc41aff",
+        "ref-94102020f399ed14"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T03:47:05.192443+00:00",
+      "places": [
+        {
+          "label": "田园洞 / Tianyuan Cave",
+          "lat": 39.657777777777774,
+          "lon": 115.87138888888889,
+          "coordinateType": "modern",
+          "older": 42000,
+          "younger": 39000,
+          "dated": true,
+          "dateNote": "人股骨直接放射性碳测年，按原论文校正约 4.2 万至 3.9 万年前。 / Direct femur radiocarbon age, approximately 42–39 ka cal BP in the original study.",
+          "locationNote": "Trinkaus 与 Shang（2008）引言所列洞穴参考点，原文报至 1 角秒，实测误差未给出。 / Cave reference point in Trinkaus and Shang (2008), Introduction, reported to one arcsecond, with accuracy unspecified.",
+          "sourceIds": [
+            "ref-45edece45cc41aff",
+            "ref-94102020f399ed14"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-coopers-ferry",
+      "kind": "site",
+      "name": "库珀渡口遗址",
+      "summary": "爱达荷州早期人类活动的模型起始年代约为距今16560至15280年。\n\nThe modeled onset of occupation in Idaho is 16,560–15,280 calibrated years BP.",
+      "body": "遗址位于萨蒙河与岩溪汇合处。2019年研究以地层中的木炭和骨骼放射性碳测年及贝叶斯模型估计最早活动的起始时间；石器本身并未直接测年。2022年另一发掘区的带柄尖状器组合被估计约为距今15785年。起始时间区间不是连续居住期，也不能单凭工具形态确定迁徙路线。\n\nThe site lies at the confluence of Rock Creek and the Salmon River. A 2019 study modeled the beginning of early occupation using radiocarbon ages on charcoal and bone in their stratigraphic context; the stone artifacts themselves were not directly dated. A separate excavation yielded stemmed points dated as an assemblage to approximately 15,785 cal BP in a 2022 study. The onset interval is not a continuous occupation period, and tool form alone cannot establish a migration route.",
+      "older": 16560,
+      "younger": 15280,
+      "dateNote": "最早活动开始的模型区间：16560–15280 cal BP，BP以1950年为基准。",
+      "regions": [
+        "美国爱达荷州"
+      ],
+      "aliases": [
+        "Cooper's Ferry",
+        "Nipéhe"
+      ],
+      "sourceIds": [
+        "ref-9b0df86f5aa68229",
+        "ref-4c7d933aa49bce43",
+        "ref-f863bdd871aea519"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:22:39.26084+00:00",
+      "places": [
+        {
+          "label": "库珀渡口遗址 / Cooper's Ferry",
+          "lat": 45.906,
+          "lon": -116.396,
+          "coordinateType": "modern",
+          "older": 16560,
+          "younger": 15280,
+          "dated": true,
+          "dateNote": "最早活动开始的模型区间：16560–15280 cal BP，BP以1950年为基准。",
+          "locationNote": "区域参考点，与公开地图标记相距约70米，未定位探方。 / Regional reference, roughly 70 m from the public map marker. No excavation unit is located.",
+          "sourceIds": [
+            "ref-9b0df86f5aa68229",
+            "ref-4c7d933aa49bce43",
+            "ref-f863bdd871aea519"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-page-ladson",
+      "kind": "site",
+      "name": "佩奇－拉德森遗址",
+      "summary": "佛罗里达州河底天坑保存了约距今14550年的石器与乳齿象遗存。\n\nA submerged Florida sinkhole preserves stone artifacts and mastodon remains dating to about 14,550 calibrated years BP.",
+      "body": "阿西拉河的天坑现已淹没，晚更新世时活动地点位于池塘旁。研究以71个放射性碳年龄和地层关系建立年代框架；一枚石片附近的木材测年约为14550 cal BP。石器和带改造痕迹的乳齿象遗存支持当时人类活动与动物利用，但不能确定动物是被猎杀还是被人类利用其尸体。该日期是活动层的近似年龄，并非石器直接测年。\n\nThe sinkhole in the Aucilla River is now submerged; during the late Pleistocene the occupation surface lay beside a pond. Seventy-one radiocarbon ages and stratigraphy provide the chronology, including wood near a flake dated to about 14,550 cal BP. Stone artifacts and modified mastodon remains support human activity and use of the animal, but do not establish whether it was hunted or scavenged. The age approximates the occupation layer rather than directly dating stone.",
+      "older": 14550,
+      "younger": 14550,
+      "dateNote": "约14550 cal BP；近似活动层年代，不表示误差为零。",
+      "regions": [
+        "美国佛罗里达州"
+      ],
+      "aliases": [
+        "Page-Ladson",
+        "Page Ladson site"
+      ],
+      "sourceIds": [
+        "ref-f4395b7fcd914b13",
+        "ref-f73a4135e0c28cb1"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:22:39.26084+00:00",
+      "places": [
+        {
+          "label": "佩奇－拉德森遗址 / Page-Ladson",
+          "lat": 30.17,
+          "lon": -83.95778,
+          "coordinateType": "modern",
+          "older": 14550,
+          "younger": 14550,
+          "dated": true,
+          "dateNote": "约14550 cal BP；近似活动层年代，不表示误差为零。",
+          "locationNote": "奥西拉河遗址概略位置，未定位水下探方。 / Approximate Aucilla River locality. This point does not locate the underwater excavation.",
+          "sourceIds": [
+            "ref-f4395b7fcd914b13",
+            "ref-f73a4135e0c28cb1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-paisley-caves",
+      "kind": "site",
+      "name": "佩斯利洞穴",
+      "summary": "俄勒冈州洞穴中的粪化石提供约距今14300年人类活动的证据。\n\nCoprolites from Oregon provide evidence of human presence by approximately 14,300 calibrated years BP.",
+      "body": "研究者对粪化石中的可识别材料进行加速器质谱放射性碳测年，并检出人类线粒体DNA；约14300 cal BP是早期活动的近似时间，不是整个洞穴使用期。2020年粪便脂质生物标志物研究支持部分前克洛维粪化石的人类来源，同时指出DNA可能受到沉积过程和污染影响。不同样品、校准方法和来源鉴定不能混为同一精确日期。\n\nResearchers used accelerator mass spectrometry to date identifiable material in coprolites and recovered human mitochondrial DNA. About 14,300 cal BP is an approximate date for early presence, not the duration of cave use. A 2020 fecal lipid biomarker study supported a human origin for some pre-Clovis coprolites while highlighting DNA movement and contamination concerns. Different samples, calibrations, and source identifications should not be treated as one precise date.",
+      "older": 14300,
+      "younger": 14300,
+      "dateNote": "早期活动约14300 cal BP；此处为近似点估计，不表示测年误差为零。",
+      "regions": [
+        "美国俄勒冈州"
+      ],
+      "aliases": [
+        "Paisley Caves",
+        "Paisley Five Mile Point Caves"
+      ],
+      "sourceIds": [
+        "ref-e46bfe8965cd8939",
+        "ref-321eab0351143a0a"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:22:39.26084+00:00",
+      "places": []
+    },
+    {
+      "id": "site-maludong",
+      "kind": "site",
+      "name": "马鹿洞",
+      "summary": "蒙自马鹿洞的人骨出自晚更新世末期洞穴堆积。\n\nHuman remains at Maludong, near Mengzi, come from deposits at the end of the Late Pleistocene.",
+      "body": "发掘者用燃烧遗迹的木炭进行加速器质谱放射性碳测年，将含人骨的第 7 至 5 单元约束在 14.3 ± 0.3 至 13.5 ± 0.1 千年前。该区间来自共层木炭。2022 年研究据 MLDG 1704 颅盖骨的序列提出其属于现代人。后续复核发现序列错误率异常并有现代人污染信号，精细亲缘及迁徙推断仍待独立数据检验。\n\nAccelerator mass spectrometry radiocarbon dates on charcoal, including material from combustion features, bracket human-bearing units 7 to 5 at approximately 14.3 ± 0.3 to 13.5 ± 0.1 ka. The age range comes from associated charcoal. A 2022 study interpreted sequences from the MLDG 1704 skullcap as belonging to a modern human. A later reanalysis found anomalous error rates and evidence of modern human contamination, leaving detailed ancestry and migration inferences in need of independent data.",
+      "older": 14300,
+      "younger": 13500,
+      "dateNote": "含人骨堆积的木炭校正测年约 1.43 万至 1.35 万年前。 / Calibrated charcoal ages place the human-bearing deposits at about 14.3–13.5 ka.",
+      "regions": [
+        "中国",
+        "云南蒙自"
+      ],
+      "aliases": [
+        "Maludong",
+        "Red Deer Cave"
+      ],
+      "sourceIds": [
+        "ref-f634ccf463d5a245",
+        "ref-fad5a80cf06fd587",
+        "ref-75fba5f8a16386b2",
+        "ref-11a6c9596efe1983"
+      ],
+      "series": [],
+      "updatedAt": "2026-12-17T04:21:04.292512+00:00",
+      "places": [
+        {
+          "label": "马鹿洞 / Maludong",
+          "lat": 23.333333333333332,
+          "lon": 103.4,
+          "coordinateType": "modern",
+          "older": 14300,
+          "younger": 13500,
+          "dated": true,
+          "dateNote": "含人骨堆积的木炭校正测年约 1.43 万至 1.35 万年前。 / Calibrated charcoal ages place the human-bearing deposits at about 14.3–13.5 ka.",
+          "locationNote": "马鹿洞参考点，原文报至 1 角分；测量误差未说明，不能定位具体探方。 / Maludong cave reference point, published to one arcminute; survey accuracy unspecified and unsuitable for locating an individual trench.",
+          "sourceIds": [
+            "ref-f634ccf463d5a245",
+            "ref-fad5a80cf06fd587",
+            "ref-75fba5f8a16386b2",
+            "ref-11a6c9596efe1983"
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "ref-dc90f3fc55cb6f4b",
+      "title": "Harmand et al. (2015), Nature 521, 310–315. Abstract and replication experiments.",
+      "publisher": "Harmand et al. (2015), Nature 521, 310–315. Abstract and replication experiments.",
+      "url": "https://doi.org/10.1038/nature14464",
+      "accessed": "",
+      "locator": "",
+      "citation": "Harmand et al. (2015), Nature 521, 310–315. Abstract and replication experiments."
+    },
+    {
+      "id": "ref-3bad43875fc2533f",
+      "title": "Harmand et al. (2015), Nature 521, 310–315. doi:10.1038/nature14464.",
+      "publisher": "Harmand et al. (2015), Nature 521, 310–315. doi:10.1038/nature14464.",
+      "url": "https://soniaharmand.com/wp-content/uploads/2020/08/harmand-et-al_2015.pdf#page=9",
+      "accessed": "",
+      "locator": "",
+      "citation": "Harmand et al. (2015), Nature 521, 310–315. doi:10.1038/nature14464."
+    },
+    {
+      "id": "ref-7654f70a128157c9",
+      "title": "Plummer et al. (2023), Science 379, 561–566. Abstract.",
+      "publisher": "Plummer et al. (2023), Science 379, 561–566. Abstract.",
+      "url": "https://doi.org/10.1126/science.abo7452",
+      "accessed": "",
+      "locator": "",
+      "citation": "Plummer et al. (2023), Science 379, 561–566. Abstract."
+    },
+    {
+      "id": "ref-621674b8b994d97e",
+      "title": "Plummer et al. (2023), Science 379, 561–566. doi:10.1126/science.abo7452.",
+      "publisher": "Plummer et al. (2023), Science 379, 561–566. doi:10.1126/science.abo7452.",
+      "url": "https://researchonline.ljmu.ac.uk/18616/1/Plummer%20et%20al.%20article%20Final%20combined.pdf#page=37",
+      "accessed": "",
+      "locator": "",
+      "citation": "Plummer et al. (2023), Science 379, 561–566. doi:10.1126/science.abo7452."
+    },
+    {
+      "id": "ref-e3b6946df3d3cc46",
+      "title": "Semaw et al. (1997), Nature 385, 333–336. Abstract.",
+      "publisher": "Semaw et al. (1997), Nature 385, 333–336. Abstract.",
+      "url": "https://doi.org/10.1038/385333a0",
+      "accessed": "",
+      "locator": "",
+      "citation": "Semaw et al. (1997), Nature 385, 333–336. Abstract."
+    },
+    {
+      "id": "ref-51de575e47e9e3fb",
+      "title": "Kandel et al. (2023), PLOS ONE 18, e0289513, doi:10.1371/journal.pone.0289513 (ROAD data); Semaw (2000), Journal of Archaeological Science 27, 1197–1214.",
+      "publisher": "Kandel et al. (2023), PLOS ONE 18, e0289513, doi:10.1371/journal.pone.0289513 (ROAD data); Semaw (2000), Journal of Archaeological Science 27, 1197–1214.",
+      "url": "https://www.roceeh.uni-tuebingen.de/api/Africa-localities-lithics-hominins-paleofauna-120ka-1800ka.php",
+      "accessed": "",
+      "locator": "",
+      "citation": "Kandel et al. (2023), PLOS ONE 18, e0289513, doi:10.1371/journal.pone.0289513 (ROAD data); Semaw (2000), Journal of Archaeological Science 27, 1197–1214."
+    },
+    {
+      "id": "ref-2d4d9862454b77c5",
+      "title": "Ferring et al. (2011). Earliest human occupations at Dmanisi (Georgian Caucasus) dated to 1.85–1.78 Ma. PNAS. Abstract and stratigraphy of M5.",
+      "publisher": "Ferring et al. (2011). Earliest human occupations at Dmanisi (Georgian Caucasus) dated to 1.85–1.78 Ma. PNAS. Abstract and stratigraphy of M5.",
+      "url": "https://doi.org/10.1073/pnas.1106638108",
+      "accessed": "",
+      "locator": "",
+      "citation": "Ferring et al. (2011). Earliest human occupations at Dmanisi (Georgian Caucasus) dated to 1.85–1.78 Ma. PNAS. Abstract and stratigraphy of M5."
+    },
+    {
+      "id": "ref-a016b305e3ec0963",
+      "title": "Getty TGN 8711871, Dmanisi Hominid Archaeological Site, decimal coordinates.",
+      "publisher": "Getty TGN 8711871, Dmanisi Hominid Archaeological Site, decimal coordinates.",
+      "url": "https://www.getty.edu/vow/TGNFullDisplay?english=Y&find=2024822&nation=&place=&subjectid=8711871",
+      "accessed": "",
+      "locator": "",
+      "citation": "Getty TGN 8711871, Dmanisi Hominid Archaeological Site, decimal coordinates."
+    },
+    {
+      "id": "ref-8c2fb696f3ed03de",
+      "title": "Lepre et al. (2011), Nature 477, 82–85. Abstract.",
+      "publisher": "Lepre et al. (2011), Nature 477, 82–85. Abstract.",
+      "url": "https://doi.org/10.1038/nature10372",
+      "accessed": "",
+      "locator": "",
+      "citation": "Lepre et al. (2011), Nature 477, 82–85. Abstract."
+    },
+    {
+      "id": "ref-01d9a8c907bc6871",
+      "title": "Harmand, Roche & Lewis (2023), Kokiselei 4, West Turkana, Kenya, Handbook of Pleistocene Archaeology of Africa, 595–606. doi:10.1007/978-3-031-20290-2_37.",
+      "publisher": "Harmand, Roche & Lewis (2023), Kokiselei 4, West Turkana, Kenya, Handbook of Pleistocene Archaeology of Africa, 595–606. doi:10.1007/978-3-031-20290-2_37.",
+      "url": "https://www.researchgate.net/publication/373207539_Kokiselei_4_West_Turkana_Kenya",
+      "accessed": "",
+      "locator": "",
+      "citation": "Harmand, Roche & Lewis (2023), Kokiselei 4, West Turkana, Kenya, Handbook of Pleistocene Archaeology of Africa, 595–606. doi:10.1007/978-3-031-20290-2_37."
+    },
+    {
+      "id": "ref-9ec0f83480ef9a57",
+      "title": "Falgueres et al. (1999), Earliest humans in Europe: The age of TD6 Gran Dolina, Atapuerca, Spain, Journal of Human Evolution 37:343–352, abstract.",
+      "publisher": "Falgueres et al. (1999), Earliest humans in Europe: The age of TD6 Gran Dolina, Atapuerca, Spain, Journal of Human Evolution 37:343–352, abstract.",
+      "url": "https://doi.org/10.1006/jhev.1999.0326",
+      "accessed": "",
+      "locator": "",
+      "citation": "Falgueres et al. (1999), Earliest humans in Europe: The age of TD6 Gran Dolina, Atapuerca, Spain, Journal of Human Evolution 37:343–352, abstract."
+    },
+    {
+      "id": "ref-96c7492d1cc859c3",
+      "title": "Martinón-Torres et al. (2019), New permanent teeth from Gran Dolina-TD6, Journal of Human Evolution 127:93–117, site and chronology, p. 94.",
+      "publisher": "Martinón-Torres et al. (2019), New permanent teeth from Gran Dolina-TD6, Journal of Human Evolution 127:93–117, site and chronology, p. 94.",
+      "url": "https://doi.org/10.1016/j.jhevol.2018.12.001",
+      "accessed": "",
+      "locator": "",
+      "citation": "Martinón-Torres et al. (2019), New permanent teeth from Gran Dolina-TD6, Journal of Human Evolution 127:93–117, site and chronology, p. 94."
+    },
+    {
+      "id": "ref-68125e87b510d578",
+      "title": "Bermúdez de Castro et al. (1997), A hominid from the Lower Pleistocene of Atapuerca, Spain, Science 276:1392–1395, abstract.",
+      "publisher": "Bermúdez de Castro et al. (1997), A hominid from the Lower Pleistocene of Atapuerca, Spain, Science 276:1392–1395, abstract.",
+      "url": "https://doi.org/10.1126/science.276.5317.1392",
+      "accessed": "",
+      "locator": "",
+      "citation": "Bermúdez de Castro et al. (1997), A hominid from the Lower Pleistocene of Atapuerca, Spain, Science 276:1392–1395, abstract."
+    },
+    {
+      "id": "ref-6b0810ad85df1783",
+      "title": "Campaña et al. (2016), New interpretation of the Gran Dolina-TD6 bearing Homo antecessor deposits through sedimentological analysis, Scientific Reports 6:34799, abstract and sedimentary facies.",
+      "publisher": "Campaña et al. (2016), New interpretation of the Gran Dolina-TD6 bearing Homo antecessor deposits through sedimentological analysis, Scientific Reports 6:34799, abstract and sedimentary facies.",
+      "url": "https://doi.org/10.1038/srep34799",
+      "accessed": "",
+      "locator": "",
+      "citation": "Campaña et al. (2016), New interpretation of the Gran Dolina-TD6 bearing Homo antecessor deposits through sedimentological analysis, Scientific Reports 6:34799, abstract and sedimentary facies."
+    },
+    {
+      "id": "ref-72998c2874509834",
+      "title": "Rodríguez-Gómez et al. (2014), Discontinuity of Human Presence at Atapuerca during the Early Middle Pleistocene, PLOS ONE 9:e101938.",
+      "publisher": "Rodríguez-Gómez et al. (2014), Discontinuity of Human Presence at Atapuerca during the Early Middle Pleistocene, PLOS ONE 9:e101938.",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0101938",
+      "accessed": "",
+      "locator": "",
+      "citation": "Rodríguez-Gómez et al. (2014), Discontinuity of Human Presence at Atapuerca during the Early Middle Pleistocene, PLOS ONE 9:e101938."
+    },
+    {
+      "id": "ref-84c22a68ec356a2a",
+      "title": "Roberts, Stringer and Parfitt (1994), A hominid tibia from Middle Pleistocene sediments at Boxgrove, UK, Nature 369:311–313, abstract and Fig. 1.",
+      "publisher": "Roberts, Stringer and Parfitt (1994), A hominid tibia from Middle Pleistocene sediments at Boxgrove, UK, Nature 369:311–313, abstract and Fig. 1.",
+      "url": "https://doi.org/10.1038/369311a0",
+      "accessed": "",
+      "locator": "",
+      "citation": "Roberts, Stringer and Parfitt (1994), A hominid tibia from Middle Pleistocene sediments at Boxgrove, UK, Nature 369:311–313, abstract and Fig. 1."
+    },
+    {
+      "id": "ref-aa2420964f726217",
+      "title": "Lockey et al. (2022), Comparing the Boxgrove and Atapuerca (Sima de los Huesos) human fossils: Do they represent distinct paleodemes?, Journal of Human Evolution 172:103253, abstract.",
+      "publisher": "Lockey et al. (2022), Comparing the Boxgrove and Atapuerca (Sima de los Huesos) human fossils: Do they represent distinct paleodemes?, Journal of Human Evolution 172:103253, abstract.",
+      "url": "https://doi.org/10.1016/j.jhevol.2022.103253",
+      "accessed": "",
+      "locator": "",
+      "citation": "Lockey et al. (2022), Comparing the Boxgrove and Atapuerca (Sima de los Huesos) human fossils: Do they represent distinct paleodemes?, Journal of Human Evolution 172:103253, abstract."
+    },
+    {
+      "id": "ref-28db4c07c623ba05",
+      "title": "Ruddy, M. (2011), The Western Palaearctic evolution of the water vole Arvicola, PhD thesis, Royal Holloway, University of London.",
+      "publisher": "Ruddy, M. (2011), The Western Palaearctic evolution of the water vole Arvicola, PhD thesis, Royal Holloway, University of London.",
+      "url": "https://pure.royalholloway.ac.uk/files/3701460/2011ruddymphd.pdf#page=95",
+      "accessed": "",
+      "locator": "",
+      "citation": "Ruddy, M. (2011), The Western Palaearctic evolution of the water vole Arvicola, PhD thesis, Royal Holloway, University of London."
+    },
+    {
+      "id": "ref-f948bb53ad8b5587",
+      "title": "Demuro et al. (2019), New bracketing luminescence ages constrain the Sima de los Huesos hominin fossils to MIS 12, Journal of Human Evolution 131:76–95, abstract and age model.",
+      "publisher": "Demuro et al. (2019), New bracketing luminescence ages constrain the Sima de los Huesos hominin fossils to MIS 12, Journal of Human Evolution 131:76–95, abstract and age model.",
+      "url": "https://doi.org/10.1016/j.jhevol.2018.12.003",
+      "accessed": "",
+      "locator": "",
+      "citation": "Demuro et al. (2019), New bracketing luminescence ages constrain the Sima de los Huesos hominin fossils to MIS 12, Journal of Human Evolution 131:76–95, abstract and age model."
+    },
+    {
+      "id": "ref-012aee11b71cdf62",
+      "title": "Meyer et al. (2016), Nuclear DNA sequences from the Middle Pleistocene Sima de los Huesos hominins, Nature 531:504–507, abstract.",
+      "publisher": "Meyer et al. (2016), Nuclear DNA sequences from the Middle Pleistocene Sima de los Huesos hominins, Nature 531:504–507, abstract.",
+      "url": "https://doi.org/10.1038/nature17405",
+      "accessed": "",
+      "locator": "",
+      "citation": "Meyer et al. (2016), Nuclear DNA sequences from the Middle Pleistocene Sima de los Huesos hominins, Nature 531:504–507, abstract."
+    },
+    {
+      "id": "ref-6eb5e908256cbc61",
+      "title": "Jacobs et al. (2019), Nature 565, 594–599, abstract and Figs. 3–4 (optical chronology).",
+      "publisher": "Jacobs et al. (2019), Nature 565, 594–599, abstract and Figs. 3–4 (optical chronology).",
+      "url": "https://doi.org/10.1038/s41586-018-0843-2",
+      "accessed": "",
+      "locator": "",
+      "citation": "Jacobs et al. (2019), Nature 565, 594–599, abstract and Figs. 3–4 (optical chronology)."
+    },
+    {
+      "id": "ref-b6b1ec3beb7b3c6d",
+      "title": "Jacobs et al. (2025), Nature Communications 16, 4738, Fig. 8 and Discussion (cross-chamber chronology).",
+      "publisher": "Jacobs et al. (2025), Nature Communications 16, 4738, Fig. 8 and Discussion (cross-chamber chronology).",
+      "url": "https://doi.org/10.1038/s41467-025-60140-6",
+      "accessed": "",
+      "locator": "",
+      "citation": "Jacobs et al. (2025), Nature Communications 16, 4738, Fig. 8 and Discussion (cross-chamber chronology)."
+    },
+    {
+      "id": "ref-87df0abe4bf83568",
+      "title": "Morley et al. (2019), Scientific Reports 9, 13785, opening site description and Fig. 1 (coordinates).",
+      "publisher": "Morley et al. (2019), Scientific Reports 9, 13785, opening site description and Fig. 1 (coordinates).",
+      "url": "https://doi.org/10.1038/s41598-019-49930-3",
+      "accessed": "",
+      "locator": "",
+      "citation": "Morley et al. (2019), Scientific Reports 9, 13785, opening site description and Fig. 1 (coordinates)."
+    },
+    {
+      "id": "ref-4b2ca8f0bac843fd",
+      "title": "Hershkovitz et al. (2018). The earliest modern humans outside Africa. Science. Abstract.",
+      "publisher": "Hershkovitz et al. (2018). The earliest modern humans outside Africa. Science. Abstract.",
+      "url": "https://doi.org/10.1126/science.aap8369",
+      "accessed": "",
+      "locator": "",
+      "citation": "Hershkovitz et al. (2018). The earliest modern humans outside Africa. Science. Abstract."
+    },
+    {
+      "id": "ref-c04fdd7e2770ddf5",
+      "title": "PaleoAnthropology (2012), p. 203, Misliya Cave location and Fig. 1.",
+      "publisher": "PaleoAnthropology (2012), p. 203, Misliya Cave location and Fig. 1.",
+      "url": "https://paleoanthro.org/static/journal/content/PA20120202.pdf#page=2",
+      "accessed": "",
+      "locator": "",
+      "citation": "PaleoAnthropology (2012), p. 203, Misliya Cave location and Fig. 1."
+    },
+    {
+      "id": "ref-6140fca6851b53e1",
+      "title": "Marean et al. (2007), Early human use of marine resources and pigment in South Africa during the Middle Pleistocene, Nature 449, site description, stratigraphy and Table 1.",
+      "publisher": "Marean et al. (2007), Early human use of marine resources and pigment in South Africa during the Middle Pleistocene, Nature 449, site description, stratigraphy and Table 1.",
+      "url": "https://doi.org/10.1038/nature06204",
+      "accessed": "",
+      "locator": "",
+      "citation": "Marean et al. (2007), Early human use of marine resources and pigment in South Africa during the Middle Pleistocene, Nature 449, site description, stratigraphy and Table 1."
+    },
+    {
+      "id": "ref-0a6c22ed35a44611",
+      "title": "Marean et al. (2010), The stratigraphy of the Middle Stone Age sediments at Pinnacle Point Cave 13B, Journal of Human Evolution 59:234–255, abstract.",
+      "publisher": "Marean et al. (2010), The stratigraphy of the Middle Stone Age sediments at Pinnacle Point Cave 13B, Journal of Human Evolution 59:234–255, abstract.",
+      "url": "https://doi.org/10.1016/j.jhevol.2010.07.007",
+      "accessed": "",
+      "locator": "",
+      "citation": "Marean et al. (2010), The stratigraphy of the Middle Stone Age sediments at Pinnacle Point Cave 13B, Journal of Human Evolution 59:234–255, abstract."
+    },
+    {
+      "id": "ref-8573ae6df3986ecd",
+      "title": "Henshilwood et al. (2002), Emergence of Modern Human Behavior: Middle Stone Age Engravings from South Africa, Science 295:1278–1280, abstract, Fig. 1 and dating discussion p. 1279.",
+      "publisher": "Henshilwood et al. (2002), Emergence of Modern Human Behavior: Middle Stone Age Engravings from South Africa, Science 295:1278–1280, abstract, Fig. 1 and dating discussion p. 1279.",
+      "url": "https://doi.org/10.1126/science.1067575",
+      "accessed": "",
+      "locator": "",
+      "citation": "Henshilwood et al. (2002), Emergence of Modern Human Behavior: Middle Stone Age Engravings from South Africa, Science 295:1278–1280, abstract, Fig. 1 and dating discussion p. 1279."
+    },
+    {
+      "id": "ref-d9804789e0e1ffea",
+      "title": "Henshilwood, d'Errico & Watts (2009), Engraved ochres from the Middle Stone Age levels at Blombos Cave, Journal of Human Evolution, abstract.",
+      "publisher": "Henshilwood, d'Errico & Watts (2009), Engraved ochres from the Middle Stone Age levels at Blombos Cave, Journal of Human Evolution, abstract.",
+      "url": "https://doi.org/10.1016/j.jhevol.2009.01.005",
+      "accessed": "",
+      "locator": "",
+      "citation": "Henshilwood, d'Errico & Watts (2009), Engraved ochres from the Middle Stone Age levels at Blombos Cave, Journal of Human Evolution, abstract."
+    },
+    {
+      "id": "ref-ff9b1ef74ef7ad20",
+      "title": "Henshilwood et al. (2001), Journal of Archaeological Science 28, 421–448. doi:10.1006/jasc.2000.0638.",
+      "publisher": "Henshilwood et al. (2001), Journal of Archaeological Science 28, 421–448. doi:10.1006/jasc.2000.0638.",
+      "url": "https://in-africa.org/wp-content/uploads/2012/12/Henshilwood-et-al-2001-JAS-Blombos.pdf#page=3",
+      "accessed": "",
+      "locator": "",
+      "citation": "Henshilwood et al. (2001), Journal of Archaeological Science 28, 421–448. doi:10.1006/jasc.2000.0638."
+    },
+    {
+      "id": "ref-1dea6a42660f3441",
+      "title": "Freidline et al. (2023). Early presence of Homo sapiens in Southeast Asia by 86–68 kyr at Tam Pà Ling, Northern Laos. Nature Communications 14, 3193. Abstract.",
+      "publisher": "Freidline et al. (2023). Early presence of Homo sapiens in Southeast Asia by 86–68 kyr at Tam Pà Ling, Northern Laos. Nature Communications 14, 3193. Abstract.",
+      "url": "https://doi.org/10.1038/s41467-023-38715-y",
+      "accessed": "",
+      "locator": "",
+      "citation": "Freidline et al. (2023). Early presence of Homo sapiens in Southeast Asia by 86–68 kyr at Tam Pà Ling, Northern Laos. Nature Communications 14, 3193. Abstract."
+    },
+    {
+      "id": "ref-4f0faaad941d0e22",
+      "title": "Demeter et al. (2015). Early Modern Humans and Morphological Variation in Southeast Asia. Site description and Fig. 1.",
+      "publisher": "Demeter et al. (2015). Early Modern Humans and Morphological Variation in Southeast Asia. Site description and Fig. 1.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4388508/",
+      "accessed": "",
+      "locator": "",
+      "citation": "Demeter et al. (2015). Early Modern Humans and Morphological Variation in Southeast Asia. Site description and Fig. 1."
+    },
+    {
+      "id": "ref-c7d19e1b6944b48a",
+      "title": "Wadley et al. (2011), Middle Stone Age Bedding Construction and Settlement Patterns at Sibudu, South Africa, Science 334:1388–1391, pp. 1388–1390, Figs. 1–2 and supplementary Table S1.",
+      "publisher": "Wadley et al. (2011), Middle Stone Age Bedding Construction and Settlement Patterns at Sibudu, South Africa, Science 334:1388–1391, pp. 1388–1390, Figs. 1–2 and supplementary Table S1.",
+      "url": "https://doi.org/10.1126/science.1213317",
+      "accessed": "",
+      "locator": "",
+      "citation": "Wadley et al. (2011), Middle Stone Age Bedding Construction and Settlement Patterns at Sibudu, South Africa, Science 334:1388–1391, pp. 1388–1390, Figs. 1–2 and supplementary Table S1."
+    },
+    {
+      "id": "ref-a40f5257fe8a11ec",
+      "title": "Zwane & Bamford (2021), Quaternary International. doi:10.1016/j.quaint.2020.10.026.",
+      "publisher": "Zwane & Bamford (2021), Quaternary International. doi:10.1016/j.quaint.2020.10.026.",
+      "url": "https://www.sciencedirect.com/science/article/pii/S1040618220306522",
+      "accessed": "",
+      "locator": "",
+      "citation": "Zwane & Bamford (2021), Quaternary International. doi:10.1016/j.quaint.2020.10.026."
+    },
+    {
+      "id": "ref-8803132b2680114d",
+      "title": "Clarkson et al. (2017). Human occupation of northern Australia by 65,000 years ago. Nature 547, 306–310. pp. 306, 309 and Supplementary Table 11.",
+      "publisher": "Clarkson et al. (2017). Human occupation of northern Australia by 65,000 years ago. Nature 547, 306–310. pp. 306, 309 and Supplementary Table 11.",
+      "url": "https://faculty.washington.edu/bmarwick/PDFs/Clarkson_Jacobs_Marwick_2017.pdf",
+      "accessed": "",
+      "locator": "",
+      "citation": "Clarkson et al. (2017). Human occupation of northern Australia by 65,000 years ago. Nature 547, 306–310. pp. 306, 309 and Supplementary Table 11."
+    },
+    {
+      "id": "ref-1f6e2f39b02fbabf",
+      "title": "O’Connell et al. (2018). When did Homo sapiens first reach Southeast Asia and Sahul? PNAS 115, 8482–8490. pp. 8486–8487 and SI Appendix §2.2.",
+      "publisher": "O’Connell et al. (2018). When did Homo sapiens first reach Southeast Asia and Sahul? PNAS 115, 8482–8490. pp. 8486–8487 and SI Appendix §2.2.",
+      "url": "https://doi.org/10.1073/pnas.1808385115",
+      "accessed": "",
+      "locator": "",
+      "citation": "O’Connell et al. (2018). When did Homo sapiens first reach Southeast Asia and Sahul? PNAS 115, 8482–8490. pp. 8486–8487 and SI Appendix §2.2."
+    },
+    {
+      "id": "ref-80d9b3b00d1707ba",
+      "title": "Veth et al. (2017). Early human occupation of a maritime desert, Barrow Island, North-West Australia. Quaternary Science Reviews 168, 19–29. §3.2.2, Figs. 3–4, Appendix Tables A4–A5.",
+      "publisher": "Veth et al. (2017). Early human occupation of a maritime desert, Barrow Island, North-West Australia. Quaternary Science Reviews 168, 19–29. §3.2.2, Figs. 3–4, Appendix Tables A4–A5.",
+      "url": "https://researchonline.jcu.edu.au/48958/15/JCU_veth_etal_2017_qsr_acceptedversion.pdf#page=15",
+      "accessed": "",
+      "locator": "",
+      "citation": "Veth et al. (2017). Early human occupation of a maritime desert, Barrow Island, North-West Australia. Quaternary Science Reviews 168, 19–29. §3.2.2, Figs. 3–4, Appendix Tables A4–A5."
+    },
+    {
+      "id": "ref-4fb5137107d72c2f",
+      "title": "Hamm et al. (2016). Cultural innovation and megafauna interaction in the early settlement of arid Australia. Nature 539, 280–283. pp. 280–281, Fig. 2, Extended Data Fig. 7 and Methods.",
+      "publisher": "Hamm et al. (2016). Cultural innovation and megafauna interaction in the early settlement of arid Australia. Nature 539, 280–283. pp. 280–281, Fig. 2, Extended Data Fig. 7 and Methods.",
+      "url": "https://doi.org/10.1038/nature20125",
+      "accessed": "",
+      "locator": "",
+      "citation": "Hamm et al. (2016). Cultural innovation and megafauna interaction in the early settlement of arid Australia. Nature 539, 280–283. pp. 280–281, Fig. 2, Extended Data Fig. 7 and Methods."
+    },
+    {
+      "id": "ref-fbefab272412b916",
+      "title": "Chen et al. (2019), Nature 569, 409–412, abstract, Fig. 1 and U-series dating Methods.",
+      "publisher": "Chen et al. (2019), Nature 569, 409–412, abstract, Fig. 1 and U-series dating Methods.",
+      "url": "https://doi.org/10.1038/s41586-019-1139-x",
+      "accessed": "",
+      "locator": "",
+      "citation": "Chen et al. (2019), Nature 569, 409–412, abstract, Fig. 1 and U-series dating Methods."
+    },
+    {
+      "id": "ref-8e48dfd3b3b05914",
+      "title": "Zhang et al. (2020), Science 370, 584–587, abstract (sediment mtDNA and age estimates).",
+      "publisher": "Zhang et al. (2020), Science 370, 584–587, abstract (sediment mtDNA and age estimates).",
+      "url": "https://doi.org/10.1126/science.abb6320",
+      "accessed": "",
+      "locator": "",
+      "citation": "Zhang et al. (2020), Science 370, 584–587, abstract (sediment mtDNA and age estimates)."
+    },
+    {
+      "id": "ref-7d16588283663bfc",
+      "title": "Xia et al. (2024), Nature, Fig. 3, Supplementary Table 2.2 and Methods (layer age and site coordinates).",
+      "publisher": "Xia et al. (2024), Nature, Fig. 3, Supplementary Table 2.2 and Methods (layer age and site coordinates).",
+      "url": "https://doi.org/10.1038/s41586-024-07612-9",
+      "accessed": "",
+      "locator": "",
+      "citation": "Xia et al. (2024), Nature, Fig. 3, Supplementary Table 2.2 and Methods (layer age and site coordinates)."
+    },
+    {
+      "id": "ref-2279df15a94cd9f0",
+      "title": "Wood et al. (2016). Towards an Accurate and Precise Chronology for the Colonization of Australia: The Example of Riwi, Kimberley, Western Australia. PLOS ONE 11, e0160123. §4.5, p. 17, radiocarbon Transition 12 mid/12 top and OSL Boundary Start 12.",
+      "publisher": "Wood et al. (2016). Towards an Accurate and Precise Chronology for the Colonization of Australia: The Example of Riwi, Kimberley, Western Australia. PLOS ONE 11, e0160123. §4.5, p. 17, radiocarbon Transition 12 mid/12 top and OSL Boundary Start 12.",
+      "url": "https://doi.org/10.1371/journal.pone.0160123",
+      "accessed": "",
+      "locator": "",
+      "citation": "Wood et al. (2016). Towards an Accurate and Precise Chronology for the Colonization of Australia: The Example of Riwi, Kimberley, Western Australia. PLOS ONE 11, e0160123. §4.5, p. 17, radiocarbon Transition 12 mid/12 top and OSL Boundary Start 12."
+    },
+    {
+      "id": "ref-45edece45cc41aff",
+      "title": "Shang et al. (2007), PNAS 104, 6573–6578, Table 1 and Results (femur date and calibration).",
+      "publisher": "Shang et al. (2007), PNAS 104, 6573–6578, Table 1 and Results (femur date and calibration).",
+      "url": "https://doi.org/10.1073/pnas.0702169104",
+      "accessed": "",
+      "locator": "",
+      "citation": "Shang et al. (2007), PNAS 104, 6573–6578, Table 1 and Results (femur date and calibration)."
+    },
+    {
+      "id": "ref-94102020f399ed14",
+      "title": "Trinkaus and Shang (2008), Journal of Archaeological Science, Introduction (cave coordinates).",
+      "publisher": "Trinkaus and Shang (2008), Journal of Archaeological Science, Introduction (cave coordinates).",
+      "url": "https://doi.org/10.1016/j.jas.2007.12.002",
+      "accessed": "",
+      "locator": "",
+      "citation": "Trinkaus and Shang (2008), Journal of Archaeological Science, Introduction (cave coordinates)."
+    },
+    {
+      "id": "ref-9b0df86f5aa68229",
+      "title": "Davis et al. (2019), Science 365:891–897, abstract and Table 1.",
+      "publisher": "Davis et al. (2019), Science 365:891–897, abstract and Table 1.",
+      "url": "https://doi.org/10.1126/science.aax9830",
+      "accessed": "",
+      "locator": "",
+      "citation": "Davis et al. (2019), Science 365:891–897, abstract and Table 1."
+    },
+    {
+      "id": "ref-4c7d933aa49bce43",
+      "title": "Davis et al. (2022), Science Advances 8:eade1248, abstract.",
+      "publisher": "Davis et al. (2022), Science Advances 8:eade1248, abstract.",
+      "url": "https://doi.org/10.1126/sciadv.ade1248",
+      "accessed": "",
+      "locator": "",
+      "citation": "Davis et al. (2022), Science Advances 8:eade1248, abstract."
+    },
+    {
+      "id": "ref-f863bdd871aea519",
+      "title": "Wikidata Q116148277, P625",
+      "publisher": "Wikidata Q116148277, P625",
+      "url": "https://www.wikidata.org/wiki/Q116148277",
+      "accessed": "",
+      "locator": "",
+      "citation": "Wikidata Q116148277, P625"
+    },
+    {
+      "id": "ref-f4395b7fcd914b13",
+      "title": "Halligan et al. (2016), Science Advances 2:e1600375, abstract, Figs. 2–3 and p. 4.",
+      "publisher": "Halligan et al. (2016), Science Advances 2:e1600375, abstract, Figs. 2–3 and p. 4.",
+      "url": "https://doi.org/10.1126/sciadv.1600375",
+      "accessed": "",
+      "locator": "",
+      "citation": "Halligan et al. (2016), Science Advances 2:e1600375, abstract, Figs. 2–3 and p. 4."
+    },
+    {
+      "id": "ref-f73a4135e0c28cb1",
+      "title": "Mindat locality 343962, approximate WGS84 position",
+      "publisher": "Mindat locality 343962, approximate WGS84 position",
+      "url": "https://www.mindat.org/loc-343962.html",
+      "accessed": "",
+      "locator": "",
+      "citation": "Mindat locality 343962, approximate WGS84 position"
+    },
+    {
+      "id": "ref-e46bfe8965cd8939",
+      "title": "Gilbert et al. (2008), Science 320:786–789, abstract and Fig. 2.",
+      "publisher": "Gilbert et al. (2008), Science 320:786–789, abstract and Fig. 2.",
+      "url": "https://doi.org/10.1126/science.1154116",
+      "accessed": "",
+      "locator": "",
+      "citation": "Gilbert et al. (2008), Science 320:786–789, abstract and Fig. 2."
+    },
+    {
+      "id": "ref-321eab0351143a0a",
+      "title": "Shillito et al. (2020), Science Advances 6:eaba6404, abstract and Figs. 2–3.",
+      "publisher": "Shillito et al. (2020), Science Advances 6:eaba6404, abstract and Figs. 2–3.",
+      "url": "https://doi.org/10.1126/sciadv.aba6404",
+      "accessed": "",
+      "locator": "",
+      "citation": "Shillito et al. (2020), Science Advances 6:eaba6404, abstract and Figs. 2–3."
+    },
+    {
+      "id": "ref-f634ccf463d5a245",
+      "title": "Ji et al. (2013), Chinese Science Bulletin 58, 4472–4485, Fig. 2 and p. 4482 (stratigraphic units 7–5 and charcoal dates).",
+      "publisher": "Ji et al. (2013), Chinese Science Bulletin 58, 4472–4485, Fig. 2 and p. 4482 (stratigraphic units 7–5 and charcoal dates).",
+      "url": "https://doi.org/10.1007/s11434-013-6026-5",
+      "accessed": "",
+      "locator": "",
+      "citation": "Ji et al. (2013), Chinese Science Bulletin 58, 4472–4485, Fig. 2 and p. 4482 (stratigraphic units 7–5 and charcoal dates)."
+    },
+    {
+      "id": "ref-fad5a80cf06fd587",
+      "title": "Zhang et al. (2022), Current Biology, Fig. 1 and STAR Methods (MLDG 1704 and context).",
+      "publisher": "Zhang et al. (2022), Current Biology, Fig. 1 and STAR Methods (MLDG 1704 and context).",
+      "url": "https://doi.org/10.1016/j.cub.2022.06.016",
+      "accessed": "",
+      "locator": "",
+      "citation": "Zhang et al. (2022), Current Biology, Fig. 1 and STAR Methods (MLDG 1704 and context)."
+    },
+    {
+      "id": "ref-75fba5f8a16386b2",
+      "title": "Tabin et al. (2025), Current Biology, Fig. 1 and main text (error patterns and contamination estimates).",
+      "publisher": "Tabin et al. (2025), Current Biology, Fig. 1 and main text (error patterns and contamination estimates).",
+      "url": "https://doi.org/10.1016/j.cub.2024.10.012",
+      "accessed": "",
+      "locator": "",
+      "citation": "Tabin et al. (2025), Current Biology, Fig. 1 and main text (error patterns and contamination estimates)."
+    },
+    {
+      "id": "ref-11a6c9596efe1983",
+      "title": "Zhang et al. (2022), A Late Pleistocene human genome from Southwest China, Current Biology, doi:10.1016/j.cub.2022.06.016.",
+      "publisher": "Zhang et al. (2022), A Late Pleistocene human genome from Southwest China, Current Biology, doi:10.1016/j.cub.2022.06.016.",
+      "url": "https://www.courthousenews.com/wp-content/uploads/2022/07/CURBIO18539.pdf#page=18",
+      "accessed": "",
+      "locator": "",
+      "citation": "Zhang et al. (2022), A Late Pleistocene human genome from Southwest China, Current Biology, doi:10.1016/j.cub.2022.06.016."
+    }
+  ],
+  "relations": [
+    {
+      "id": "84",
+      "from": "site-dmanisi",
+      "to": "migration-dmanisi",
+      "type": "associated_with",
+      "explanation": "A 层石器补充了迁徙条目中化石以外的证据。\n\nStratum A adds archaeological evidence to the fossil record discussed in the dispersal entry.",
+      "older": null,
+      "younger": null,
+      "sourceIds": [
+        "ref-2d4d9862454b77c5",
+        "ref-a016b305e3ec0963"
+      ]
+    },
+    {
+      "id": "85",
+      "from": "site-misliya",
+      "to": "migration-misliya",
+      "type": "associated_with",
+      "explanation": "迁徙记录的时间依据来自这件上颌。\n\nThe maxilla anchors the time interval in the dispersal record.",
+      "older": null,
+      "younger": null,
+      "sourceIds": [
+        "ref-4b2ca8f0bac843fd",
+        "ref-c04fdd7e2770ddf5"
+      ]
+    },
+    {
+      "id": "86",
+      "from": "site-tam-pa-ling",
+      "to": "migration-tam-pa-ling",
+      "type": "associated_with",
+      "explanation": "洞穴地层为东南亚早期智人活动提供时间约束。\n\nThe cave sequence constrains early Homo sapiens presence in Southeast Asia.",
+      "older": null,
+      "younger": null,
+      "sourceIds": [
+        "ref-1dea6a42660f3441",
+        "ref-4f0faaad941d0e22"
+      ]
+    },
+    {
+      "id": "94",
+      "from": "site-boodie-cave",
+      "to": "migration-sahul",
+      "type": "associated_with",
+      "explanation": "贝叶斯模型将最早一期活动约束在5.11万至4.62万年前。\n\nA Bayesian model places the earliest phase of activity between 51.1 and 46.2 ka.\n\n该地点为萨胡尔境内的活动证据，进入大陆的路线仍需单独检验。 / This record documents activity within Sahul. Routes of entry require separate evidence.",
+      "older": null,
+      "younger": null,
+      "sourceIds": [
+        "ref-80d9b3b00d1707ba"
+      ]
+    },
+    {
+      "id": "95",
+      "from": "site-coopers-ferry",
+      "to": "migration-americas",
+      "type": "associated_with",
+      "explanation": "爱达荷州早期人类活动的模型起始年代约为距今16560至15280年。\n\nThe modeled onset of occupation in Idaho is 16,560–15,280 calibrated years BP.\n\n遗址年代可与美洲人口史比较，无法据此判定遗留者的遗传谱系。 / The archaeological age provides a comparison for population history. It does not identify genetic ancestry.",
+      "older": null,
+      "younger": null,
+      "sourceIds": [
+        "ref-9b0df86f5aa68229",
+        "ref-4c7d933aa49bce43",
+        "ref-f863bdd871aea519"
+      ]
+    },
+    {
+      "id": "96",
+      "from": "site-madjedbebe",
+      "to": "migration-sahul",
+      "type": "associated_with",
+      "explanation": "第2期最早密集遗物层的建模起始值约为6.5万年前，地层解释仍有争议。\n\nThe earliest dense artefact layer has a modelled onset around 65 ka, with a disputed stratigraphic interpretation.\n\n该地点为萨胡尔境内的活动证据，进入大陆的路线仍需单独检验。 / This record documents activity within Sahul. Routes of entry require separate evidence.",
+      "older": null,
+      "younger": null,
+      "sourceIds": [
+        "ref-8803132b2680114d",
+        "ref-1f6e2f39b02fbabf"
+      ]
+    },
+    {
+      "id": "97",
+      "from": "site-page-ladson",
+      "to": "migration-americas",
+      "type": "associated_with",
+      "explanation": "佛罗里达州河底天坑保存了约距今14550年的石器与乳齿象遗存。\n\nA submerged Florida sinkhole preserves stone artifacts and mastodon remains dating to about 14,550 calibrated years BP.\n\n遗址年代可与美洲人口史比较，无法据此判定遗留者的遗传谱系。 / The archaeological age provides a comparison for population history. It does not identify genetic ancestry.",
+      "older": null,
+      "younger": null,
+      "sourceIds": [
+        "ref-f4395b7fcd914b13",
+        "ref-f73a4135e0c28cb1"
+      ]
+    },
+    {
+      "id": "98",
+      "from": "site-paisley-caves",
+      "to": "migration-americas",
+      "type": "associated_with",
+      "explanation": "俄勒冈州洞穴中的粪化石提供约距今14300年人类活动的证据。\n\nCoprolites from Oregon provide evidence of human presence by approximately 14,300 calibrated years BP.\n\n遗址年代可与美洲人口史比较，无法据此判定遗留者的遗传谱系。 / The archaeological age provides a comparison for population history. It does not identify genetic ancestry.",
+      "older": null,
+      "younger": null,
+      "sourceIds": [
+        "ref-e46bfe8965cd8939",
+        "ref-321eab0351143a0a"
+      ]
+    },
+    {
+      "id": "99",
+      "from": "site-riwi",
+      "to": "migration-sahul",
+      "type": "associated_with",
+      "explanation": "炉址木炭把最早可靠的人类活动约束在4.64万至4.46万校正年前。\n\nHearth charcoal places the earliest secure activity at 46.4–44.6 cal ka BP.\n\n该地点为萨胡尔境内的活动证据，进入大陆的路线仍需单独检验。 / This record documents activity within Sahul. Routes of entry require separate evidence.",
+      "older": null,
+      "younger": null,
+      "sourceIds": [
+        "ref-2279df15a94cd9f0"
+      ]
+    },
+    {
+      "id": "100",
+      "from": "site-warratyi",
+      "to": "migration-sahul",
+      "type": "associated_with",
+      "explanation": "最下部文化层的鸸鹋蛋壳测得4.92万至4.63万校正年前。\n\nAn emu eggshell from the lowest cultural layer dates to 49.2–46.3 cal ka BP.\n\n该地点为萨胡尔境内的活动证据，进入大陆的路线仍需单独检验。 / This record documents activity within Sahul. Routes of entry require separate evidence.",
+      "older": null,
+      "younger": null,
+      "sourceIds": [
+        "ref-4fb5137107d72c2f"
+      ]
+    }
+  ],
+  "revision": "41739b4ad907c986",
+  "updatedAt": "2026-12-17T04:22:39.26084+00:00"
+}
