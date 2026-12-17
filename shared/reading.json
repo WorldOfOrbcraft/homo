@@ -1,15 +1,15 @@
 {
   "archive": true,
   "asOf": "2026-11-08T13:15:02.843Z",
-  "revision": "partial-059b89db6a57988a1fab",
-  "entities": 1823,
-  "articles": 1823,
+  "revision": "partial-95d96aae8b852dd24837",
+  "entities": 1847,
+  "articles": 1847,
   "index": {
-    "url": "/reading/336292cbc18e5823cef378a2.json.gz",
-    "sha256": "336292cbc18e5823cef378a2722193ca4084192bd621012013f1b60189a1219b",
-    "sourceSha256": "bb0f25d31e06dbd1d4ed702cd007cef3d22863d341900e76d09b4207da35f000",
-    "bytes": 81588,
-    "sourceBytes": 780099
+    "url": "/reading/44e5ff2dc7432185cdc305fd.json.gz",
+    "sha256": "44e5ff2dc7432185cdc305fd3ad185dfd3988eaa0b6cadc111de908d1e9a7ddd",
+    "sourceSha256": "79f32b935440cf123fef987e85c46f2d02a1317ab8911fba4d69eb9e99a5f815",
+    "bytes": 96846,
+    "sourceBytes": 838125
   },
   "layers": {
     "url": "/reading/5e001a71f81cae7c8b81adc7.json.gz",
@@ -19,11 +19,11 @@
     "sourceBytes": 2683
   },
   "directory": {
-    "url": "/reading/6ba0260c12c8f4a0aaebac65.json.gz",
-    "sha256": "6ba0260c12c8f4a0aaebac65b02bd2765458a28a9135892a7469e86dd01d64a1",
-    "sourceSha256": "13d171aed9c511edd4ee4a5af1d7b9d9386f1e9c2a02805cfb36499b85901293",
-    "bytes": 27026,
-    "sourceBytes": 74312
+    "url": "/reading/86d9234edb6dfbda4e29d49a.json.gz",
+    "sha256": "86d9234edb6dfbda4e29d49a77108c926b988a3b53ad1f2484c47f684c7933b3",
+    "sourceSha256": "195a22c411a7628b3f9e1ed14ca4f695b9247501a6adc367edb1cd5c527ed9f7",
+    "bytes": 27372,
+    "sourceBytes": 74827
   },
   "spatial": [],
   "political": []

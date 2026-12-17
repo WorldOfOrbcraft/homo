@@ -33,7 +33,22 @@ if (archive) {
       older:row.older_bp,younger:row.younger_bp,dateNote:'Cliopatria v0.2.1 · 重建年代',regions:[],places:[],aliases:[],
       sourceIds:[source.id],series:[],updatedAt:corpus.version})
   }
+  const additions=json('shared/archive-additions.json')
+  const baseIds=new Set(index.entities.map(e=>e.id))
   const sources=new Map(index.sources.map(s=>[s.id,s]))
+  for(const source of additions.sources){
+    if(!sources.has(source.id)) index.sources.push(source)
+    sources.set(source.id,source)
+  }
+  for(const site of additions.entities){
+    assert(site.kind==='site'&&!baseIds.has(site.id))
+    assert(site.body && site.sourceIds.length)
+    for(const point of site.places) assert(Math.abs(point.lat)<=90&&Math.abs(point.lon)<=180)
+    index.entities.push(site)
+  }
+  index.relations.push(...additions.relations)
+  assert.equal(new Set(index.relations.map(r=>String(r.id))).size,index.relations.length)
+  index.updatedAt=additions.updatedAt
   articles=index.entities.map(entity=>({entity,sources:entity.sourceIds.map(id=>{assert(sources.has(id));return sources.get(id)}),revision:entity.updatedAt}))
   index.entities=index.entities.map(e=>({...e,aliases:e.aliases??[],body:'',series:[]}))
   index.revision='partial-'+hash(JSON.stringify(index)).slice(0,20)
