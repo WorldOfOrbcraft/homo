@@ -49,7 +49,9 @@ export const GeographyLayer=memo(forwardRef<GeographyHandle,Props>(function Geog
  useEffect(()=>{readyCallback.current=onReady;statusCallback.current=status=>{if(!paleoActive)onStatus(status)}},[onReady,onStatus,paleoActive])
  const repaint=()=>{const frame=current.current;if(frame)renderer.current?.draw(frame)}
  useImperativeHandle(ref,()=>({draw:frame=>{current.current=frame;renderer.current?.draw(frame)}}),[])
- useEffect(()=>{try{renderer.current=new TerrainRenderer(canvas.current!);setAvailable(true)}catch{statusCallback.current('地形渲染不可用');readyCallback.current(false)}return()=>{regional.clear();regionalShown.cancel();worker.current?.terminate();demFrames.current?.dispose();demFrames.current=null;renderer.current?.dispose();renderer.current=null;worker.current=null}},[regional,regionalShown])
+ useEffect(()=>{const unavailable=()=>{statusCallback.current('地形渲染不可用');readyCallback.current(false)}
+  // The terrain program links while the first grids load; a program that fails later is reported as a failed creation is.
+  try{const created=new TerrainRenderer(canvas.current!,{deferCompile:true,onFailure:()=>{if(renderer.current!==created)return;renderer.current=null;created.dispose();setAvailable(false);unavailable()}});renderer.current=created;setAvailable(true)}catch{unavailable()}return()=>{regional.clear();regionalShown.cancel();worker.current?.terminate();demFrames.current?.dispose();demFrames.current=null;renderer.current?.dispose();renderer.current=null;worker.current=null}},[regional,regionalShown])
  const gebco=sources.find(s=>s.data.type==='gebco'),dem=sources.find(s=>s.data.type==='copdem'),eligible=enabled&&!paleoActive&&detail&&view.zoom>=9
  useEffect(()=>{
   if(!available)return

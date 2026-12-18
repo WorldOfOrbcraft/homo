@@ -1,2 +1,1 @@
-export function expandSourceLink(value:string):string
-export function compactSourceLink(value:string):string
+export { compactSourceLink, expandSourceLink } from '@dajiaohuang/orbcraft/data/source-link'

@@ -4,6 +4,8 @@ import {useMemo,useRef,useState} from 'react'
 import type {LonLat} from '@dajiaohuang/orbcraft'
 import type {Dispersal} from '@dajiaohuang/orbcraft/content'
 import {X} from 'lucide-react'
+import {PaleoButton} from '@dajiaohuang/orbcraft/react/map-ui'
+import {chooseEpoch} from '@dajiaohuang/orbcraft/paleo/navigation'
 import {formatDistance,lineLength,measurePath,wgs84} from '../shared/measure'
 import {importPoints,placesOnMap,placesToCsv,placesToGpx,placesToKml,type ImportedPoint} from '../shared/placeFiles'
 import {projectionShortName,type ProjectionId} from '../shared/map'
@@ -11,6 +13,7 @@ import {formatAge} from '../shared/time'
 import {drawGuides,type GuideState} from './tools/guides'
 import type {Article,Entity,Source} from '../shared/model'
 import {readArticle} from './reading'
+import {AtlasContext} from './AtlasContext'
 import './MapTools.css'
 
 /** What the map draws over its points for the tools in use; undefined (nothing drawn) while none is. */
@@ -54,6 +57,14 @@ function download(text:string,name:string,type:string){
 }
 
 export function MapTools(props:Props){
+  // The ice-age atlas only models 0 to 80 ka. Older ages open the default 20 ka frame and say so; the map age is untouched.
+  const atlas=chooseEpoch(props.age,{series:['paleomist'],outside:'fallback'})
+  const atlasBase=import.meta.env.VITE_ORBCRAFT_PALEO_BASE || 'https://worldoforbcraft.github.io/packs/paleo/'
+  const atlasWorker=()=>new Worker(new URL('./workers/earthAtlas.worker.ts',import.meta.url),{type:'module'})
+  // The selected record's places that the map shows at this age (placesOnMap's rule), offered before the view centre.
+  const selectedPlaces=useMemo(()=>props.entities.find(entity=>entity.id===props.selected)?.places
+    .filter(place=>!place.dated||((place.older===null||props.age<=place.older)&&(place.younger===null||props.age>=place.younger)))
+    .map(place=>({position:[place.lon,place.lat] as LonLat,name:place.label}))??[],[props.entities,props.selected,props.age])
   const {points,guides}=props
   const measured=useMemo(()=>measurePath(points),[points])
   // The legs with a route that the map draws at this age (as AtlasMap's dispersal layer selects them).
@@ -90,6 +101,16 @@ export function MapTools(props:Props){
   }
   return <section className="tools-panel floating-panel" aria-label="地图工具">
     <header><h2>地图工具</h2><button aria-label="关闭地图工具" onClick={props.onClose}><X size={16}/></button></header>
+    <section aria-labelledby="tools-atlas">
+      <h3 id="tools-atlas">古地球对照</h3>
+      <div className="tools-row">
+        <PaleoButton lang="zh" series="paleomist" yearsBP={atlas.yearsBP} initialNotice={atlas.notice.zh} title={atlas.detail.zh} baseUrl={atlasBase} worker={atlasWorker}>
+          古地球图集 · 冰期、古湖与陆桥
+        </PaleoButton>
+      </div>
+      <p>{atlas.notice.zh||'打开对应年代的冰期模型。'}独立对照，不叠加遗址或迁徙路线。</p>
+      <AtlasContext age={props.age} center={props.center} selected={selectedPlaces} baseUrl={atlasBase} worker={atlasWorker}/>
+    </section>
     <section aria-labelledby="tools-measure">
       <h3 id="tools-measure">测量距离</h3>
       <div className="tools-row">
