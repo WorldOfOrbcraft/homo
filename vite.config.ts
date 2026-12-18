@@ -46,7 +46,7 @@ export default defineConfig({
       },
     },
   },
-  worker: { plugins: () => [splitModules(), firstScreenGuard()] },
+  worker: { format: 'es', plugins: () => [splitModules(), firstScreenGuard()] },
   optimizeDeps: { include: ['@dajiaohuang/orbcraft/terrain'] },
   server: { host: '127.0.0.1', proxy: { '/api': 'http://127.0.0.1:4318' } },
 })

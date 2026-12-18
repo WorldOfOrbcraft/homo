@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import{revisionUrl}from'../../shared/geographyAsset'
+import{decodeIceGrid}from'@dajiaohuang/orbcraft/terrain/epochs'
 import{terrainPixels}from'../../shared/paleoTerrain'
 import{sampleTerrain,fusedHeight,detailPixels}from'../../shared/terrainDetail'
 import{ByteCache,memoLast}from'@dajiaohuang/orbcraft/data/cache'
@@ -18,7 +19,7 @@ const computed=memoLast((_key:string,a:Float32Array,b:Float32Array,mix:number,wi
 // grid loads it needs. A grid load is shared by every request that needs it and is aborted only once none does (the default 'abort'):
 // a superseded epoch stops downloading, while a grid the newest request also brackets keeps loading.
 function grid(url:string,width:number,height:number,signal:AbortSignal){
- return cache.get(url,async signal=>{const response=await fetch(url,{signal});if(!response.ok)throw Error('Paleo-terrain unavailable');const bytes=await readMaybeGzip(response.body,{maximumEncodedBytes:32_000_000,maximumBytes:width*height*8,signal});if(bytes.byteLength!==width*height*8)throw Error('Invalid terrain dimensions');const values=new Float32Array(bytes);if(values.some(v=>!Number.isFinite(v)))throw Error('Invalid terrain values');return values},{signal})
+ return cache.get(url,async signal=>{const response=await fetch(url,{signal});if(!response.ok)throw Error('Paleo-terrain unavailable');const bytes=await readMaybeGzip(response.body,{maximumEncodedBytes:32_000_000,maximumBytes:width*height*8,signal});return decodeIceGrid(bytes,width,height)},{signal})
 }
 // The global grid is a progress reply when a detail patch follows, otherwise the result; a failed patch is a result with `error`.
 serveWorkerRpc<any,any>(async(m,{signal,progress})=>{

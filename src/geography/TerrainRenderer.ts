@@ -1,4 +1,5 @@
 import{createViewportContext,resizeViewportCanvas}from'@dajiaohuang/orbcraft/view'
+import{createProgramGate,type ProgramGate}from'@dajiaohuang/orbcraft/gpu'
 import type{Camera,ProjectionId,Viewport}from'../../shared/map'
 import type{Bounds}from'../../shared/geography'
 
@@ -97,6 +98,18 @@ void main(){
 }`
 // The branch of the fragment shader that inverts each projection.
 const shaderProjection:Record<ProjectionId,number>={'equal-earth':0,mercator:1,orthographic:2,'natural-earth':3,mollweide:4,'azimuthal-equal-area':5,'azimuthal-equidistant':6}
+export interface TerrainRendererOptions{
+ /**
+  * With KHR_parallel_shader_compile, return without waiting for the terrain program: it links while the data loads.
+  * A draw with nothing to show (no texture ready, so every pixel is discarded) only clears; a draw with content waits
+  * for the rest of the link, so a ready layer never shows blank. A program that fails calls onFailure once and draws
+  * nothing. Without the extension, or by default, the constructor links and throws on failure, as before.
+  */
+ deferCompile?:boolean
+ onFailure?:()=>void
+}
+const samplerNames=['overview','regional','detail','paleo','paleoDetail']
+const uniformNames=['viewport','framebuffer','scale','center','turn','mercatorOffset','projection','ready','regionalBounds','detailBounds','maskOnly','paleoReady','paleoDetailReady','paleoDetailBounds']
 export class TerrainRenderer{
  private paleoDetailReady=0
  private paleoDetailBounds:Bounds=[-180,-90,180,90]
@@ -104,18 +117,41 @@ export class TerrainRenderer{
  // Identifies the global paleo grid now uploaded (empty when none), so a request for the same grid can reuse it.
  paleoKey=''
  private maskOnly=0
- private gl:WebGL2RenderingContext;private program:WebGLProgram;private textures:WebGLTexture[]=[];private ready=[0,0,0];private bounds:Bounds[]=[[-180,-90,180,90],[-180,-90,180,90],[-180,-90,180,90]]
+ private gl:WebGL2RenderingContext;private gate:ProgramGate<0>;private program:WebGLProgram|undefined;private failed=false;private constructed=false;private options:TerrainRendererOptions;private textures:WebGLTexture[]=[];private ready=[0,0,0];private bounds:Bounds[]=[[-180,-90,180,90],[-180,-90,180,90],[-180,-90,180,90]]
  private canvas:HTMLCanvasElement;private buffer:WebGLBuffer|null=null;private uniforms:Record<string,WebGLUniformLocation|null>={}
- constructor(canvas:HTMLCanvasElement){
-  this.canvas=canvas
+ constructor(canvas:HTMLCanvasElement,options:TerrainRendererOptions={}){
+  this.canvas=canvas;this.options=options
   const gl=createViewportContext(canvas,'webgl2',{alpha:true,antialias:false,premultipliedAlpha:false});if(!gl)throw new Error('WebGL2 unavailable');this.gl=gl
-  const compile=(type:number,code:string)=>{const shader=gl.createShader(type)!;gl.shaderSource(shader,code);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(shader)??'Shader error');return shader}
-  this.program=gl.createProgram()!;const shaders=[compile(gl.VERTEX_SHADER,vertex),compile(gl.FRAGMENT_SHADER,fragment)];for(const shader of shaders)gl.attachShader(this.program,shader);gl.linkProgram(this.program);if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw new Error('Terrain program link failed');for(const shader of shaders)gl.deleteShader(shader)
-  gl.useProgram(this.program);this.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW)
-  for(const name of ['viewport','framebuffer','scale','center','turn','mercatorOffset','projection','ready','regionalBounds','detailBounds','maskOnly','paleoReady','paleoDetailReady','paleoDetailBounds'])this.uniforms[name]=gl.getUniformLocation(this.program,name)
-  const position=gl.getAttribLocation(this.program,'position');gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0)
-  for(let i=0;i<5;i++){const texture=gl.createTexture()!;this.textures.push(texture);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));gl.uniform1i(gl.getUniformLocation(this.program,['overview','regional','detail','paleo','paleoDetail'][i]),i)}
+  // One terrain program; the gate links it in the background when the driver can, and owns it until dispose.
+  this.gate=createProgramGate(gl,()=>({vertex,fragment}),{onSettle:(_key,linked)=>{if(!linked)this.fail()}})
+  this.gate.request(0)
+  if(!(options.deferCompile&&this.gate.background)&&!this.useProgram(true)){this.gate.dispose();throw new Error('Terrain program link failed')}
+  this.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW)
+  for(let i=0;i<5;i++){const texture=gl.createTexture()!;this.textures.push(texture);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}
+  if(this.program)this.bindProgram(this.program)
+  this.constructed=true
  }
+ /** Binds the linked program (waiting for the driver only with `wait`); false while it compiles or after it failed. */
+ private useProgram(wait:boolean):boolean{
+  if(this.program){this.gl.useProgram(this.program);return true}
+  if(this.failed)return false
+  const program=this.gate.get(0,wait)
+  if(program===undefined)return false
+  if(!program){this.fail();return false}
+  this.program=program
+  if(this.buffer)this.bindProgram(program)
+  this.gl.useProgram(program)
+  return true
+ }
+ private bindProgram(program:WebGLProgram){
+  const gl=this.gl;gl.useProgram(program)
+  for(const name of uniformNames)this.uniforms[name]=gl.getUniformLocation(program,name)
+  gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer)
+  const position=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0)
+  samplerNames.forEach((name,unit)=>gl.uniform1i(gl.getUniformLocation(program,name),unit))
+ }
+ // The constructor reports its own failure by throwing; onFailure covers a link that fails after it returned.
+ private fail(){if(this.failed)return;this.failed=true;if(this.constructed)this.options.onFailure?.()}
  setImage(index:number,image:TexImageSource,bounds:Bounds){const gl=this.gl;gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,this.textures[index]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);this.bounds[index]=bounds;this.ready[index]=1}
  setPixels(pixels:Uint8Array,width:number,height:number,bounds:Bounds){const gl=this.gl;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.textures[2]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);this.bounds[2]=bounds;this.ready[2]=1}
  setPaleoPixels(pixels:Uint8Array,width:number,height:number,key=''){this.paleoKey=key;const gl=this.gl;gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.textures[3]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);this.paleoReady=1}
@@ -133,11 +169,14 @@ export class TerrainRenderer{
   const gl=this.gl
   resizeViewportCanvas(this.canvas,{viewport:size,pixelRatio})
   const {width,height}=this.canvas
-  gl.viewport(0,0,width,height);gl.useProgram(this.program)
+  gl.viewport(0,0,width,height)
+  // Nothing ready means every pixel is discarded: clear without waiting for a program still linking.
+  const content=this.ready.some(Boolean)||this.paleoReady>0
+  if(!this.useProgram(content)){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);return}
   gl.uniform1i(this.uniforms.maskOnly,this.maskOnly);gl.uniform1i(this.uniforms.paleoReady,this.paleoReady);gl.uniform1i(this.uniforms.paleoDetailReady,this.paleoDetailReady);gl.uniform4fv(this.uniforms.paleoDetailBounds,this.paleoDetailBounds)
   gl.uniform2f(this.uniforms.viewport,size.width,size.height);gl.uniform2f(this.uniforms.framebuffer,width,height);gl.uniform1f(this.uniforms.scale,scale);gl.uniform2f(this.uniforms.center,camera.center[1]*Math.PI/180,camera.center[0]*Math.PI/180);gl.uniform1i(this.uniforms.projection,shaderProjection[kind]);const bearing=(camera.bearing??0)*Math.PI/180;gl.uniform2f(this.uniforms.turn,Math.cos(bearing),Math.sin(bearing))
   if(kind==='mercator')gl.uniform1f(this.uniforms.mercatorOffset,Math.log(Math.tan(Math.PI/4+camera.center[0]*Math.PI/360)))
   gl.uniform3fv(this.uniforms.ready,this.ready);gl.uniform4fv(this.uniforms.regionalBounds,this.bounds[1]);gl.uniform4fv(this.uniforms.detailBounds,this.bounds[2]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,6)
  }
- dispose(){for(const texture of this.textures)this.gl.deleteTexture(texture);this.gl.deleteBuffer(this.buffer);this.gl.deleteProgram(this.program)}
+ dispose(){for(const texture of this.textures)this.gl.deleteTexture(texture);this.gl.deleteBuffer(this.buffer);this.gate.dispose();this.program=undefined}
 }
