@@ -10,10 +10,10 @@
 
 数据库恢复、内容稳定后，在仓库根目录使用 Node 24 以上环境。按顺序执行以下命令。
 
-    rtk npm run db:snapshot
-    rtk npm run db:snapshot:verify -- --min-entities 2337
+    rtk bun run db:snapshot
+    rtk bun run db:snapshot:verify -- --min-entities 2337
     rtk proxy node scripts/build-reading.mjs
-    rtk npm run build
+    rtk bun run build
 
 读取前后目录修订须一致。核实当前预期总量，2,337 只是历史下限。默认只接受完整快照。检查 shared/reading.json 的 archive 为 false。构建逐一验证分片摘要、引用和正文，只发布清单引用的资料。
 

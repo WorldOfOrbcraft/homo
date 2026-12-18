@@ -6,7 +6,7 @@
 
 ```powershell
 node node_modules/typescript/bin/tsc -b; node node_modules/vite/bin/vite.js build
-node scripts/perf/check.mjs                      # 预算，超出即失败（npm run check 的一部分）
+node scripts/perf/check.mjs                      # 预算，超出即失败（bun run check 的一部分）
 node scripts/perf/bundle.mjs dist --json out.json
 node scripts/perf/neon-load.mjs                  # Neon 负载模型，见 neon-compute.md
 node scripts/perf/fixture-server.mjs --catalogue <目录 JSON> --layers <地图来源 JSON> --port 4399

@@ -4,7 +4,8 @@
     "deploymentEnabled": false
   },
   "framework": "vite",
-  "buildCommand": "npm run build",
+  "installCommand": "bun install --frozen-lockfile",
+  "buildCommand": "bun run build",
   "outputDirectory": "dist",
   "regions": [
     "sin1"

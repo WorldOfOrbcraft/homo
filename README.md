@@ -44,24 +44,24 @@ GEBCO 的垂向含义与 Copernicus 的基准分别标明。网格间距与测�
 
 Equal Earth、墨卡托和正射地球共用 Orbcraft 地图视图、手势及地点标注。现代地形、古地形和水位敏感性图层在同一视图帧上绘制。
 
-仓库中的 `vendor/dajiaohuang-orbcraft-0.15.5.tgz` 是 Orbcraft 0.15.5 的原始发布包（sha256 `a3e35191f8620bca5bf888f1b2f3fad5d238619103817406abeee47c5216df44`，npm integrity `sha512-k1xqcxwRde0cjYFx1sfoacKBytJYKFz3g9+RGNtOP8KKZAWgDCk2BnC4iSp/japto8REqdXvh/D5nJynuZvaFQ==`），`npm ci` 按锁文件校验完整性。
+仓库中的 `vendor/dajiaohuang-orbcraft-0.15.5.tgz` 是 Orbcraft 0.15.5 的原始发布包（sha256 `a3e35191f8620bca5bf888f1b2f3fad5d238619103817406abeee47c5216df44`，npm integrity `sha512-k1xqcxwRde0cjYFx1sfoacKBytJYKFz3g9+RGNtOP8KKZAWgDCk2BnC4iSp/japto8REqdXvh/D5nJynuZvaFQ==`），`bun install --frozen-lockfile` 按 `bun.lock` 校验完整性。
 
 `/api/catalogue?view=world-pack` 以 `orbcraft.content/v1` 返回当前世界模型的实体、关系、事件和书目。
 `/packs/hominin-dispersals.json` 提供迁徙主题、相关遗址和已核验的结构化路线段。缺少路线段时仍可读取独立材料地点。
 两个地址按请求从 Neon 生成。可读取 `X-Content-Pack-Digest` 校验内容，`ETag` 支持条件请求。摘要随数据变化。
 
 ```powershell
-rtk npm ci
+rtk bun install --frozen-lockfile
 rtk proxy vercel env pull .env.local --yes --scope dajiaohuangdjh
-rtk npm run dev
-rtk npm run build
+rtk bun run dev
+rtk bun run build
 ```
 
-Node.js 24；空库初始化用现有 `db:init`，不会覆盖已有内容。构建不访问或重置数据库。注意 `npm run dev` 的本地接口读取 `.env.local` 里的生产库，会唤醒 Neon 计算；只看界面或测性能时改用下面的离线夹具。
+Bun 1.4 管理依赖和运行脚本，Vercel 函数仍跑 Node.js 24；空库初始化用现有 `db:init`，不会覆盖已有内容。构建不访问或重置数据库。注意 `bun run dev` 的本地接口读取 `.env.local` 里的生产库，会唤醒 Neon 计算；只看界面或测性能时改用下面的离线夹具。
 
 ### 检查与性能
 
-一条命令跑完全部检查：`npm run check`（类型检查、构建、性能预算、地图工具的离线检查、内容草稿校验）。都不连数据库。
+一条命令跑完全部检查：`bun run check`（类型检查、构建、性能预算、地图工具的离线检查、内容草稿校验）。都不连数据库。
 
 | 脚本 | 作用 |
 | --- | --- |
