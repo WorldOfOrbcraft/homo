@@ -44,7 +44,10 @@ function verifyReading(){
       assert(row.younger>=file.younger && row.older<=file.older && row.older>=row.younger)
     }
   }
-  console.log('Reading release:',seen.size,'records,',paths.size,'files, partial:',release.archive)
+  // release.archive marks the labelled partial archive built from the 2026-11-08 catalogue (docs/snapshot-after-recovery.md); a
+  // complete snapshot has archive false. Every shard is verified either way; the flag only says which kind of release is served.
+  const kind=release.archive?'partial archive (archive: true, catalogue as of '+release.asOf.slice(0,10)+'; expected until a complete Neon snapshot replaces it)':'complete snapshot'
+  console.log('Reading release: '+seen.size+' records, '+paths.size+' files verified; '+kind)
   return paths
 }
 export const readingFiles=verifyReading()
