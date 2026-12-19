@@ -8,7 +8,7 @@ import { defineConfig } from 'vite'
 // next build. Since 0.37 orbcraftModules() takes names and `imports: false` keeps their own imports out, where the root
 // entry's whole closure (104 files, 79 of them projection names the site never reads) was in this chunk: the first
 // screen's gzip went from 178.4 to 176.5 KiB, the chunk from 264.1 to 259.2 kB (also adding the adapters' and view/interact's names was 176.7).
-const coreModules = orbcraftModules(orbcraftImports(['src', 'shared'], {subpaths: ['.']}), {imports: false})
+const coreModules = orbcraftModules(orbcraftImports(['src', 'shared'], {subpaths: ['.'], dynamic: true}), {imports: false})
 const reactGroup = /node_modules[\\/](react|react-dom|scheduler|d3-geo)[\\/]|shared[\\/]time\.ts$/
 
 // https://vite.dev/config/
