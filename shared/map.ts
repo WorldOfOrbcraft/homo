@@ -59,10 +59,7 @@ export const projectionPrecision=(kind:ProjectionId)=>kind==='orthographic'?.3:.
 const models=new Map<ProjectionId,CameraModel>()
 function cameraModel(kind:ProjectionId):CameraModel{
   let model=models.get(kind)
-  if(!model){
-    const base=mapCameras(kind)
-    models.set(kind,model=rotatingCameras({...base,project:(camera,size)=>base.project(camera,size).precision(projectionPrecision(kind))}))
-  }
+  if(!model)models.set(kind,model=rotatingCameras(mapCameras(kind,{precision:id=>projectionPrecision(id as ProjectionId)})))
   return model
 }
 /** The camera models of the map (stateCameras' `cameras`). */

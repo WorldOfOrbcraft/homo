@@ -1,7 +1,13 @@
 import { mkdir, copyFile } from 'node:fs/promises'
 import react from '@vitejs/plugin-react'
-import { firstScreenGuard, splitModules } from '@dajiaohuang/orbcraft/bundler'
+import { firstScreenGuard, orbcraftModules, splitModules } from '@dajiaohuang/orbcraft/bundler'
 import { defineConfig } from 'vite'
+
+// The first-screen chunk's modules: React and d3-geo, the site's time helper, and the files of Orbcraft's root entry (the
+// core projection modules the entry and the lazy chunks share), named by the entry's public subpath instead of by the
+// library's internal file names.
+const coreModules = orbcraftModules(['.'])
+const reactGroup = /node_modules[\\/](react|react-dom|scheduler|d3-geo)[\\/]|shared[\\/]time\.ts$/
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -42,7 +48,7 @@ export default defineConfig({
         // Orbcraft 0.15.4 (eleventh round; Rolldown 1.4 renamed advancedChunks to codeSplitting, same groups): this pattern matches d3-geo's split parts by the module path their ids begin with,
         // not by the part number; written as a test on splitSource(id) it gives the same files byte for byte, and taking
         // d3-geo out still grows the entry from 158.0 to 165.8 KB and the first screen from 119.7 to 120.0 KB brotli.
-        codeSplitting: { groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|d3-geo)[\\/]|orbcraft[\\/]dist[\\/]core[\\/](projection|projectionIds|angles|types)\.js$|shared[\\/]time\.ts$/ }] },
+        codeSplitting: { groups: [{ name: 'react', test: id => reactGroup.test(id) || coreModules.test(id) }] },
       },
     },
   },

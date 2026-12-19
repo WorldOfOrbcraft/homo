@@ -2,7 +2,7 @@ import{iceStyles,type SpatialFeature}from'./useSpatialScene'
 import{mapPointGroups}from'../shared/mapPoints'
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {geoGraticule10} from 'd3-geo'
-import type {LonLat,Pixel,QualitySettings} from '@dajiaohuang/orbcraft'
+import {withPrecision,type LonLat,type Pixel,type QualitySettings} from '@dajiaohuang/orbcraft'
 import type {GeoProjection} from 'd3-geo'
 import {mapPath,prepareMapCanvas,stateCameras,type MapViewFrame} from '@dajiaohuang/orbcraft/view'
 import {doubleTapZoom,dragPan,keyboardNav,mountCameraView,pinchZoom,rotateGesture,wheelZoom} from '@dajiaohuang/orbcraft/view/interact'
@@ -193,36 +193,37 @@ export function AtlasMap(props:Props){
         if(shapes.borders){ctx.strokeStyle=T.region.group.stroke;ctx.lineWidth=T.region.group.width;ctx.stroke(shapes.borders);landShown=true}
       }
       const precision=projection.precision()
-      try{
-      if(reduced)projection.precision(2)
-      const features=latest.current.political
-      if(features.length&&politicalPaths&&!(interacting&&next.camera.zoom<politicalDirectBelowZoom)){
-        // Orbcraft builds the paths (or reuses those of this view) and draws nothing itself; each polity is then filled and
-        // outlined as below, in the same order, so the pixels are the same and overlapping polities stack as they did.
-        const shapes=politicalPaths(ctx,projection,features)
-        for(let i=0;i<shapes.length;i++){
-          const style=politicalStyles[features[i].properties.boundaryType],shape=shapes[i]
+      // The political regions are resampled coarsely while the map is reduced (withPrecision puts the precision back, also if drawing throws).
+      const drawPolitical=()=>{
+        const features=latest.current.political
+        if(features.length&&politicalPaths&&!(interacting&&next.camera.zoom<politicalDirectBelowZoom)){
+          // Orbcraft builds the paths (or reuses those of this view) and draws nothing itself; each polity is then filled and
+          // outlined as below, in the same order, so the pixels are the same and overlapping polities stack as they did.
+          const shapes=politicalPaths(ctx,projection,features)
+          for(let i=0;i<shapes.length;i++){
+            const style=politicalStyles[features[i].properties.boundaryType],shape=shapes[i]
+            ctx.fillStyle=style.fill
+            ctx.fill(shape)
+            if(interacting)continue
+            ctx.strokeStyle=style.stroke
+            ctx.setLineDash(style.dash)
+            ctx.stroke(shape)
+            ctx.setLineDash([])
+          }
+        }else for(const feature of features){
+          const style=politicalStyles[feature.properties.boundaryType]
+          ctx.beginPath()
+          path(feature.geometry)
           ctx.fillStyle=style.fill
-          ctx.fill(shape)
+          ctx.fill()
           if(interacting)continue
           ctx.strokeStyle=style.stroke
           ctx.setLineDash(style.dash)
-          ctx.stroke(shape)
+          ctx.stroke()
           ctx.setLineDash([])
         }
-      }else for(const feature of features){
-        const style=politicalStyles[feature.properties.boundaryType]
-        ctx.beginPath()
-        path(feature.geometry)
-        ctx.fillStyle=style.fill
-        ctx.fill()
-        if(interacting)continue
-        ctx.strokeStyle=style.stroke
-        ctx.setLineDash(style.dash)
-        ctx.stroke()
-        ctx.setLineDash([])
       }
-      if(reduced)projection.precision(precision)
+      if(reduced)withPrecision(projection,2,drawPolitical);else drawPolitical()
       // Hit paths follow the camera and only serve picking and hover, so frames drawn while interacting leave them to the first hit test or settled frame; redraws of an unchanged view reuse them.
       viewKey=[kind,next.camera.longitude,next.camera.latitude,next.camera.zoom,size.width,size.height].join(',');hitKey=viewKey+','+precision
       spatialHits=interacting?null:buildHits(next)
@@ -245,19 +246,26 @@ export function AtlasMap(props:Props){
       // site's own Mercator exception (whole where the canvas covers half the map's square): on the 4×-slowed phone at zoom
       // 1.6 the first frame now costs what drawing whole costs and drag frames are 0.5 ms faster (docs/performance.md,
       // eleventh round).
-      if(latest.current.coastEnabled){
-        projection.precision(0)
-        const coastViewed=viewGeometry?.(projection) as ((object:Drawable)=>Drawable|null)|undefined
-        ctx.beginPath()
-        for(const shape of coasts.current){const left=coastViewed?coastViewed(shape):shape;if(left)path(left)}
-        ctx.strokeStyle='#c8dcc280';ctx.lineWidth=.75;ctx.stroke()
+      // The paleo coast is drawn unresampled; so is the band before it when the coasts were drawn (they leave the projection at 0).
+      const drawBand=()=>{
+        if(latest.current.paleoBand){ctx.beginPath();path(latest.current.paleoBand);ctx.fillStyle='#ffb45435';ctx.fill()}
+        const bandFrame=latest.current.paleoBandFrame
+        const matchingFrame=frameMatches(bandFrame,camera,kind,size)
+        if(matchingFrame)ctx.drawImage(bandFrame.image,0,0,size.width,size.height)
       }
-      if(latest.current.paleoBand){ctx.beginPath();path(latest.current.paleoBand);ctx.fillStyle='#ffb45435';ctx.fill()}
-      const bandFrame=latest.current.paleoBandFrame
-      const matchingFrame=frameMatches(bandFrame,camera,kind,size)
-      if(matchingFrame)ctx.drawImage(bandFrame.image,0,0,size.width,size.height)
-      if(latest.current.paleoCoast){projection.precision(0);ctx.beginPath();path(latest.current.paleoCoast);ctx.strokeStyle='#ffb454';ctx.lineWidth=1.5;ctx.stroke()}
-      }finally{projection.precision(precision)}
+      const drawPaleoCoast=()=>{
+        if(latest.current.paleoCoast)withPrecision(projection,0,()=>{ctx.beginPath();path(latest.current.paleoCoast!);ctx.strokeStyle='#ffb454';ctx.lineWidth=1.5;ctx.stroke()})
+      }
+      if(latest.current.coastEnabled){
+        withPrecision(projection,0,()=>{
+          const coastViewed=viewGeometry?.(projection) as ((object:Drawable)=>Drawable|null)|undefined
+          ctx.beginPath()
+          for(const shape of coasts.current){const left=coastViewed?coastViewed(shape):shape;if(left)path(left)}
+          ctx.strokeStyle='#c8dcc280';ctx.lineWidth=.75;ctx.stroke()
+          drawBand()
+          drawPaleoCoast()
+        })
+      }else{drawBand();drawPaleoCoast()}
       drawPoints()
     }
     const hit=(x:number,y:number)=>{

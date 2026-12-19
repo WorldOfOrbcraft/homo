@@ -2,18 +2,14 @@
 // Orbcraft's /projections/<id> entry carries that projection alone (its definition and frame), so choosing Mollweide
 // loads Mollweide and nothing of the other catalogue maps. Workers do not import this: a dynamic import in a classic
 // worker bundle would be inlined into it.
-import {projectionChoices,projectionReady,type ExtendedProjectionId,type ProjectionId} from '../shared/map'
+import {projectionChoices,type ProjectionId} from '../shared/map'
 import type {ProjectionOption} from '@dajiaohuang/orbcraft/react/map-ui'
-import {azimuthalEqualAreaChoice,azimuthalEquidistantChoice,mollweideChoice,type ProjectionChoice,type ProjectionGroup} from '@dajiaohuang/orbcraft/projections/catalog'
+import {azimuthalEqualAreaChoice,azimuthalEquidistantChoice,loadProjectionChoice,mollweideChoice,type ProjectionGroup} from '@dajiaohuang/orbcraft/projections/catalog'
 
-const entries:Record<ExtendedProjectionId,ProjectionChoice>={
-  'mollweide':mollweideChoice,
-  'azimuthal-equal-area':azimuthalEqualAreaChoice,
-  'azimuthal-equidistant':azimuthalEquidistantChoice,
-}
+const entries=[mollweideChoice,azimuthalEqualAreaChoice,azimuthalEquidistantChoice]
 /** Resolves once createProjection takes the id; at once for the core ones. The catalogue's choice loads its entry once. */
 export function loadProjection(id:ProjectionId):Promise<void>{
-  return projectionReady(id)?Promise.resolve():entries[id as ExtendedProjectionId].load()
+  return loadProjectionChoice(entries,id)
 }
 
 // The settings panel's picker (Orbcraft's ProjectionSelect): the site's choices with its own words, in the catalogue's
