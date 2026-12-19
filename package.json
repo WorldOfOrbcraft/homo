@@ -29,7 +29,7 @@
     "node": "24.x"
   },
   "dependencies": {
-    "@dajiaohuang/orbcraft": "https://github.com/WorldOfOrbcraft/orbcraft/releases/download/v0.37.0/dajiaohuang-orbcraft-0.37.0.tgz",
+    "@dajiaohuang/orbcraft": "https://github.com/WorldOfOrbcraft/orbcraft/releases/download/v0.38.0/dajiaohuang-orbcraft-0.38.0.tgz",
     "@neondatabase/serverless": "^1.2.0",
     "d3-geo": "^3.1.2",
     "geotiff": "^3.0.5",
