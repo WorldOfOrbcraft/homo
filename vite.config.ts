@@ -1,17 +1,14 @@
 import { mkdir, copyFile } from 'node:fs/promises'
 import react from '@vitejs/plugin-react'
-import { firstScreenGuard, orbcraftModules, splitModules } from '@dajiaohuang/orbcraft/bundler'
+import { firstScreenGuard, orbcraftImports, orbcraftModules, splitModules } from '@dajiaohuang/orbcraft/bundler'
 import { defineConfig } from 'vite'
 
 // The first-screen chunk's Orbcraft modules: the build files that define the names the site imports from Orbcraft's root
-// entry (the list below, read from src/ and shared/; a name added later falls out of the group until it is listed). Since
-// 0.37 orbcraftModules() takes names and `imports: false` keeps their own imports out, where the root entry's whole
-// closure (104 files, 79 of them projection names the site never reads) was in this chunk: the first screen's gzip
-// went from 178.4 to 176.5 KiB, the chunk from 264.1 to 259.2 kB (also adding the adapters' and view/interact's names was 176.7).
-const coreModules = orbcraftModules({'.': [
-  'LatestRequest', 'resolveQuality', 'withPrecision', 'wrapLongitude', 'wrapAngle', 'nearestLongitude', 'antimeridianOffset', 'centralAngle', 'RAD',
-  'simplifyCoast', 'outsideRegion', 'rewindForD3', 'matchZoom', 'normalizeCamera', 'registeredProjections',
-]}, {imports: false})
+// entry. orbcraftImports() reads src/ and shared/ at build time, so a name the site imports later joins the group on the
+// next build. Since 0.37 orbcraftModules() takes names and `imports: false` keeps their own imports out, where the root
+// entry's whole closure (104 files, 79 of them projection names the site never reads) was in this chunk: the first
+// screen's gzip went from 178.4 to 176.5 KiB, the chunk from 264.1 to 259.2 kB (also adding the adapters' and view/interact's names was 176.7).
+const coreModules = orbcraftModules(orbcraftImports(['src', 'shared'], {subpaths: ['.']}), {imports: false})
 const reactGroup = /node_modules[\\/](react|react-dom|scheduler|d3-geo)[\\/]|shared[\\/]time\.ts$/
 
 // https://vite.dev/config/
