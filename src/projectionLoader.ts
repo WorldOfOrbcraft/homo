@@ -4,23 +4,16 @@
 // worker bundle would be inlined into it.
 import {projectionChoices,projectionReady,type ExtendedProjectionId,type ProjectionId} from '../shared/map'
 import type {ProjectionOption} from '@dajiaohuang/orbcraft/react/map-ui'
-import type {ProjectionGroup} from '@dajiaohuang/orbcraft/projections/catalog'
+import {azimuthalEqualAreaChoice,azimuthalEquidistantChoice,mollweideChoice,type ProjectionChoice,type ProjectionGroup} from '@dajiaohuang/orbcraft/projections/catalog'
 
-const entries:Record<ExtendedProjectionId,()=>Promise<{register():void}>>={
-  'mollweide':()=>import('@dajiaohuang/orbcraft/projections/mollweide'),
-  'azimuthal-equal-area':()=>import('@dajiaohuang/orbcraft/projections/azimuthal-equal-area'),
-  'azimuthal-equidistant':()=>import('@dajiaohuang/orbcraft/projections/azimuthal-equidistant'),
+const entries:Record<ExtendedProjectionId,ProjectionChoice>={
+  'mollweide':mollweideChoice,
+  'azimuthal-equal-area':azimuthalEqualAreaChoice,
+  'azimuthal-equidistant':azimuthalEquidistantChoice,
 }
-const loading=new Map<ProjectionId,Promise<void>>()
-/** Resolves once createProjection takes the id; at once for the core ones. */
+/** Resolves once createProjection takes the id; at once for the core ones. The catalogue's choice loads its entry once. */
 export function loadProjection(id:ProjectionId):Promise<void>{
-  if(projectionReady(id))return Promise.resolve()
-  let pending=loading.get(id)
-  if(!pending){
-    pending=entries[id as ExtendedProjectionId]().then(module=>module.register(),error=>{loading.delete(id);throw error})
-    loading.set(id,pending)
-  }
-  return pending
+  return projectionReady(id)?Promise.resolve():entries[id as ExtendedProjectionId].load()
 }
 
 // The settings panel's picker (Orbcraft's ProjectionSelect): the site's choices with its own words, in the catalogue's
