@@ -5,7 +5,7 @@ import assert from'node:assert/strict'
 import{readGpx,readKml,readPointTable}from'@dajiaohuang/orbcraft/data/points'
 import{importPoints,placesOnMap,placesToCsv,placesToGpx,placesToKml}from'../shared/placeFiles.ts'
 import{formatDistance,geodesicLine,lineLength,measurePath,meanEarthRadius,wgs84}from'../shared/measure.ts'
-import{cullingState}from'@dajiaohuang/orbcraft/overlays'
+import{auditCulling,cullingCases}from'@dajiaohuang/orbcraft/overlays'
 import{createProjection,projectionChoices}from'../shared/map.ts'
 
 const place=(label,lon,lat,older,younger,extra={})=>({label,lon,lat,coordinateType:'modern',sourceIds:[],older,younger,dated:older!==null||younger!==null,dateNote:'',...extra})
@@ -78,10 +78,21 @@ close(meanEarthRadius,6371008.7714,1e-3,'WGS84 mean radius')
 assert.equal(formatDistance(5554539.9),'5,555 km');assert.equal(formatDistance(1234),'1.2 km');assert.equal(formatDistance(850.4),'850 m')
 assert.equal(wgs84.inverse([0,0],[0,0]).distance,0)
 // The basemap's viewGeometry culls every projection the site offers, at the projection's own precision, the gesture's 2
-// and the coasts' 0 (src/AtlasMap.tsx): Orbcraft's cullingState says 'frame' (a registered formula), not 'off'.
+// and the coasts' 0 (src/AtlasMap.tsx): Orbcraft's cullingState says 'frame' (a registered formula), not 'off'. The
+// matrix is the offered projections at three zooms on the phone's viewport; cullingCases adds the view-aware still case and
+// the 2 and 0 precisions, and the projection's own precision is checked without a view as before.
 for(const id of['mollweide','azimuthal-equal-area','azimuthal-equidistant'])(await import(`@dajiaohuang/orbcraft/projections/${id}`)).register()
-for(const{id}of projectionChoices.flatMap(group=>group.options))for(const zoom of[1,3,6]){
- const projection=createProjection(id,{center:[20,30],zoom},{width:390,height:844}),own=projection.precision()
- for(const precision of[own,2,0])assert.deepEqual(cullingState(projection.precision(precision)),{mode:'frame',reason:null},id+' at zoom '+zoom+', precision '+precision)
+const matrix={
+ projections:projectionChoices.flatMap(group=>group.options.map(option=>option.id)),
+ cameras:[1,3,6].map(zoom=>({longitude:30,latitude:20,zoom})),
+ viewports:[{width:390,height:844}],
+ precisions:[2,0],
+ create:(id,camera,viewport)=>createProjection(id,{center:[camera.latitude,camera.longitude],zoom:camera.zoom},viewport),
 }
+const ownPrecision=matrix.projections.flatMap(id=>matrix.cameras.map(camera=>({name:`${id} at zoom ${camera.zoom}, own precision`,projection:matrix.create(id,camera,matrix.viewports[0])})))
+const cases=[...cullingCases(matrix),...ownPrecision]
+assert.equal(cases.length,matrix.projections.length*matrix.cameras.length*4)
+const audit=auditCulling(cases)
+assert.ok(audit.ok,'culling: '+audit.problems.join('; '))
+assert.ok(audit.rows.every(row=>row.state.reason===null),'a culled view gives no reason')
 console.log('check-tools: ok')

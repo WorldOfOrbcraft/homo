@@ -9,8 +9,9 @@ import '@dajiaohuang/orbcraft/styles/ui.css'
 import '@dajiaohuang/orbcraft/styles/themes/dark-scientific.css'
 import './index.css'
 import App from './App.tsx'
-import { isProjectionId, projectionReady } from '../shared/map'
-import { loadProjection } from './projectionLoader'
+import { readProjectionChoice } from '@dajiaohuang/orbcraft/projections/catalog'
+import { projectionReady } from '../shared/map'
+import { projectionOptions } from './projectionLoader'
 
 const render = () => createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -19,6 +20,6 @@ const render = () => createRoot(document.getElementById('root')!).render(
 )
 // A link to a map in one of the extended projections registers it (a chunk of its own) before the first render, so
 // the page opens in that projection; if the chunk cannot load, the page opens in the default one.
-const requested = new URLSearchParams(location.search).get('projection')
-if (isProjectionId(requested) && !projectionReady(requested)) void loadProjection(requested).catch(() => {}).then(render)
+const requested = readProjectionChoice(projectionOptions, new URLSearchParams(location.search).get('projection'))
+if (requested.load && !projectionReady(requested.id)) void requested.load().catch(() => {}).then(render)
 else render()
