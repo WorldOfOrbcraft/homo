@@ -3,9 +3,10 @@
 // Uses the installed Chrome through playwright-core. Fails (exit 1) on the first broken expectation or page error.
 import{chromium}from'playwright-core'
 import assert from'node:assert/strict'
-import{existsSync,mkdirSync,readFileSync}from'node:fs'
+import{existsSync,mkdirSync,readFileSync,writeFileSync}from'node:fs'
 import{readGpx,readKml,readPointTable}from'@dajiaohuang/orbcraft/data/points'
 import{matchZoom}from'@dajiaohuang/orbcraft'
+import{settledScreenshot}from'@dajiaohuang/orbcraft/site'
 for(const id of['mollweide','azimuthal-equal-area','azimuthal-equidistant'])(await import(`@dajiaohuang/orbcraft/projections/${id}`)).register()
 const argument=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0?process.argv[i+1]:fallback}
 const base=argument('url','http://127.0.0.1:4319'),shots=argument('shots')
@@ -30,6 +31,8 @@ async function painted(page){
 }
 const param=(page,key)=>new URL(page.url()).searchParams.get(key)
 let checks=0;const ok=(value,message)=>{assert.ok(value,message);checks++}
+// A picture for --shots once fonts and images are ready and two captures in a row are equal; the waits above are for the page's own state.
+const shoot=async(page,file)=>{const settled=await settledScreenshot(page,{},{timeoutMs:4000});writeFileSync(file,settled?.bytes??await page.screenshot());if(settled&&!settled.settled)console.log(file+': not settled within 4000 ms')}
 
 // The default page loads none of the new chunks.
 {const{context,page,errors,requests}=await open(desktop,'/')
@@ -53,7 +56,7 @@ let checks=0;const ok=(value,message)=>{assert.ok(value,message);checks++}
   const zoom=Math.min(14,Math.max(1,matchZoom(from,id,camera)));ok(Math.abs(+param(page,'zoom')-zoom)<2e-3,`${from} to ${id} keeps the centre's scale (zoom ${param(page,'zoom')}, expected ${zoom.toFixed(3)})`)
   ok((await page.locator('.scene-status').innerText()).includes(name),'status names '+id)
   const share=await painted(page);ok(share>.5,`${id} terrain drawn (${share.toFixed(2)})`)
-  if(shots)await page.screenshot({path:`${shots}/projection-${id}.png`})
+  if(shots)await shoot(page,`${shots}/projection-${id}.png`)
  }
  // A drag moves the camera of an extended projection.
  await page.keyboard.press('Escape')
@@ -81,7 +84,7 @@ let checks=0;const ok=(value,message)=>{assert.ok(value,message);checks++}
  await panel.getByRole('button',{name:'结束点选'}).click()
  await panel.getByLabel('比例尺').check();await panel.getByLabel(/经纬度标注/).check();await page.waitForTimeout(300)
  ok(param(page,'guides')==='scale,labels','URL keeps the guides')
- if(shots)await page.screenshot({path:`${shots}/tools-desktop.png`})
+ if(shots)await shoot(page,`${shots}/tools-desktop.png`)
  // Export: the record of 150 ka with its bibliography read from /api/entity.
  for(const kind of ['CSV','KML','GPX']){
   const[download]=await Promise.all([page.waitForEvent('download'),panel.getByRole('button',{name:kind,exact:true}).click()])
@@ -105,7 +108,7 @@ let checks=0;const ok=(value,message)=>{assert.ok(value,message);checks++}
 {const{context,page,errors}=await open(mobile,'/?panel=tools&guides=scale')
  const panel=page.getByRole('region',{name:'地图工具'});await panel.waitFor()
  const box=await panel.boundingBox();ok(box.x>=0&&box.x+box.width<=390&&box.y+box.height<=844,'the tools panel fits 390 px')
- if(shots)await page.screenshot({path:`${shots}/tools-mobile.png`})
+ if(shots)await shoot(page,`${shots}/tools-mobile.png`)
  ok(errors.length===0,'mobile errors: '+errors.join('; '))
  await context.close()}
 await browser.close()
