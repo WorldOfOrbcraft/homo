@@ -18,9 +18,9 @@
     margin-bottom: 3px;
   }
 
-  /* The toolbar wraps to two rows; 188 px leaves room for the caption under the ranges (177 clipped it by 11 px). */
+  /* The toolbar wraps to two rows; 188 px leaves room for the caption under the ranges (177 clipped it by 11 px); +44 px for the 24 px range lanes. */
   :root {
-    --timeline-height: 188px;
+    --timeline-height: 232px;
   }
 }
 
@@ -99,7 +99,7 @@
 
 @media (min-width: 701px) {
   :root:root {
-    --timeline-height: 186px;
+    --timeline-height: 230px;
   }
 }
 
@@ -113,3 +113,44 @@
 .timeline-toolbar {
   touch-action: pan-x;
 }
+
+/* The range strip: each range is a 24 px-high button in one of three 24 px lanes (WCAG 2.2 target size, 2.5.8), at least 24 px wide
+   (ranges closer than that overlap their hit areas); the coloured bar itself keeps its true width, drawn by ::before from --w (percent)
+   in container units of .time-ranges. */
+.timeline .time-ranges {
+  height: 72px;
+  container-type: inline-size;
+}
+.timeline .time-ranges .time-range {
+  position: absolute;
+  height: 24px;
+  min-height: 24px;
+  width: max(calc(var(--w) * 1%), 24px);
+  min-width: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  opacity: 1;
+  display: block;
+}
+.timeline .time-ranges .time-range:nth-child(3n + 1) { top: 0; }
+.timeline .time-ranges .time-range:nth-child(3n + 2) { top: 24px; }
+.timeline .time-ranges .time-range:nth-child(3n) { top: 48px; }
+.timeline .time-ranges .time-range::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9.5px;
+  height: 5px;
+  width: max(calc(var(--w) * 1cqw), 3px);
+  border-radius: 2px;
+  background: var(--bar);
+  opacity: 0.65;
+}
+.timeline .time-ranges .time-range:hover::before,
+.timeline .time-ranges .time-range:focus-visible::before { opacity: 1; }
+.timeline .time-ranges .time-range.selected { outline: none; }
+.timeline .time-ranges .time-range.selected::before { opacity: 1; outline: 2px solid var(--oc-accent); outline-offset: 1px; }
+.timeline .time-ranges .time-range:focus-visible { outline: 2px solid var(--oc-focus, var(--oc-accent)); outline-offset: -2px; }
+.timeline .time-ranges .time-range span { bottom: 20px; }
