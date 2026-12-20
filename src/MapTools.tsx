@@ -76,6 +76,18 @@ export function MapTools(props:Props){
   }),[props.dispersals,props.age])
   const [importStatus,setImportStatus]=useState(''),fileInput=useRef<HTMLInputElement>(null)
   const [exportStatus,setExportStatus]=useState('')
+  // The synthetic climate experiment (src/orbClimateLab.js) is fetched only when its button is pressed. It is a
+  // separate tool: it receives nothing from the map, the age axis or the catalogue.
+  const [lab,setLab]=useState<'idle'|'loading'|'open'|'error'>('idle')
+  const openLab=async()=>{
+    setLab('loading')
+    try{
+      await import('./orbClimateLab.js')
+      if(typeof window.openOrbClimateLab!=='function')throw new Error('openOrbClimateLab missing')
+      await window.openOrbClimateLab({scenario:'earth',host:'Homo'})
+      setLab('open')
+    }catch{setLab('error')}
+  }
   const save=async(kind:'csv'|'kml'|'gpx')=>{
     const shown=placesOnMap(props.entities,[],props.age,props.selected,location.origin),ids=new Set(shown.map(row=>row.id))
     if(!shown.length){setExportStatus('当前地图上没有可导出的地点。');return}
@@ -152,6 +164,16 @@ export function MapTools(props:Props){
         {props.imported.length>50&&<p>另有 {props.imported.length-50} 个点只在地图上显示。</p>}
         <button className="tools-clear" onClick={()=>{props.onImported([]);setImportStatus('')}}>移除导入的点</button></>}
       <p className="tools-note">文件只在本机浏览器里读取和显示，不上传，刷新页面后清除。表格需要经度、纬度两列（longitude/lon/lng、latitude/lat）。</p>
+    </section>
+    <section className="tools-lab" aria-labelledby="tools-lab">
+      <h3 id="tools-lab">气候实验 <span className="tools-badge">示意 · 合成</span></h3>
+      <div className="tools-row">
+        <button aria-describedby="tools-lab-note" aria-busy={lab==='loading'} disabled={lab==='loading'} onClick={()=>void openLab()}>{lab==='loading'?'正在加载…':'打开气候实验（示意）'}</button>
+      </div>
+      {lab==='loading'&&<p role="status">正在加载气候实验…</p>}
+      {lab==='open'&&<p role="status">气候实验已打开；地图和资料保持不变。</p>}
+      {lab==='error'&&<p role="alert">气候实验未能加载或打开，地图和资料不受影响。可以稍后重试。</p>}
+      <p id="tools-lab-note" className="tools-note">这是示意性的合成气候实验：用理想化模型演算假想情景，不是观测，也不是重建或预测。它不读取也不改变地图、年代轴、地点、迁徙路线、海岸线估算和任何证据，与上方的古地球图集互相独立。</p>
     </section>
   </section>
 }
