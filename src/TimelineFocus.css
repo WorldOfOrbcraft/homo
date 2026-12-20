@@ -18,8 +18,9 @@
     margin-bottom: 3px;
   }
 
+  /* The toolbar wraps to two rows; 188 px leaves room for the caption under the ranges (177 clipped it by 11 px). */
   :root {
-    --timeline-height: 177px;
+    --timeline-height: 188px;
   }
 }
 
@@ -80,4 +81,35 @@
   .timeline-bands {
     max-width: none;
   }
+}
+
+/* Density of dated places (shared/timelineView.ts) under the ticks, and the strip's second band row on wide screens:
+   the axis is 78 px there instead of 66, so the timeline is 12 px taller. `:root:root` outranks App.css, which loads later. */
+.time-axis .time-density {
+  fill: var(--oc-accent);
+  fill-opacity: .2;
+  stroke: var(--oc-accent);
+  stroke-opacity: .35;
+  stroke-width: .5;
+}
+
+.time-axis[data-dragging='pinch'] {
+  cursor: zoom-in;
+}
+
+@media (min-width: 701px) {
+  :root:root {
+    --timeline-height: 186px;
+  }
+}
+
+@media (max-height: 600px) and (min-width: 701px) {
+  :root:root {
+    --timeline-height: 152px;
+  }
+}
+
+/* A vertical swipe on the toolbar folds or opens the timeline (src/Timeline.tsx). */
+.timeline-toolbar {
+  touch-action: pan-x;
 }

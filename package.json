@@ -22,7 +22,10 @@
     "preview": "vite preview",
     "check:shared": "bun scripts/check-shared.mjs",
     "check:tools": "bun scripts/check-tools.mjs",
-    "check:tools:browser": "bun scripts/check-tools-browser.mjs"
+    "check:tools:browser": "bun scripts/check-tools-browser.mjs",
+    "check:timeline:browser": "bun scripts/check-timeline-browser.mjs",
+    "test": "bun test tests",
+    "perf:paleo-kernel": "bun scripts/perf/paleo-kernel.ts"
   },
   "packageManager": "bun@1.4.4",
   "engines": {
