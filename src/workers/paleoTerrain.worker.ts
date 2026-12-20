@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import{revisionUrl}from'../../shared/geographyAsset'
-import{decodeIceGrid}from'@dajiaohuang/orbcraft/terrain/epochs'
+import{decodeIceGrid,loadEpochKernel}from'@dajiaohuang/orbcraft/terrain/epochs'
 import{terrainPixels}from'../../shared/paleoTerrain'
 import{sampleTerrain,fusedHeight,detailPixels}from'../../shared/terrainDetail'
 import{ByteCache,memoLast}from'@dajiaohuang/orbcraft/data/cache'
@@ -14,6 +14,12 @@ const cache=new ByteCache<Float32Array,string>(64_000_000,values=>values.byteLen
 // The last global grid computed here, keyed by its inputs, so a view-only request can refine detail without regenerating that grid.
 // Its pixels are transferred to the page; the ocean mask stays for the detail patch.
 let generated=false
+// Orbcraft's epoch kernel is a chunk of its own (0.42) that a first large paint would only start loading, painting with the
+// TypeScript reference meanwhile. The first request loads and compiles it (0.45), with the small optimising run of 0.47, while
+// its grids download, and the first paint waits for it: the same pixels, faster (scripts/perf/paleo-kernel.ts: 1441 × 721
+// first paint 65.9 → 48.3 ms, 361 × 181 11.4 → 7.5 ms). A page that never asks for a paleo grid never fetches the chunk.
+// Without WebAssembly, or if the chunk fails, it paints as before.
+let kernel:Promise<boolean>|undefined
 const computed=memoLast((_key:string,a:Float32Array,b:Float32Array,mix:number,width:number,height:number,waterOffset:number)=>{generated=true;return terrainPixels(a,b,mix,width,height,waterOffset)},(previous,next)=>previous[0]===next[0])
 // Requests follow WorkerRpc. The page cancels a superseded request only after posting the newer one, which has by then joined the
 // grid loads it needs. A grid load is shared by every request that needs it and is aborted only once none does (the default 'abort'):
@@ -25,7 +31,8 @@ function grid(url:string,width:number,height:number,signal:AbortSignal){
 serveWorkerRpc<any,any>(async(m,{signal,progress})=>{
   const url=(bp:number)=>revisionUrl(`${m.baseUrl}/${bp}.bin.gz`,m.revision)
   const grids=Promise.all([grid(url(m.a),m.width,m.height,signal),grid(url(m.b),m.width,m.height,signal)])
-  const[a,b]=await grids
+  kernel??=loadEpochKernel({compile:true}).catch(()=>false)
+  const[[a,b]]=await Promise.all([grids,kernel])
   signal.throwIfAborted()
   const key=[m.a,m.b,m.mix,m.waterOffset,m.baseUrl,m.revision,m.width,m.height].join('|')
   // Reuse only when the page still shows that grid; otherwise its pixels are regenerated and sent again.
