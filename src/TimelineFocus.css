@@ -22,3 +22,62 @@
     --timeline-height: 177px;
   }
 }
+
+/* Band strip (ICS or marine isotope stages) under the time line, and the timeline's collapsed state. */
+.time-axis .time-band-label {
+  font: 9px ui-monospace, monospace;
+  fill: #c9ddd5;
+  pointer-events: none;
+}
+
+.timeline-bands {
+  max-width: 150px;
+}
+
+.timeline-mini {
+  display: none;
+  flex: 1 1 80px;
+  min-width: 80px;
+  min-height: 36px;
+  margin: 0 6px;
+  accent-color: var(--oc-accent);
+}
+
+.timeline[data-collapsed] .timeline-mini {
+  display: block;
+}
+
+.timeline-collapse {
+  margin-left: auto;
+}
+
+.timeline[data-collapsed] .time-axis,
+.timeline[data-collapsed] .time-ranges,
+.timeline[data-collapsed] .timeline-caption,
+.timeline[data-collapsed] .timeline-focus,
+.timeline[data-collapsed] .timeline-zoom,
+.timeline[data-collapsed] .exact-age,
+.timeline[data-collapsed] .playback select,
+.timeline[data-collapsed] .time-heading > span {
+  display: none;
+}
+
+.timeline[data-collapsed] .timeline-toolbar {
+  flex-wrap: nowrap;
+}
+
+.atlas-app[data-timeline='collapsed'] {
+  --timeline-height: 58px;
+}
+
+@media (max-width: 700px) {
+  .timeline-focus {
+    flex: 1 1 42%;
+    flex-basis: 42%;
+    max-width: none;
+  }
+
+  .timeline-bands {
+    max-width: none;
+  }
+}

@@ -8,7 +8,7 @@ import {ByteCache} from '@dajiaohuang/orbcraft/data/cache'
 import {frameCoalesce} from '@dajiaohuang/orbcraft/data/concurrency'
 import {useDebouncedCallback} from '@dajiaohuang/orbcraft/react/hooks'
 import {loadLayers,geometryAt} from './reading'
-import {BookOpen,Compass,Dna,Globe2,Layers3,List,Map as MapIcon,RotateCcw,Ruler,Search,SlidersHorizontal,X} from 'lucide-react'
+import {BookOpen,Compass,Dna,Globe2,Layers3,List,Map as MapIcon,Route as RouteIcon,RotateCcw,Ruler,Search,SlidersHorizontal,X} from 'lucide-react'
 import type {Entity} from '../shared/model'
 import {formatAge,containsAge,MAX_AGE,MIN_AGE,type TimeScale,type TimeWindow} from '../shared/time'
 import {calendarToBP} from '../shared/calendar'
@@ -21,6 +21,7 @@ import {AtlasMap,surveyColor,type PoliticalFeature} from './AtlasMap'
 import {DispersalLegend} from '@dajiaohuang/orbcraft/react/content'
 import {createTimeIndex} from '@dajiaohuang/orbcraft/content'
 import {dispersalColor,dispersalsForMap,mapLocations,withMigrationSites,type MapLocation} from '../shared/dispersals'
+import {migrationRows,type MigrationRow} from '../shared/migrations'
 import {atlasLineages,sampleLineageRelations} from '../shared/lineages'
 import {PoliticalControls} from './PoliticalControls'
 import {forD3} from '../shared/politicalGeometry'
@@ -32,6 +33,7 @@ import{useEvent}from'./useEvent'
 import './App.css'
 import{usePaleoCoast}from'./usePaleoCoast'
 import{search}from'../shared/search'
+const MigrationPanel=lazy(()=>import('./MigrationPanel').then(module=>({default:module.MigrationPanel})))
 const LineagePanel=lazy(()=>import('./LineagePanel').then(module=>({default:module.LineagePanel})))
 type Tools=typeof import('./MapTools')
 const SeaLevelPanel=lazy(()=>import('./SeaLevelPanel').then(module=>({default:module.SeaLevelPanel})))
@@ -43,7 +45,7 @@ const paleoSensitivityLegend:LegendItem[]=[
   {kind:'fill',color:'#b359e6',label:'连通规则敏感（紫）'},{kind:'fill',color:'#eb5c8c',label:'连通规则敏感（粉）'},
   {kind:'fill',color:'#3399ff',label:'未连通湿阈值（蓝）'},{kind:'fill',color:'#7aad73',label:'未连通湿阈值（绿）'},
 ]
-const icon={List18:<List size={18}/>,Map17:<MapIcon size={17}/>,Search17:<Search size={17}/>,Layers317:<Layers3 size={17}/>,Globe217:<Globe2 size={17}/>,Dna17:<Dna size={17}/>,BookOpen17:<BookOpen size={17}/>,Globe213:<Globe2 size={13}/>,SlidersHorizontal17:<SlidersHorizontal size={17}/>,RotateCcw14:<RotateCcw size={14}/>,X16:<X size={16}/>,X17:<X size={17}/>,Compass14:<Compass size={14}/>,Ruler17:<Ruler size={17}/>}
+const icon={List18:<List size={18}/>,Map17:<MapIcon size={17}/>,Search17:<Search size={17}/>,Layers317:<Layers3 size={17}/>,Globe217:<Globe2 size={17}/>,Dna17:<Dna size={17}/>,BookOpen17:<BookOpen size={17}/>,Globe213:<Globe2 size={13}/>,SlidersHorizontal17:<SlidersHorizontal size={17}/>,RotateCcw14:<RotateCcw size={14}/>,X16:<X size={16}/>,X17:<X size={17}/>,Compass14:<Compass size={14}/>,Ruler17:<Ruler size={17}/>,Route17:<RouteIcon size={17}/>}
 const params=new URLSearchParams(location.search)
 const surveyNotice='现今分布，不代表迁徙路线或时间'
 // Measured points in the URL: lon,lat pairs joined by ';'.
@@ -56,6 +58,8 @@ export default function App(){
   const [showModernSurveys,setShowModernSurveys]=useState(()=>params.get('surveys')==='1')
   const [iceScenario,setIceScenario]=useState<IceScenario>(()=>{const value=params.get('iceScenario');return isIceScenario(value)?value:'optimal'})
   const [lineageOpen,setLineageOpen]=useState(()=>params.get('panel')==='lineage')
+  // The migration panel (src/MigrationPanel.tsx), the one migration the map shows alone, and the timeline folded to one row.
+  const [migrationOpen,setMigrationOpen]=useState(()=>params.get('panel')==='migration'),[solo,setSolo]=useState<string|null>(()=>params.get('route')),[timelineCollapsed,setTimelineCollapsed]=useState(()=>params.get('timeline')==='min')
   const [seaOpen,setSeaOpen]=useState(()=>params.get('panel')==='sea'),[paleoEnabled,setPaleoEnabled]=useState(params.get('coasts')!=='0'),[coastSourceId,setCoastSourceId]=useState(params.get('coastSource')??'')
   const [mapSize,setMapSize]=useState(()=>({width:window.innerWidth,height:window.innerHeight}))
   const [retry,setRetry]=useState(0),{data,error,source:dataSource}=useCatalogue(retry)
@@ -148,7 +152,7 @@ export default function App(){
   useEffect(()=>warmReaderText(),[])
   const closeReader=useCallback(()=>{setReaderOpen(false);readerTrigger.current?.focus({preventScroll:true})},[])
   useEffect(()=>{
-    const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){setToolsOpen(false);setMeasuring(false);setLineageOpen(false);setSeaOpen(false);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false);if(window.innerWidth<700)setCatalogueOpen(false);readerTrigger.current?.focus({preventScroll:true})}if(e.key==='/'&&!(e.target instanceof HTMLInputElement)&&!(e.target instanceof HTMLTextAreaElement)){e.preventDefault();setCatalogueOpen(true);focusSearch()}}
+    const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){setToolsOpen(false);setMeasuring(false);setLineageOpen(false);setMigrationOpen(false);setSeaOpen(false);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false);if(window.innerWidth<700)setCatalogueOpen(false);readerTrigger.current?.focus({preventScroll:true})}if(e.key==='/'&&!(e.target instanceof HTMLInputElement)&&!(e.target instanceof HTMLTextAreaElement)){e.preventDefault();setCatalogueOpen(true);focusSearch()}}
     window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)
   },[])
   const groups=data?.categories??[]
@@ -167,6 +171,10 @@ export default function App(){
   const mapEntities=useMemo(()=>data?withMigrationSites(current,data.entities,data.relations):current,[current,data])
   const locations=useMemo(()=>mapLocations(mapEntities,age,selected),[mapEntities,age,selected])
   const dispersals=useMemo(()=>dispersalsForMap(visible),[visible])
+  const migrations=useMemo<MigrationRow[]>(()=>migrationRows(dispersals,visible.filter(entity=>entity.kind==='migration')),[dispersals,visible])
+  // With one migration chosen the map draws only its routes; if it left the filtered list the choice is dropped.
+  const soloId=solo&&migrations.some(row=>row.id===solo)?solo:null
+  const shownDispersals=useMemo(()=>soloId?dispersals.filter(dispersal=>dispersal.id===soloId):dispersals,[dispersals,soloId])
   const indexedEntity=data?.entities.find(e=>e.id===selected)??null,listed=focus?current:visible
   const {article,loading:articleLoading,error:articleError}=useArticle(indexedEntity,readerOpen)
   const entity=article?.entity??indexedEntity
@@ -188,8 +196,16 @@ export default function App(){
   useEffect(()=>{const url=new URL(location.href);url.searchParams.set('coasts',paleoEnabled?'1':'0');if(coastSourceId)url.searchParams.set('coastSource',coastSourceId);else url.searchParams.delete('coastSource');history.replaceState(null,'',url)},[paleoEnabled,coastSourceId])
   // Exploration state that a shared link restores: ice scenario, open side panel, political layer and modern surveys. Defaults stay out of the URL.
   useEffect(()=>{const url=new URL(location.href),set=(key:string,value:string|null)=>{if(value)url.searchParams.set(key,value);else url.searchParams.delete(key)}
-    set('iceScenario',iceScenario==='optimal'?null:iceScenario);set('panel',layersOpen?'layers':seaOpen?'sea':lineageOpen?'lineage':toolsOpen?'tools':null);set('measure',measurePoints.map(([lon,lat])=>lon.toFixed(5)+','+lat.toFixed(5)).join(';')||null);set('guides',[guides.scale&&'scale',guides.labels&&'labels'].filter(Boolean).join(',')||null);set('political',politicalOverride===null?null:politicalOverride?'1':'0');set('surveys',showModernSurveys?'1':null)
-    history.replaceState(null,'',url)},[iceScenario,layersOpen,seaOpen,lineageOpen,toolsOpen,measurePoints,guides,politicalOverride,showModernSurveys])
+    set('iceScenario',iceScenario==='optimal'?null:iceScenario);set('panel',layersOpen?'layers':seaOpen?'sea':lineageOpen?'lineage':migrationOpen?'migration':toolsOpen?'tools':null);set('route',migrationOpen||soloId?soloId:null);set('timeline',timelineCollapsed?'min':null);set('measure',measurePoints.map(([lon,lat])=>lon.toFixed(5)+','+lat.toFixed(5)).join(';')||null);set('guides',[guides.scale&&'scale',guides.labels&&'labels'].filter(Boolean).join(',')||null);set('political',politicalOverride===null?null:politicalOverride?'1':'0');set('surveys',showModernSurveys?'1':null)
+    history.replaceState(null,'',url)},[iceScenario,layersOpen,seaOpen,lineageOpen,migrationOpen,soloId,timelineCollapsed,toolsOpen,measurePoints,guides,politicalOverride,showModernSurveys])
+  // A panel opened from another place closes the migration panel; the migration button closes the others itself.
+  useEffect(()=>{if(layersOpen||seaOpen||lineageOpen||toolsOpen||readerOpen||controlsOpen)setMigrationOpen(false)},[layersOpen,seaOpen,lineageOpen,toolsOpen,readerOpen,controlsOpen])
+  const fitMigration=useEvent((row:MigrationRow)=>{
+    const box=row.bbox,fitted=box&&coastView(box,mapSize,projection)
+    if(fitted)setView(fitted);else if(box)setView(v=>({...v,center:[(box[1]+box[3])/2,(box[0]+box[2])/2],zoom:Math.max(v.zoom,3)}))
+    if(window.innerWidth<700)setMigrationOpen(false)
+  })
+  const readMigration=useEvent((id:string)=>{const found=data?.entities.find(item=>item.id===id);if(found)choose(found)})
   const trees=useMemo(()=>atlasLineages(data?.entities??[]),[data])
   const lineageRelations=useMemo(()=>sampleLineageRelations(data?.relations??[],data?.entities??[]),[data])
   const locateLineageSample=useEvent((sample:Entity)=>{
@@ -209,9 +225,9 @@ export default function App(){
   const count=locations.length
   const overlay=useMemo(()=>tools?.guideOverlay({measure:measurePoints,imported,...guides}),[tools,measurePoints,imported,guides])
   const addMeasurePoint=useCallback((point:LonLat)=>setMeasurePoints(points=>[...points,point]),[])
-  return <main className="atlas-app" aria-label="homo 人类图谱">
-    <AtlasMap quality={quality} paleoTerrainEnabled={paleoEnabled} spatial={spatial.features} paleoRaster={paleo.bandRaster} paleoBand={paleo.band} paleoBandFrame={paleo.bandFrame} paleoCoast={paleo.shape} locations={locations} modernSurveyLocations={modernSurveyLocations} dispersals={dispersals} political={political} age={age} selected={selected} view={view} projectionId={projection} onViewChange={setView} onMapSize={onMapSize} onSelect={mapSelect} sources={geographySources} terrainEnabled={terrainEnabled} coastEnabled={coastEnabled} detailEnabled={detailEnabled} onGeographyStatus={setGeographyStatus} overlay={overlay} onMapPoint={measuring?addMeasurePoint:undefined}/>
-    <header className="atlas-header"><div className="brand-panel"><button className="menu-button" aria-label="打开资料目录" aria-expanded={catalogueOpen} onClick={()=>{setCatalogueOpen(v=>!v);if(window.innerWidth<700)setReaderOpen(false)}}>{icon.List18}</button><a href="/" className="brand">homo <span>人类图谱</span></a></div><nav className="atlas-nav" aria-label="图谱导航"><button title="地图" aria-label="回到地图" onClick={()=>{setCatalogueOpen(false);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false);setSeaOpen(false);setLineageOpen(false)}}>{icon.Map17}<span>地图</span></button><button aria-label="搜索资料" onClick={()=>{setCatalogueOpen(true);focusSearch()}}>{icon.Search17}<span>搜索</span></button><button aria-label="图层" aria-expanded={layersOpen} onClick={()=>{setLayersOpen(v=>!v);setLineageOpen(false);setControlsOpen(false);setReaderOpen(false);if(window.innerWidth<700)setCatalogueOpen(false)}}>{icon.Layers317}<span>图层</span></button><button aria-label="海平面与海岸线" aria-expanded={seaOpen} onClick={()=>{setSeaOpen(v=>!v);setLineageOpen(false);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false)}}>{icon.Globe217}<span>海平面</span></button>{trees.length>0&&<button aria-label="单倍群谱系" aria-expanded={lineageOpen} onClick={()=>{setLineageOpen(open=>!open);setSeaOpen(false);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false);if(window.innerWidth<700)setCatalogueOpen(false)}}>{icon.Dna17}<span>谱系</span></button>}<button aria-label="地图工具：测量、比例尺、导出" aria-expanded={toolsOpen} onClick={()=>{setToolsOpen(v=>!v);setLayersOpen(false);setControlsOpen(false);setSeaOpen(false);setLineageOpen(false);setReaderOpen(false);if(window.innerWidth<700)setCatalogueOpen(false)}}>{icon.Ruler17}<span>工具</span></button><button aria-label="关于图谱" onClick={()=>{readerTrigger.current=document.activeElement as HTMLElement;setSelected(null);setLineageOpen(false);setReaderOpen(true);if(window.innerWidth<700)setCatalogueOpen(false)}}>{icon.BookOpen17}<span>关于</span></button></nav></header>
+  return <main className="atlas-app" aria-label="homo 人类图谱" data-timeline={timelineCollapsed?'collapsed':undefined}>
+    <AtlasMap quality={quality} paleoTerrainEnabled={paleoEnabled} spatial={spatial.features} paleoRaster={paleo.bandRaster} paleoBand={paleo.band} paleoBandFrame={paleo.bandFrame} paleoCoast={paleo.shape} locations={locations} modernSurveyLocations={modernSurveyLocations} dispersals={shownDispersals} political={political} age={age} selected={selected} view={view} projectionId={projection} onViewChange={setView} onMapSize={onMapSize} onSelect={mapSelect} sources={geographySources} terrainEnabled={terrainEnabled} coastEnabled={coastEnabled} detailEnabled={detailEnabled} onGeographyStatus={setGeographyStatus} overlay={overlay} onMapPoint={measuring?addMeasurePoint:undefined}/>
+    <header className="atlas-header"><div className="brand-panel"><button className="menu-button" aria-label="打开资料目录" aria-expanded={catalogueOpen} onClick={()=>{setCatalogueOpen(v=>!v);if(window.innerWidth<700)setReaderOpen(false)}}>{icon.List18}</button><a href="/" className="brand">homo <span>人类图谱</span></a></div><nav className="atlas-nav" aria-label="图谱导航"><button title="地图" aria-label="回到地图" onClick={()=>{setCatalogueOpen(false);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false);setSeaOpen(false);setLineageOpen(false)}}>{icon.Map17}<span>地图</span></button><button aria-label="搜索资料" onClick={()=>{setCatalogueOpen(true);focusSearch()}}>{icon.Search17}<span>搜索</span></button><button aria-label="图层" aria-expanded={layersOpen} onClick={()=>{setLayersOpen(v=>!v);setLineageOpen(false);setControlsOpen(false);setReaderOpen(false);if(window.innerWidth<700)setCatalogueOpen(false)}}>{icon.Layers317}<span>图层</span></button><button aria-label="海平面与海岸线" aria-expanded={seaOpen} onClick={()=>{setSeaOpen(v=>!v);setLineageOpen(false);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false)}}>{icon.Globe217}<span>海平面</span></button>{trees.length>0&&<button aria-label="单倍群谱系" aria-expanded={lineageOpen} onClick={()=>{setLineageOpen(open=>!open);setSeaOpen(false);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false);if(window.innerWidth<700)setCatalogueOpen(false)}}>{icon.Dna17}<span>谱系</span></button>}{migrations.length>0&&<button aria-label="迁徙路线" aria-expanded={migrationOpen} onClick={()=>{setMigrationOpen(v=>!v);setLineageOpen(false);setSeaOpen(false);setReaderOpen(false);setLayersOpen(false);setControlsOpen(false);setToolsOpen(false);setMeasuring(false);if(window.innerWidth<700)setCatalogueOpen(false)}}>{icon.Route17}<span>迁徙</span></button>}<button aria-label="地图工具：测量、比例尺、导出" aria-expanded={toolsOpen} onClick={()=>{setToolsOpen(v=>!v);setLayersOpen(false);setControlsOpen(false);setSeaOpen(false);setLineageOpen(false);setReaderOpen(false);if(window.innerWidth<700)setCatalogueOpen(false)}}>{icon.Ruler17}<span>工具</span></button><button aria-label="关于图谱" onClick={()=>{readerTrigger.current=document.activeElement as HTMLElement;setSelected(null);setLineageOpen(false);setReaderOpen(true);if(window.innerWidth<700)setCatalogueOpen(false)}}>{icon.BookOpen17}<span>关于</span></button></nav></header>
     <div className="map-label">{icon.Globe213}<span>WGS84 现代坐标 · {terrainEnabled?geographyStatus:'地形已隐藏'} · {coastEnabled?'GSHHG 海岸线':''}</span></div>
     <section className="coast-map-bar" aria-label="主地图海岸控制"><label><input type="checkbox" checked={paleoEnabled} onChange={e=>setPaleoEnabled(e.target.checked)}/>古海岸</label><select aria-label="主地图岸线区域" value={coastSourceId} onChange={e=>{setCoastSourceId(e.target.value);setPaleoEnabled(true);const source=paleo.choices.find(s=>s.id===e.target.value),fitted=coastView(source?.data.bbox,mapSize,projection);if(fitted)setView(fitted)}}><option value="">随地图视野</option>{paleo.choices.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select><button onClick={()=>{setSeaOpen(true);setLineageOpen(false);setReaderOpen(false);setCatalogueOpen(false)}}>水位与方法</button><small>{paleo.status}</small></section>
     <div className="map-controls"><ZoomControls controller={zoomTarget} step={.5} zoom={view.zoom} limits={zoomLimits} labels={{group:'缩放',in:'放大地图',out:'缩小地图'}}/><MapButton label="地图设置" expanded={controlsOpen} onClick={()=>{setControlsOpen(v=>!v);setLayersOpen(false);setLineageOpen(false)}}>{icon.SlidersHorizontal17}</MapButton></div>
@@ -226,9 +242,10 @@ export default function App(){
     <div className="scene-status">{icon.Compass14}<span>{formatAge(age)}</span><span>{count?`${count} 个可定位记录`:'尚无可定位记录'}</span><small>{spatial.status}</small><small>{projectionShortName(projection)}</small>{showModernSurveys&&surveys.length>0&&<small className="modern-survey-legend" style={{color:surveyColor}}>{surveyNotice}</small>}</div>
     <div className="political-panel"><label><input type="checkbox" checked={politicalEnabled} onChange={e=>setPoliticalEnabled(e.target.checked)}/>年度政权地图</label>{politicalEnabled&&<><PoliticalControls age={age} onAgeChange={changeAge}/><p role="status">{politicalStatus} · 实控（金） / 声索（红虚线） / 附属（紫点线） / 约略重建范围（青虚线）</p></>}</div>
     {paleoEnabled&&<div className="paleo-legend floating-panel"><Legend label="古海岸图例" items={paleo.red?[...paleoLegend,...paleoSensitivityLegend]:paleoLegend}/><p>{paleo.status}{paleo.red&&<> · 均非确认海陆。</>}</p></div>}
+    {migrationOpen&&<Suspense fallback={<p className="migration-panel floating-panel" role="status">正在加载迁徙路线…</p>}><MigrationPanel rows={migrations} age={age} solo={soloId} onSolo={setSolo} onAge={changeAge} onFit={fitMigration} onRead={readMigration} onClose={()=>setMigrationOpen(false)}/></Suspense>}
     {lineageOpen&&data&&<Suspense fallback={<p className="lineage-panel" role="status">正在加载谱系…</p>}><LineagePanel trees={trees} entities={data.entities} relations={lineageRelations} age={age} selected={selected} onSelect={entity=>{setLineageOpen(false);choose(entity)}} onLocate={locateLineageSample} onClose={()=>setLineageOpen(false)}/></Suspense>}
     {seaOpen&&<Suspense fallback={<p className="sea-panel" role="status">正在加载海平面…</p>}><SeaLevelPanel red={paleo.red} redCase={paleo.redCase} onRedCase={paleo.setRedCase} compare26={paleo.compare26} onCompare26={paleo.setCompare26} redSelection={paleo.selection} coastSource={paleo.source} coastSources={paleo.choices} onCoastSourceChange={setCoastSourceId} onCoastLocate={locateCoast} coastEnabled={paleoEnabled} onCoastChange={setPaleoEnabled} coastStatus={paleo.status} coastAvailable={paleo.available} data={data} age={age} onAgeChange={changeAge} onRead={e=>{setSeaOpen(false);choose(e)}} onClose={()=>setSeaOpen(false)}/></Suspense>}
     {toolsOpen&&(tools?<tools.MapTools measuring={measuring} onMeasuring={setMeasuring} points={measurePoints} onPoints={setMeasurePoints} center={[view.center[1],view.center[0]]} guides={guides} onGuides={setGuides} projection={projection} dispersals={dispersals} entities={mapEntities} sources={data?.sources} selected={selected} age={age} imported={imported} onImported={setImported} onLocate={point=>setView(v=>({...v,center:[point[1],point[0]],zoom:Math.max(v.zoom,3)}))} onClose={()=>{setToolsOpen(false);setMeasuring(false)}}/>:<p className="settings-panel floating-panel" role="status">正在加载地图工具…</p>)}
-    <Timeline age={age} scale={scale} window={timeWindow} entities={visible} categories={groups} onAgeChange={changeAge} onWindowChange={setTimeWindow} onSelect={choose} selected={selected}/>
+    <Timeline collapsed={timelineCollapsed} onCollapsedChange={setTimelineCollapsed} age={age} scale={scale} window={timeWindow} entities={visible} categories={groups} onAgeChange={changeAge} onWindowChange={setTimeWindow} onSelect={choose} selected={selected}/>
   </main>
 }

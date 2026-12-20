@@ -7,6 +7,8 @@ import{importPoints,placesOnMap,placesToCsv,placesToGpx,placesToKml}from'../shar
 import{formatDistance,geodesicLine,lineLength,measurePath,meanEarthRadius,wgs84}from'../shared/measure.ts'
 import{auditCulling,cullingCases}from'@dajiaohuang/orbcraft/overlays'
 import{createProjection,projectionChoices}from'../shared/map.ts'
+import{bandUnits,checkChronology,chronologyScales}from'../shared/chronology.ts'
+import{filterRows,kindCounts,migrationAt,migrationRows,replayPlan,replayStep,unwrapLongitudes}from'../shared/migrations.ts'
 
 const place=(label,lon,lat,older,younger,extra={})=>({label,lon,lat,coordinateType:'modern',sourceIds:[],older,younger,dated:older!==null||younger!==null,dateNote:'',...extra})
 const entities=[
@@ -95,4 +97,61 @@ assert.equal(cases.length,matrix.projections.length*matrix.cameras.length*4)
 const audit=auditCulling(cases)
 assert.ok(audit.ok,'culling: '+audit.problems.join('; '))
 assert.ok(audit.rows.every(row=>row.state.reason===null),'a culled view gives no reason')
+// The two time scales behind the timeline: sound as Orbcraft's chronology check reads them, the tiling units leave no gap, and the
+// marine isotope stages alternate and start at the present.
+assert.deepEqual(checkChronology(),[])
+assert.deepEqual(bandUnits('ics').map(unit=>unit.id),['messinian','zanclean','piacenzian','gelasian','calabrian','chibanian','late-pleistocene','greenlandian','northgrippian','meghalayan'])
+assert.equal(bandUnits('ics').at(-1).younger,0)
+const stages=bandUnits('mis')
+assert.equal(stages.length,19);assert.equal(stages.at(-1).younger,0);assert.equal(stages[0].id,'mis-19')
+assert.ok(stages.every((unit,i)=>unit.color===(Number(unit.abbreviation)%2?'#d9a35c':'#6fa8c8')&&(i===0||stages[i-1].younger===unit.older)))
+assert.ok(chronologyScales.mis.source.includes('Lisiecki'))
+
+// Migration migrations: the span is the earliest start to the latest end over the legs, the length is the WGS84 length of the stored routes, the
+// box of a route over the date line is narrow, and the migrations come oldest first whatever order they arrive in.
+const leg=(id,older,younger,coordinates,routeStatus='inferred',mode='overland')=>({id,from:{kind:'place',position:coordinates[0]},to:{kind:'place',position:coordinates.at(-1)},time:{older,younger,basis:'radiometric'},route:{type:'LineString',coordinates},routeStatus,mode,frame:'present-day',claims:[]})
+const dispersal=(id,name,subjectKind,legs)=>({id,ref:{},title:{zh:name,en:name},subject:{},subjectKind,legs,claims:[]})
+const outOfAfrica=dispersal('out-of-africa','走出非洲','population',[leg('a',70000,60000,[[35,30],[50,28],[70,24]]),leg('b',60000,45000,[[70,24],[100,10]],'schematic','coastal')])
+const pacific=dispersal('pacific','太平洋扩散','culture',[leg('c',3300,2800,[[170,-20],[-170,-18]],'evidenced-waypoints','maritime')])
+const early=dispersal('erectus','直立人扩散','taxon',[leg('d',2000000,1800000,[[30,0],[45,40]])])
+const migrations=migrationRows([pacific,outOfAfrica,early])
+assert.deepEqual(migrations.map(row=>row.id),['erectus','out-of-africa','pacific'])
+const outRow=migrations[1]
+assert.equal(outRow.older,70000);assert.equal(outRow.younger,45000);assert.equal(outRow.legs,2)
+assert.deepEqual(outRow.statuses,{inferred:1,schematic:1});assert.deepEqual(outRow.modes.sort(),['coastal','overland'])
+const expectedLength=lineLength({type:'LineString',coordinates:[[35,30],[50,28],[70,24]]})+lineLength({type:'LineString',coordinates:[[70,24],[100,10]]})
+assert.ok(Math.abs(outRow.lengthM-expectedLength)<1e-6,'length is the stored routes')
+const [west,south,east,north]=migrations[2].bbox
+assert.ok(east-west<30&&west>=170&&east>=170,`a route over the date line has a narrow box (${west}…${east})`)
+assert.ok(south<=-20&&north>=-18&&north<-17)
+assert.deepEqual(unwrapLongitudes([[170,0],[-170,0],[-160,0]]).map(point=>point[0]),[170,190,200])
+assert.deepEqual(unwrapLongitudes([[-170,0],[170,0]]).map(point=>point[0]),[-170,-190])
+assert.deepEqual(kindCounts(migrations).map(item=>item.kind),['culture','population','taxon'])
+assert.deepEqual(filterRows(migrations,{kinds:new Set(['population','taxon'])}).map(row=>row.id),['erectus','out-of-africa'])
+assert.deepEqual(filterRows(migrations,{activeAt:50000}).map(row=>row.id),['out-of-africa'])
+assert.deepEqual(filterRows(migrations,{activeAt:1}).map(row=>row.id),[])
+
+// A record of kind migration with dates but no routes is listed as that (nothing drawn, no box); one without a dated span is left
+// out, and a record that has routes is not listed twice.
+const withRecords=migrationRows([pacific],[{id:'pacific',name:'太平洋扩散',older:3300,younger:2800},{id:'dated',name:'只有年代',older:8000,younger:7000},{id:'undated',name:'无年代',older:null,younger:null}])
+assert.deepEqual(withRecords.map(row=>[row.id,row.routed]),[['dated',false],['pacific',true]])
+assert.equal(withRecords[0].bbox,null);assert.equal(withRecords[0].legs,0);assert.equal(withRecords[0].lengthM,0)
+assert.equal(migrationAt(withRecords[0],7500).state,'active')
+
+// Where a migration stands: before its start, along it (linear in time), after its end.
+assert.deepEqual(migrationAt(outRow,80000),{state:'before',progress:0})
+assert.deepEqual(migrationAt(outRow,70000),{state:'active',progress:0})
+assert.deepEqual(migrationAt(outRow,57500),{state:'active',progress:.5})
+assert.deepEqual(migrationAt(outRow,45000),{state:'active',progress:1})
+assert.deepEqual(migrationAt(outRow,40000),{state:'after',progress:1})
+
+// A replay of 12 s on 60 Hz frames takes 12 s of frame time, begins at the migration's start and ends exactly at its end; a long
+// stalled frame moves the clock no further than 100 ms of replay.
+const plan=replayPlan(outRow,12)
+assert.equal(plan.from,70000);assert.equal(plan.to,45000);assert.equal(plan.yearsPerSecond,25000/12)
+let age=plan.from,frames=0,ms=0
+for(;;){const step=replayStep(age,1000/60,plan);age=step.age;frames++;ms+=1000/60;if(step.done)break}
+assert.equal(age,45000);assert.ok(Math.abs(ms-12000)<=1000/60+1e-6,`replay length ${ms} ms`)
+assert.equal(replayStep(70000,5000,plan).age,70000-plan.yearsPerSecond*.1)
+assert.equal(replayStep(45100,16,plan).done,false);assert.equal(replayStep(45001,200,plan).done,true)
 console.log('check-tools: ok')
