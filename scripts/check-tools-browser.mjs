@@ -1,18 +1,14 @@
 // Interaction checks of the projection choice and the map tools against a running build (normally the fixture server):
 //   node scripts/check-tools-browser.mjs [--url http://127.0.0.1:4319] [--shots dir] [--chrome <path>]
 // Uses the installed Chrome through playwright-core. Fails (exit 1) on the first broken expectation or page error.
-import{chromium}from'playwright-core'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { openBrowserCheck } from './open-browser-check.mjs'
 import assert from'node:assert/strict'
-import{existsSync,mkdirSync,readFileSync,writeFileSync}from'node:fs'
 import{readGpx,readKml,readPointTable}from'@dajiaohuang/orbcraft/data/points'
 import{matchZoom}from'@dajiaohuang/orbcraft'
 import{settledScreenshot}from'@dajiaohuang/orbcraft/site'
 for(const id of['mollweide','azimuthal-equal-area','azimuthal-equidistant'])(await import(`@dajiaohuang/orbcraft/projections/${id}`)).register()
-const argument=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0?process.argv[i+1]:fallback}
-const base=argument('url','http://127.0.0.1:4319'),shots=argument('shots')
-const chrome=argument('chrome',['C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/google-chrome','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync))
-if(shots)mkdirSync(shots,{recursive:true})
-const browser=await chromium.launch({executablePath:chrome,headless:true})
+const { base, shots, browser } = await openBrowserCheck()
 const desktop={viewport:{width:1440,height:900},deviceScaleFactor:1,acceptDownloads:true}
 const mobile={viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,acceptDownloads:true}
 async function open(profile,path){
