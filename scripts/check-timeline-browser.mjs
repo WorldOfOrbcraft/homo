@@ -34,7 +34,9 @@ async function axisBox(page){const box=await page.locator('.time-axis').bounding
 {const{context,page,errors}=await open(desktop,'/?age=70000')
  const axis=page.locator('.time-axis')
  ok(await axis.evaluate(element=>element.getBoundingClientRect().height)===78,'the wide axis is 78 px tall')
- ok(await page.locator('.timeline').evaluate(element=>element.getBoundingClientRect().height)===186,'the wide timeline is 186 px tall')
+ ok(await page.locator('.timeline').evaluate(element=>element.getBoundingClientRect().height)===230,'the wide timeline is 230 px tall')
+ ok(await page.locator('.timeline').evaluate(element=>element.querySelector('.timeline-caption').getBoundingClientRect().bottom<=element.getBoundingClientRect().bottom-1),'the wide timeline holds its caption')
+ ok(await page.locator('.time-ranges').evaluate(element=>element.getBoundingClientRect().height)===72,'the wide range strip holds three 24 px lanes')
  const ranks=await page.locator('.time-band').evaluateAll(groups=>[...new Set(groups.map(group=>group.dataset.rank))])
  ok(ranks.length===2&&ranks.includes('epoch')&&ranks.includes('age'),'two band rows on a wide screen, epochs over stages: '+ranks)
  const density=await page.locator('.time-density').getAttribute('d')
@@ -87,8 +89,8 @@ async function axisBox(page){const box=await page.locator('.time-axis').bounding
 const boxesApart=(a,b)=>!a||!b||a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top
 async function layout(page){
  return page.evaluate(()=>{const box=s=>{const e=document.querySelector(s);if(!e)return null;const b=e.getBoundingClientRect();return{left:b.left,top:b.top,right:b.right,bottom:b.bottom}}
-  const timeline=document.querySelector('.timeline'),labels=[...document.querySelectorAll('.time-axis .time-tick text')].map(text=>{const b=text.getBoundingClientRect();return{left:b.left,right:b.right}})
-  return{fits:timeline.scrollHeight<=timeline.clientHeight,labels,coast:box('.coast-map-bar'),political:box('.political-panel'),notice:box('.data-source-notice'),legend:box('.paleo-legend'),controls:box('.map-controls')}})
+  const timeline=box('.timeline'),labels=[...document.querySelectorAll('.time-axis .time-tick text')].map(text=>{const b=text.getBoundingClientRect();return{left:b.left,right:b.right}})
+  return{fits:box('.timeline-caption').bottom<=timeline.bottom-1,labels,timeline,bars:box('.map-bars'),coast:box('.coast-map-bar'),political:box('.political-panel'),notice:box('.data-source-notice'),legend:box('.paleo-legend'),controls:box('.map-controls'),status:box('.scene-status')}})
 }
 for(const viewport of [{width:390,height:844},{width:360,height:640}]){
  const{context,page,errors}=await open({...mobile,viewport},'/?age=70000&political=1')
@@ -96,9 +98,11 @@ for(const viewport of [{width:390,height:844},{width:360,height:640}]){
  ok(found.fits,name+': the timeline holds its caption')
  ok(found.labels.length>=2&&found.labels.every((label,i)=>i===0||found.labels[i-1].right<=label.left),name+': tick labels do not overlap')
  const bars=[found.coast,found.political,found.notice].filter(Boolean)
- ok(bars.length>=2,name+': the map bars are shown')
+ ok(found.coast&&found.political&&found.legend&&found.controls,name+': the map bars, legend and zoom controls are shown')
+ ok(bars.every(bar=>bar.top>=found.bars.top&&bar.bottom<=found.bars.bottom),name+': all map bars fit in the column: '+JSON.stringify(found))
  ok(bars.every((a,i)=>bars.every((b,j)=>i===j||boxesApart(a,b))),name+': the map bars do not overlap')
- ok(bars.every(bar=>boxesApart(bar,found.controls)&&boxesApart(bar,found.legend)),name+': the map bars leave the zoom buttons and the legend free')
+ ok(bars.every(bar=>boxesApart(bar,found.controls)&&boxesApart(bar,found.legend)),name+': the map bars leave the zoom buttons and the legend free: '+JSON.stringify(found))
+ ok(boxesApart(found.legend,found.status)&&boxesApart(found.legend,found.timeline),name+': the legend stays clear of the map status and timeline')
  if(shots)await shoot(page,`${shots}/layout-${viewport.width}.png`)
  ok(errors.length===0,name+' errors: '+errors.join('; '))
  await context.close()

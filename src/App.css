@@ -43,12 +43,19 @@
 .timeline .time-range.selected{opacity:1;outline:2px solid var(--oc-accent);outline-offset:1px;z-index:1}.time-range.selected span{display:block}
 @media(max-width:700px){.data-source-notice{top:auto;bottom:calc(var(--timeline-height) + 48px);font-size:11px}}
 .settings-projection{margin:20px 0 12px;font-size:12px;color:var(--oc-muted)}.settings-projection select{font-size:12px}.settings-panel .settings-projection label{margin:0}
-.paleo-legend{position:absolute;right:12px;bottom:calc(var(--timeline-height) + 72px);z-index:60;max-width:260px;padding:10px 14px;font-size:11px;color:var(--oc-muted)}.paleo-legend .oc-legend{padding:0;border:0;background:none;font-size:12px}.paleo-legend p{margin:6px 0 0;line-height:1.6}@media(max-width:700px){.paleo-legend{right:10px;left:auto;max-width:200px}}
+.paleo-legend{position:absolute;right:12px;bottom:calc(var(--timeline-height) + 72px);z-index:60;max-width:260px;padding:10px 14px;font-size:11px;color:var(--oc-muted)}.paleo-legend .oc-legend{padding:0;border:0;background:none;font-size:12px}.paleo-legend p{margin:6px 0 0;line-height:1.6}
 /* The map's bars (coast, political year, archive notice): placed one by one on a wide screen; on a phone one column below the
    header and left of the zoom buttons, so that none covers another (the political panel used to sit on the coast bar and the
    archive notice on the paleo legend). */
-.map-bars{display:contents}
-@media(max-width:700px){.map-bars{position:absolute;top:98px;left:10px;right:60px;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}.map-bars>*{position:static;pointer-events:auto;max-width:100%;transform:none}.map-bars>.data-source-notice{pointer-events:none;text-align:left;font-size:10px;padding:5px 9px}.map-bars>.political-panel{padding:6px 8px}}
+.map-overlays,.map-bars{display:contents}
+@media(max-width:700px){
+  .map-overlays{position:absolute;inset:98px 10px calc(var(--timeline-height) + max(12px,env(safe-area-inset-bottom)) + 28px);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  .map-bars{z-index:6;display:flex;flex-direction:column;align-items:flex-start;align-self:flex-start;gap:6px;max-width:calc(100% - 50px);overflow:auto;pointer-events:auto}
+  .map-bars>*{position:static;flex:none;max-width:100%;transform:none}
+  .map-bars>.data-source-notice{pointer-events:none;text-align:left;font-size:10px;padding:5px 9px}
+  .map-bars>.political-panel{padding:6px 8px}
+  .map-overlays>.paleo-legend{position:static;align-self:flex-end;flex:none;max-width:min(200px,100%);margin-top:auto}
+}
 /* With the catalogue open on a wide screen (it is by default above 1000 px) the coast bar moves right of it instead of under it. */
 @media(min-width:701px){.atlas-app[data-catalogue=open] .coast-map-bar{left:344px;max-width:min(620px,calc(100vw - 600px))}}
 @media(min-width:701px) and (max-width:1100px){.atlas-app[data-catalogue=open] .coast-map-bar{left:314px;top:150px;max-width:calc(100vw - 400px)}}
