@@ -5,7 +5,7 @@
     "": {
       "name": "homo",
       "dependencies": {
-        "@dajiaohuang/orbcraft": "https://github.com/WorldOfOrbcraft/orbcraft/releases/download/v0.50.0/dajiaohuang-orbcraft-0.50.0.tgz",
+        "@dajiaohuang/orbcraft": "file:vendor/orbcraft-396ef1c9.tgz",
         "@neondatabase/serverless": "^1.2.0",
         "d3-geo": "^3.1.2",
         "geotiff": "^3.0.5",
@@ -32,7 +32,7 @@
     },
   },
   "packages": {
-    "@dajiaohuang/orbcraft": ["@dajiaohuang/orbcraft@https://github.com/WorldOfOrbcraft/orbcraft/releases/download/v0.50.0/dajiaohuang-orbcraft-0.50.0.tgz", { "dependencies": { "@types/d3-geo": "^3.1.0", "@types/geojson": "^7946.0.16", "d3-geo": "3.1.2", "d3-geo-projection": "4.0.0", "diff": "^9.0.0", "earcut": "^3.2.4" }, "peerDependencies": { "3d-tiles-renderer": "^0.5.4", "@openglobus/og": "^0.28.7", "@types/three": ">=0.184.0 <0.188.0", "cesium": "^1.147.0", "geotiff": "^3.0.5", "itowns": "2.46.0", "maplibre-gl": "^6.19.0", "pmtiles": "^4.5.0", "procedural-planets": "0.5.1", "react": ">=19.2.0 <20", "three": ">=0.184.0 <0.188.0", "three-globe": "^2.45.6" }, "optionalPeers": ["3d-tiles-renderer", "@openglobus/og", "@types/three", "cesium", "geotiff", "itowns", "maplibre-gl", "pmtiles", "procedural-planets", "react", "three", "three-globe"], "bin": { "orbcraft-agent": "scripts/agent.mjs", "orbcraft-produce": "scripts/produce.mjs", "orbcraft-compat": "scripts/itowns-compat.mjs", "orbcraft-assets": "scripts/assets.mjs", "orbcraft-phone-perf": "scripts/phone-perf.mjs", "orbcraft-site": "scripts/site.mjs", "orbcraft-stage-atlas": "tools/packs/stage-atlas.mjs" } }, "sha512-g7x0SyaaEXV8u9kI8Ys+pqCxOnxgNkvh6K/XvdKAEYqtbSq1udbgFDTqxLBpdWAzZhG2VG8eFNpFLozp07bJcQ=="],
+    "@dajiaohuang/orbcraft": ["@dajiaohuang/orbcraft@vendor/orbcraft-396ef1c9.tgz", { "dependencies": { "@types/d3-geo": "^3.1.0", "@types/geojson": "^7946.0.16", "d3-geo": "3.1.2", "d3-geo-projection": "4.0.0", "diff": "^9.0.0", "earcut": "^3.2.4" }, "peerDependencies": { "3d-tiles-renderer": "^0.5.4", "@openglobus/og": "^0.28.7", "@types/three": ">=0.184.0 <0.188.0", "cesium": "^1.147.0", "geotiff": "^3.0.5", "itowns": "2.46.0", "maplibre-gl": "^6.19.0", "pmtiles": "^4.5.0", "procedural-planets": "0.5.1", "react": ">=19.2.0 <20", "three": ">=0.184.0 <0.188.0", "three-globe": "^2.45.6" }, "optionalPeers": ["3d-tiles-renderer", "@openglobus/og", "@types/three", "cesium", "geotiff", "itowns", "maplibre-gl", "pmtiles", "procedural-planets", "react", "three", "three-globe"], "bin": { "orbcraft-agent": "scripts/agent.mjs", "orbcraft-produce": "scripts/produce.mjs", "orbcraft-compat": "scripts/itowns-compat.mjs", "orbcraft-assets": "scripts/assets.mjs", "orbcraft-phone-perf": "scripts/phone-perf.mjs", "orbcraft-site": "scripts/site.mjs", "orbcraft-stage-atlas": "tools/packs/stage-atlas.mjs" } }, "sha512-PjN4KDU1xW8BBncLEni1P7tdFDZIpjrGbOKXGx6eXki7ufo9G6enk2IBuDMFkRNuzbIk03MAGB7ghwhlpflLIw=="],
 
     "@neondatabase/serverless": ["@neondatabase/serverless@1.2.2", "", {}, "sha512-Zkq+/V9o34IKntqe8c0JMjxQ+MLF/t695x4IXHMKchHk/rn8rqpC1oZ3qouh1UFMDr/nRlrCtSlcsaxTmeclJg=="],
 
